@@ -5,6 +5,9 @@ remains `virgostars_events`. `vs-event-ephemeris` is also the intended npm
 name, but a Node package has not yet been implemented or released.
 These names do not imply package availability or scientific certification.
 Modification (2026-11-28): document the requested distribution names.
+The Python package includes third-party Rust dependency notices generated from
+the locked Windows x64, Linux x64, macOS x64 and macOS arm64 dependency graphs;
+other distribution targets require separate notice and build verification.
 
 **Additional astronomical events requested:** [algorithm status and missing implementations](docs/ASTRONOMICAL_EVENT_ALGORITHMS.md): pairwise conjunctions 0°, sextiles 60°, squares 90°, trines 120°, zodiac ingresses, motion stations and maximum apparent longitudinal speed. Rust currently detects **unverified candidates** for sign ingresses and station reversals only (and Moon phases); generic pairwise aspects and speed extrema **still require algorithms, dataset formats and offline reader APIs**. The [roadmap](docs/ROADMAP.md) tracks each missing task.
 
