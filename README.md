@@ -5,6 +5,10 @@ remains `virgostars_events`. `vs-event-ephemeris` is also the intended npm
 name, but a Node package has not yet been implemented or released.
 These names do not imply package availability or scientific certification.
 Modification (2026-11-28): document the requested distribution names.
+The Python interface is an experimental reader of a caller-supplied VSEPH-P0
+archive; it does not contain event data or calculate aspects. The focused
+[package description](PYPI_README.md) supersedes historical release statements
+below when assessing the current Python interface.
 The Python package includes third-party Rust dependency notices generated from
 the locked Windows x64, Linux x64, macOS x64 and macOS arm64 dependency graphs;
 other distribution targets require separate notice and build verification.

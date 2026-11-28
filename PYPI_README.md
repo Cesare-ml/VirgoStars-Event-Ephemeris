@@ -1,0 +1,35 @@
+# vs-event-ephemeris
+
+An **experimental**, offline Python interface to the VirgoStars Rust
+VSEPH-P0 event archive reader. It reads recorded synod anchors, stored phase
+thresholds, and the previous recorded new moon from an archive supplied by the
+caller. It does not calculate new events.
+
+```console
+pip install vs-event-ephemeris
+```
+
+```python
+from virgostars_events import VirgoStarsEvents
+
+# Supply a separately obtained VSEPH-P0 archive and its independently trusted
+# SHA-256; these placeholders are not an archive or digest.
+with VirgoStarsEvents.open("events.p0", expected_sha256="<64 hex digits>") as events:
+    result = events.get_synods_at("2026-01-01T12:00:00Z")
+```
+
+The instant must include an explicit UTC offset. The returned times are UTC
+ISO-8601 strings with microsecond precision and recorded source thresholds; coverage is explicitly marked
+unreviewed. Missing events and phases remain unknown. This package does not
+include, download, or certify a dataset and does not find conjunctions,
+trines, or other newly calculated aspects.
+
+The published native wheel is for 64-bit Windows and Python 3.10 or newer;
+other platforms may build from source with a supported Rust toolchain and
+build dependencies. Only the Windows wheel was verified for this release.
+
+Source and issue tracker: <https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris>.
+The code is licensed under CPAL-1.0; see the bundled LICENSE, NOTICE, and Rust
+dependency notices for applicable terms and attribution requirements.
+
+Powered by VirgoStars — <https://www.virgostars.it/>
