@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: CPAL-1.0
 # Powered by VirgoStars — https://www.virgostars.it/
 # Modification (2026-11-28): test the requested installed distribution name.
+# Modification (2026-11-28): include dependency notices in wheel fixtures.
 """No-Rust regression tests for the isolated offline wheel validation gate."""
 from __future__ import annotations
 
@@ -24,6 +25,8 @@ class WheelGateTests(unittest.TestCase):
             package.writestr(f"{metadata}/WHEEL", "Wheel-Version: 1.0\n")
             package.writestr(f"{metadata}/METADATA", f"Name: {project_name}\nVersion: 0.1.0\n")
             package.writestr("virgostars_events/__init__.py", "__version__ = '0.1.0'\n")
+            notices = wheel_check.ROOT / "python/virgostars_events/_licenses/THIRD_PARTY_RUST.txt"
+            package.writestr("virgostars_events/_licenses/THIRD_PARTY_RUST.txt", notices.read_bytes())
         return result
 
     def assert_rejected(self, args: list[str]) -> None:
