@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CPAL-1.0
 # Powered by VirgoStars — https://www.virgostars.it/
+# Modification (2026-11-28): verify the requested installed distribution name.
 """Verify a PREBUILT Python wheel in a fresh offline virtual environment.
 
 This is the last local M0 installation gate, not a build or PyPI publisher.
@@ -45,7 +46,7 @@ if not extension.is_relative_to(root):
     raise SystemExit(f'FAIL: native extension imported outside test venv: {extension}')
 if not any(str(extension).endswith(suffix) for suffix in EXTENSION_SUFFIXES):
     raise SystemExit(f'FAIL: _native is not a compiled extension: {extension}')
-if version('virgostars-event-ephemeris') != virgostars_events.__version__:
+if version('vs-event-ephemeris') != virgostars_events.__version__:
     raise SystemExit('FAIL: Python module version differs from installed wheel')
 print(f'Installed VirgoStars native wheel: {package}; extension: {extension}')
 """.strip()

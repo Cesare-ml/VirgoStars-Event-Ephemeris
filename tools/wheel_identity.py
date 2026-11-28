@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CPAL-1.0
 # Powered by VirgoStars — https://www.virgostars.it/
+# Modification (2026-11-28): validate the requested distribution identity.
 """Validate the identity of a prebuilt, offline VirgoStars Python wheel.
 
 No third-party packaging library is needed, and this is NOT an installer.
@@ -14,7 +15,7 @@ from pathlib import Path
 import re
 import zipfile
 
-PROJECT = "virgostars_event_ephemeris"
+PROJECT = "vs_event_ephemeris"
 MAX_METADATA_BYTES = 256 * 1024
 
 

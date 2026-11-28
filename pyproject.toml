@@ -1,9 +1,10 @@
+# Modification (2026-11-28): prepare the requested Python distribution name.
 [build-system]
 requires = ["maturin>=1.8,<2"]
 build-backend = "maturin"
 
 [project]
-name = "virgostars-event-ephemeris"
+name = "vs-event-ephemeris"
 version = "0.1.0"
 description = "Offline precomputed synod and event-ephemeris reader (experimental)"
 readme = "README.md"

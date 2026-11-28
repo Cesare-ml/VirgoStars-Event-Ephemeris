@@ -1,5 +1,11 @@
 # VirgoStars Event Ephemeris
 
+The planned PyPI distribution name is `vs-event-ephemeris`; the Python import
+remains `virgostars_events`. `vs-event-ephemeris` is also the intended npm
+name, but a Node package has not yet been implemented or released.
+These names do not imply package availability or scientific certification.
+Modification (2026-11-28): document the requested distribution names.
+
 **Additional astronomical events requested:** [algorithm status and missing implementations](docs/ASTRONOMICAL_EVENT_ALGORITHMS.md): pairwise conjunctions 0°, sextiles 60°, squares 90°, trines 120°, zodiac ingresses, motion stations and maximum apparent longitudinal speed. Rust currently detects **unverified candidates** for sign ingresses and station reversals only (and Moon phases); generic pairwise aspects and speed extrema **still require algorithms, dataset formats and offline reader APIs**. The [roadmap](docs/ROADMAP.md) tracks each missing task.
 
 **Contribute missing date ranges:** see [how to calculate and submit new intervals](docs/CONTRIBUTING_EVENT_RANGES.md), the [public list of known source gaps and unverified periods](docs/COVERAGE_STATUS.md), and the [UTC missing-interval report command](docs/COVERAGE_STATUS.md#come-ottenere-la-lista-esatta-e-leggibile-dal-proprio-archivio-autorizzato). The public repository does not yet contain a scientifically approved coverage manifest or distributable dataset; **dates outside audited windows remain unknown, not complete**.
