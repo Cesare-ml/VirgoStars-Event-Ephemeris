@@ -1376,3 +1376,9 @@ On Windows the prepared locked source archive built offline into a native abi3 w
 ## 2026-11-28 — Source-distribution NOTICE gate
 
 The initial PyPI upload accepted the Windows 0.1.0 wheel but rejected its source archive because metadata listed `NOTICE` while the archive omitted that file. Explicitly include `NOTICE` in maturin sdists and make the preparation gate reject missing or changed project notices alongside the dependency notices. Four preparation-tool tests pass, including missing and changed notices. A newly prepared archive contains the reviewed `NOTICE`; the initial rejected archive was never uploaded.
+
+## 2026-11-28 — Experimental Node archive reader candidate
+
+Added `bindings/event-node`, a Rust N-API transport around the existing P0 reader. Like the Python binding it requires an independently trusted archive SHA-256 and queries a private authenticated snapshot; no dataset is bundled. The Node interface accepts signed POSIX UTC microsecond bigint values and represents returned timestamps and source IDs as decimal strings. Results retain unreviewed coverage, missing phases and the Rust lunar continuity guard. It does not calculate aspects or certify completeness.
+
+Windows x64 validation: offline locked release compilation and Clippy passed; `npm test` covered trusted SHA checks, closed readers, integer bounds, recorded synthetic anchors, phase boundaries, NULL/empty thresholds and source replacement; strict TypeScript compile passed. An assembled local tgz installed into an isolated npm consumer and returned the expected synthetic Moon phase. The package includes the CPAL license, project NOTICE and Rust dependency notices generated for the Windows graph, including a hash-pinned napi-rs upstream license. No Linux/macOS build, real archive parity, scientific coverage certification or npm publication is implied by these local results.

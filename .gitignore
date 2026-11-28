@@ -1,5 +1,7 @@
 # Rust
 /target/
+/bindings/event-node/target/
+/bindings/event-node/native/
 **/*.rs.bk
 # Python
 __pycache__/

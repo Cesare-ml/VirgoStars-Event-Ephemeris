@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: CPAL-1.0. Powered by VirgoStars: https://www.virgostars.it/
+/** POSIX UTC microseconds and source IDs are decimal strings to preserve precision. */
+export interface RecordedSynod {
+  body: string;
+  source_id: string | null;
+  cycle_start_us: string | null;
+  next_cycle_start_us: string | null;
+  phase_thresholds_us: string[] | null;
+  phase: { code: string | null; started_at_us: string | null; status: string };
+  coverage: { status: 'unreviewed'; warnings: string[] };
+}
+export interface SynodSnapshot {
+  requested_at_us: string;
+  dataset: { id: null; sha256: string; format: 'VSEPH-P0'; coverage_certified: false };
+  synods: Record<string, RecordedSynod>;
+  new_moon: RecordedSynod | null;
+}
+/** Experimental read-only P0 reader. The caller supplies the archive and its trusted SHA-256. */
+export class VirgoStarsEvents {
+  constructor(path: string, expectedSha256: string);
+  getSynodsAtMicros(instant: bigint): SynodSnapshot;
+  close(): void;
+}

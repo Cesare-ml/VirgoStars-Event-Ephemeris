@@ -1,14 +1,17 @@
 # VirgoStars Event Ephemeris
 
 The planned PyPI distribution name is `vs-event-ephemeris`; the Python import
-remains `virgostars_events`. `vs-event-ephemeris` is also the intended npm
-name, but a Node package has not yet been implemented or released.
+remains `virgostars_events`. The experimental Node binding uses the same
+distribution name, `vs-event-ephemeris`; its first tested native target is
+Windows x64. Check the registry for actual version availability.
 These names do not imply package availability or scientific certification.
 Modification (2026-11-28): document the requested distribution names.
 The Python interface is an experimental reader of a caller-supplied VSEPH-P0
 archive; it does not contain event data or calculate aspects. The focused
 [package description](PYPI_README.md) supersedes historical release statements
 below when assessing the current Python interface.
+The [Node binding](bindings/event-node/README.md) exposes the same Rust P0
+reader with POSIX UTC microsecond bigint input and decimal-string timestamps.
 The Python package includes third-party Rust dependency notices generated from
 the locked Windows x64, Linux x64, macOS x64 and macOS arm64 dependency graphs;
 other distribution targets require separate notice and build verification.
