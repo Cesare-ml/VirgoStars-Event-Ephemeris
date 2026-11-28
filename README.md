@@ -1,7 +1,7 @@
 # VirgoStars Event Ephemeris
 
-The planned PyPI distribution name is `vs-event-ephemeris`; the Python import
-remains `virgostars_events`. The experimental Node binding uses the same
+The experimental Python reader is published as [`vs-event-ephemeris` 0.1.0](https://pypi.org/project/vs-event-ephemeris/0.1.0/);
+the Python import remains `virgostars_events`. The experimental Node binding uses the same
 distribution name, `vs-event-ephemeris`; its first tested native target is
 Windows x64. Check the registry for actual version availability.
 These names do not imply package availability or scientific certification.

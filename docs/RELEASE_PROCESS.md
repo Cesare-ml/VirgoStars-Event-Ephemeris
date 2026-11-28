@@ -1,6 +1,10 @@
-# Release process — not yet active
+# Release process
 
-No packages or datasets are currently released. Publishing a source crate, binding or dataset is a **separate explicit maintainer decision**; no GitHub Actions auto release or deployment.
+The experimental Python reader `vs-event-ephemeris` 0.1.0 was published on
+PyPI on 2026-11-28 with a Windows x64 wheel and source distribution. It does
+not contain a dataset. Publishing another source crate, binding or dataset is
+a **separate explicit maintainer decision**; no GitHub Actions auto release
+or deployment. Scientific coverage remains unreviewed.
 
 ## Independent version streams
 
