@@ -63,9 +63,11 @@ def prepare(source: Path, output: Path) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     root_name = source.name[:-7]
     lock_name = f"{root_name}/Cargo.lock"
+    project_notice_name = f"{root_name}/NOTICE"
     notice_name = f"{root_name}/python/virgostars_events/_licenses/THIRD_PARTY_RUST.txt"
     original = (ROOT / "Cargo.lock").read_bytes()
     notices = (ROOT / "python/virgostars_events/_licenses/THIRD_PARTY_RUST.txt").read_bytes()
+    project_notice = (ROOT / "NOTICE").read_bytes()
     with tarfile.open(source, "r:gz") as archive:
         members = archive.getmembers()
         if len(members) > MAX_FILES or sum(item.size for item in members) > MAX_BYTES:
@@ -83,12 +85,14 @@ def prepare(source: Path, output: Path) -> None:
             lower = item.name.lower()
             if lower.endswith((".csv", ".p0", ".vseph", ".bsp", ".eph", ".sqlite", ".db")):
                 raise ValueError("scientific data must not be bundled in the event sdist")
-        if lock_name not in names or notice_name not in names:
-            raise ValueError("sdist lacks its workspace lockfile or dependency notices")
+        if lock_name not in names or notice_name not in names or project_notice_name not in names:
+            raise ValueError("sdist lacks its workspace lockfile or required notices")
         if archive.extractfile(lock_name).read() != original:
             raise ValueError("sdist lockfile differs from the reviewed workspace lockfile")
         if archive.extractfile(notice_name).read() != notices:
             raise ValueError("sdist dependency notices differ from the reviewed source")
+        if archive.extractfile(project_notice_name).read() != project_notice:
+            raise ValueError("sdist project NOTICE differs from the reviewed source")
         with tempfile.TemporaryDirectory(prefix="vs-event-sdist-", dir=output.parent) as scratch:
             archive.extractall(scratch, members=members, filter="data")
             extracted = Path(scratch) / root_name
