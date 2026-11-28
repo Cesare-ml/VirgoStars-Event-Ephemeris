@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CPAL-1.0
 # Powered by VirgoStars — https://www.virgostars.it/
+# Modification (2026-11-28): check original ZIP names before host normalization.
 """Fail-closed offline check of prebuilt M0 wheel ZIP contents.
 
 The event dataset is deliberately NOT distributed inside the Python wheel.
@@ -73,7 +74,7 @@ def inspect_wheel_contents(wheel: Path) -> None:
                 name = info.filename
                 parts = name.split("/")
                 if (
-                    not name or name.startswith("/") or "\\" in name
+                    info.orig_filename != name or not name or name.startswith("/") or "\\" in name
                     or re.match(r"^[A-Za-z]:", name)
                     or any(part in ("", ".", "..") for part in parts[:-1])
                     or (not info.is_dir() and parts[-1] in ("", ".", ".."))
