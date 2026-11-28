@@ -1372,3 +1372,7 @@ Windows verification: `python -m unittest discover -s tools -p test_prepare_lock
 Prepared a focused PyPI description for `vs-event-ephemeris` 0.1.0, explicitly describing the caller-provided P0 archive and unreviewed coverage, and identifying the tested Windows wheel. The package remains an experimental reader and does not compute new events or include an event dataset. Metadata no longer claims an OS-independent prebuilt wheel.
 
 On Windows the prepared locked source archive built offline into a native abi3 wheel; the installed-wheel gate passed 51/51 mandatory tests and `twine check` passed for both artifacts. Independent `test_audit_p0_bytes.py` ran 15 synthetic cases successfully; its optional real-snapshot case was skipped because no archive was supplied. A focused review found length caps, checked offsets and integrity checks in P0 parsing, but this is not an independent security audit or scientific validation. Linux/macOS and real-data coverage remain unverified.
+
+## 2026-11-28 — Source-distribution NOTICE gate
+
+The initial PyPI upload accepted the Windows 0.1.0 wheel but rejected its source archive because metadata listed `NOTICE` while the archive omitted that file. Explicitly include `NOTICE` in maturin sdists and make the preparation gate reject missing or changed project notices alongside the dependency notices. Four preparation-tool tests pass, including missing and changed notices. A newly prepared archive contains the reviewed `NOTICE`; the initial rejected archive was never uploaded.

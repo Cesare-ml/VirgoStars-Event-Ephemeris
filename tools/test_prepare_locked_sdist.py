@@ -37,12 +37,14 @@ class PrepareLockedSdistTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / 'Cargo.lock').write_bytes(LOCK)
+            (root / 'NOTICE').write_bytes(b'project notice')
             notice = root / 'python/virgostars_events/_licenses/THIRD_PARTY_RUST.txt'
             notice.parent.mkdir(parents=True)
             notice.write_bytes(b'upstream notices\r\n')
             source = root / f'{NAME}.tar.gz'
             with tarfile.open(source, 'w:gz') as archive:
                 for name, data in ((f'{NAME}/Cargo.lock', LOCK),
+                                   (f'{NAME}/NOTICE', b'project notice'),
                                    (f'{NAME}/python/virgostars_events/_licenses/THIRD_PARTY_RUST.txt', notice.read_bytes()),
                                    (f'{NAME}/Cargo.toml', b'[workspace]\n')):
                     info = tarfile.TarInfo(name)
@@ -61,12 +63,14 @@ class PrepareLockedSdistTests(unittest.TestCase):
             self.assertEqual((root / 'Cargo.lock').read_bytes(), LOCK)
             with tarfile.open(output, 'r:gz') as archive:
                 self.assertEqual(archive.extractfile(f'{NAME}/Cargo.lock').read(), REDUCED)
+                self.assertEqual(archive.extractfile(f'{NAME}/NOTICE').read(), b'project notice')
                 self.assertEqual(archive.extractfile(f'{NAME}/python/virgostars_events/_licenses/THIRD_PARTY_RUST.txt').read(), notice.read_bytes())
 
     def test_rejects_unsafe_tar_member_before_cargo_runs(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / 'Cargo.lock').write_bytes(LOCK)
+            (root / 'NOTICE').write_bytes(b'project notice')
             notice = root / 'python/virgostars_events/_licenses/THIRD_PARTY_RUST.txt'
             notice.parent.mkdir(parents=True)
             notice.write_bytes(b'notice')
@@ -79,6 +83,30 @@ class PrepareLockedSdistTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'unsafe'):
                     subject.prepare(source, root / 'output' / source.name)
                 runner.assert_not_called()
+
+    def test_rejects_missing_or_changed_project_notice(self):
+        for included in (None, b'changed'):
+            with self.subTest(included=included), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                (root / 'Cargo.lock').write_bytes(LOCK)
+                (root / 'NOTICE').write_bytes(b'project notice')
+                notice = root / 'python/virgostars_events/_licenses/THIRD_PARTY_RUST.txt'
+                notice.parent.mkdir(parents=True)
+                notice.write_bytes(b'notice')
+                source = root / f'{NAME}.tar.gz'
+                members = [(f'{NAME}/Cargo.lock', LOCK),
+                           (f'{NAME}/python/virgostars_events/_licenses/THIRD_PARTY_RUST.txt', b'notice')]
+                if included is not None:
+                    members.append((f'{NAME}/NOTICE', included))
+                with tarfile.open(source, 'w:gz') as archive:
+                    for name, data in members:
+                        info = tarfile.TarInfo(name)
+                        info.size = len(data)
+                        archive.addfile(info, io.BytesIO(data))
+                with patch.object(subject, 'ROOT', root), patch.object(subject.subprocess, 'run') as runner:
+                    with self.assertRaisesRegex(ValueError, 'notice|NOTICE'):
+                        subject.prepare(source, root / 'output' / source.name)
+                    runner.assert_not_called()
 
 
 if __name__ == '__main__':
