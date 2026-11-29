@@ -1383,6 +1383,25 @@ Added `bindings/event-node`, a Rust N-API transport around the existing P0 reade
 
 Windows x64 validation: offline locked release compilation and Clippy passed; `npm test` covered trusted SHA checks, closed readers, integer bounds, recorded synthetic anchors, phase boundaries, NULL/empty thresholds and source replacement; strict TypeScript compile passed. An assembled local tgz installed into an isolated npm consumer and returned the expected synthetic Moon phase. The package includes the CPAL license, project NOTICE and Rust dependency notices generated for the Windows graph, including a hash-pinned napi-rs upstream license. No Linux/macOS build, real archive parity, scientific coverage certification or npm publication is implied by these local results.
 
+## 2026-11-29 — Node binding for recorded legacy aspects
+
+Added the `LegacyAspectArchive` Node/TypeScript source interface over the same
+Rust reader. It requires a trusted hash and explicit `assumeUtcPosix: true`,
+uses bigint query bounds and decimal-string event times, preserves the
+unreviewed-coverage flag and rejects over 10,000 matches rather than silently
+truncating. Year 0000, canonical pairs, source immutability, invalid inputs
+and size limits are covered by synthetic native tests. The reader does not
+bundle source files or claim astronomical completeness.
+
+Windows x64/Node 22: native release build, five Node tests (no skips), strict
+TypeScript consumer compilation, locked offline Clippy, rustfmt check and
+regenerated Windows dependency notices all passed. A locally assembled npm
+candidate was installed offline in a clean project and queried source years
+0001, 2026 and 2200. Every returned record matched the separately installed
+Python binding for the same files and intervals: 1,991, 2,163 and 2,185 rows.
+This is same-Rust-core transport parity, not independent scientific validation.
+No npm publication or other platform build was performed.
+
 ## 2026-11-29 — Python binding for recorded legacy aspects
 
 Added an experimental `LegacyAspectArchive` Python facade over the existing
