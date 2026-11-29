@@ -484,6 +484,7 @@ dependencies = [
  "pyo3",
  "serde_json",
  "tempfile",
+ "virgostars-event-ephemeris",
  "virgostars-events-core",
  "virgostars-events-p0",
 ]
