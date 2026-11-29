@@ -23,6 +23,10 @@ named year. These are source counts, **not** a unique or independently
 verified event count. A further 179,252 selected rows have no exact timestamp;
 an empty list may represent an orb interval without an exact crossing.
 
+This absence refers specifically to the six-degree directory. Other orb
+directories contain 2018 files, and adjacent six-degree files contain some
+events from missing years. See [local recovery notes](LEGACY_ASPECT_RECOVERY_2018_2026-11-29.md).
+
 The structural scan found no rows failing its required field/date checks,
 no listed exact times outside their own entry/exit interval, 2,356 exact
 timestamp occurrences outside the year named by their source file, and 187

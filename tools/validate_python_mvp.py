@@ -111,6 +111,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     # edits, path replacement or deletion must never change its results.
     if not run_tests("test_native_fixture.py", 9):
         return 1
+    # Exact legacy-aspect queries must also run on the installed native wheel.
+    if not run_tests("test_native_aspects.py", 6):
+        return 1
 
     if args.archive is not None:
         os.environ["VSEPH_P0_PATH"] = str(Path(args.archive).resolve())

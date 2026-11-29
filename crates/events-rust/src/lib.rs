@@ -16,6 +16,9 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
+/// Explicitly unreviewed reader for caller-supplied legacy aspect JSON files.
+pub mod legacy_aspects;
+
 pub use virgostars_events_core::{
     BodyId, Event, EventFamily, MotionDirection, SynodStageAssessment, TimestampMicros, ZodiacSign,
 };

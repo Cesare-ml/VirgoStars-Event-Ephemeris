@@ -111,6 +111,17 @@ validation. No archive was changed or imported.
   passed all locked Rust gates (one optional real-snapshot test ignored),
   and all 64 existing Node fixture/link tests passed. Scientific reference
   and coverage review remain outstanding.
+## 2026-11-29 — Declared continuous point relationships
+
+- The Rust core represents the historical convention's true-node and
+  osculating-apsis opposition as a caller-declared half-open interval, never
+  as a discrete crossing. Exact names match in either order; the caller must
+  establish convention and point availability. It does not verify data or
+  coverage and is not yet wired into the experimental candidate generator.
+- Windows: `python tools/validate_rust.py` passed locked metadata, fmt,
+  Clippy, workspace tests and release build. Three optional owner-data tests
+  were ignored; the new pair and interval tests are synthetic. No astronomy
+  or 0000–2200 coverage is certified.
 
 ## 2026-11-18 — Non-hour IANA fixture integration review
 
@@ -1496,6 +1507,68 @@ The initial PyPI upload accepted the Windows 0.1.0 wheel but rejected its source
 Added `bindings/event-node`, a Rust N-API transport around the existing P0 reader. Like the Python binding it requires an independently trusted archive SHA-256 and queries a private authenticated snapshot; no dataset is bundled. The Node interface accepts signed POSIX UTC microsecond bigint values and represents returned timestamps and source IDs as decimal strings. Results retain unreviewed coverage, missing phases and the Rust lunar continuity guard. It does not calculate aspects or certify completeness.
 
 Windows x64 validation: offline locked release compilation and Clippy passed; `npm test` covered trusted SHA checks, closed readers, integer bounds, recorded synthetic anchors, phase boundaries, NULL/empty thresholds and source replacement; strict TypeScript compile passed. An assembled local tgz installed into an isolated npm consumer and returned the expected synthetic Moon phase. The package includes the CPAL license, project NOTICE and Rust dependency notices generated for the Windows graph, including a hash-pinned napi-rs upstream license. No Linux/macOS build, real archive parity, scientific coverage certification or npm publication is implied by these local results.
+
+## 2026-11-29 — Node binding for recorded legacy aspects
+
+Added the `LegacyAspectArchive` Node/TypeScript source interface over the same
+Rust reader. It requires a trusted hash and explicit `assumeUtcPosix: true`,
+uses bigint query bounds and decimal-string event times, preserves the
+unreviewed-coverage flag and rejects over 10,000 matches rather than silently
+truncating. Year 0000, canonical pairs, source immutability, invalid inputs
+and size limits are covered by synthetic native tests. The reader does not
+bundle source files or claim astronomical completeness.
+
+Windows x64/Node 22: native release build, five Node tests (no skips), strict
+TypeScript consumer compilation, locked offline Clippy, rustfmt check and
+regenerated Windows dependency notices all passed. A locally assembled npm
+candidate was installed offline in a clean project and queried source years
+0001, 2026 and 2200. Every returned record matched the separately installed
+Python binding for the same files and intervals: 1,991, 2,163 and 2,185 rows.
+This is same-Rust-core transport parity, not independent scientific validation.
+No npm publication or other platform build was performed.
+
+## 2026-11-29 — Python binding for recorded legacy aspects
+
+Added an experimental `LegacyAspectArchive` Python facade over the existing
+Rust reader, with explicit `assume_utc_posix=True`, trusted SHA-256, integer
+microsecond intervals, optional pair/type filters, no silent truncation beyond
+10,000 events, lifecycle methods and unreviewed coverage metadata. The integer
+interface can represent astronomical year 0000 without Python `datetime`.
+No data or new package version is published; the existing PyPI 0.1.0 does not
+include this interface. The installed-wheel gate now requires six additional
+native aspect tests, for **57 mandatory tests** in total.
+
+Windows/Python 3.12: locally built a locked offline abi3 wheel with maturin
+1.9.6, installed it in a clean venv and passed all 57 mandatory tests with no
+skips via `tools/verify_python_wheel.py`. A separate local installation checked
+the real 0001, 2026 and 2200 source files against trusted digests and prior
+inventoried in-year counts. `cargo test --locked --offline --workspace --quiet`
+passed with three optional owner-data tests ignored; `cargo clippy --locked
+--offline --workspace --all-targets -- -D warnings` and the dependency-notice
+collector `--check` passed. These checks validate transport and recorded-source
+parity, not time-scale provenance, scientific completeness or astronomy.
+
+## 2026-11-29 — Experimental Rust reader for legacy aspect JSON
+
+Added `legacy_aspects::LegacyAspectArchive` to the existing Rust consumer. It
+reads one explicit local JSON file, verifies the caller-supplied SHA-256,
+requires explicit `AssumeUtcPosix` interpretation of offset-free strings,
+and returns recorded exact times for the five requested aspect types with
+canonical pairs and half-open time queries. Pair/type filtering is available.
+Parsing is bounded to 64 MiB, retains source-row ordinals and rejects duplicate
+selected events and invalid source times. It does not infer complete coverage,
+combine source files, repair cross-year duplicates, calculate astronomy, bundle
+data, or expose this new reader through the existing Python/Node bindings.
+
+Windows checks: `cargo fmt -p virgostars-event-ephemeris -- --check`,
+`cargo test --locked --offline --workspace --quiet` (three ignored optional
+owner-data checks) and `cargo clippy --locked --offline --workspace --all-targets -- -D warnings`
+passed. The two optional new tests were also explicitly run against local
+owner data: the year 0001, 2026 and 2200 files matched independently inventoried
+counts, and all 2,198 file hashes and 4,556,250 recorded timestamps matched
+the earlier local inventory. This establishes parser/source parity for those
+files only, not independent scientific validation or a distributable dataset.
+Cargo updated the lockfile for dependencies already present in the workspace.
 
 ## 2026-11-29 — Sample legacy conjunctions against JPL Horizons
 

@@ -432,6 +432,9 @@ name = "virgostars-event-ephemeris"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "serde",
+ "serde_json",
+ "sha2",
  "tempfile",
  "virgostars-events-core",
  "virgostars-events-p0",
@@ -481,6 +484,7 @@ dependencies = [
  "pyo3",
  "serde_json",
  "tempfile",
+ "virgostars-event-ephemeris",
  "virgostars-events-core",
  "virgostars-events-p0",
 ]
