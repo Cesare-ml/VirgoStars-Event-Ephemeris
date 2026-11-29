@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: CPAL-1.0
+# Copyright (c) 2026 Cesare-ml. Powered by VirgoStars; see LICENSE and NOTICE.
+# Modification (2026-11-29): synthetic batch sample identity tests.
+import unittest
+from audit_chiron_batch_samples import SAMPLES, compare
+
+
+class ChironBatchSamplesTests(unittest.TestCase):
+    def test_requires_all_source_events_and_reference_rows(self):
+        sources = {y: {('Chiron', 'Sun', 'congiunzione', t)} for y, t, _ in SAMPLES}
+        sun = {label: 359 for _, _, label in SAMPLES}
+        chiron = {label: 1 for _, _, label in SAMPLES}
+        self.assertEqual(len(compare(sources, sun, chiron)), 4)
+        sources['1628'] = set()
+        with self.assertRaises(ValueError):
+            compare(sources, sun, chiron)
+
+
+if __name__ == '__main__':
+    unittest.main()

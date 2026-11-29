@@ -1,3 +1,40 @@
+## 2026-11-29 — Scope-dependent Chiron and Mars–Pluto reference samples
+
+An isolated Chiron-only 1700 run reproduced all 160 Chiron exact identities
+from the full scan and found two further candidates. The focused
+Chiron–Uranus square has an independent Horizons sign-change bracket, though
+its timing and conventions remain unresolved. A local provenance-preserving
+union has 2,049 unreviewed records. Four separate Horizons samples compare two
+1700 Mars–Pluto candidate pairs; the newer timestamps have smaller residuals
+in these samples only. Two synthetic audit tests and both pinned real-file
+audits passed; no completeness or scientific accuracy is certified.
+Additional local Chiron-only probes staged 186, 161 and 155 records for 0700,
+1627 and 1849 respectively, with matching Python/Node reader results. Two
+Sun–Chiron Horizons samples for 1627/1849 were reproduced by an offline
+hash-pinned audit; 0700 has no corresponding Horizons Chiron reference.
+An isolated experimental correction for global-index boundary checks yielded
+194, 164, 165, 159 and 165 Chiron candidates in 0700, 1627, 1700, 1849 and
+1919 respectively; every prior exact identity remained present. Python/Node
+reader results matched, and a hash-pinned exact-set audit ran for each year.
+Two newly found 1700 Chiron–Mercury trines were compared to Horizons; neither
+their accuracy nor year coverage is certified.
+Corrected complete-pair scans recovered 32 additional exact identities in
+1700 and 27 in 1919, without losing previous identities. Corrected full and
+focused scopes agreed on all 165 Chiron candidates in each year; local
+Python/Node readers matched on the 2,079 and 2,229 staged records. Four
+additional hash-bound exact-set audits reproduced these counts.
+The local-only runner makes the observed boundary adaptation reproducible
+against the exact inspected backend script, aborts on position errors or
+fallback, and writes only to a new explicit directory; it does not pin
+dependencies or kernels and does not claim accuracy or completeness.
+Four synthetic Node runner tests passed, and a local 1700 Chiron-scope run
+reproduced the corrected source SHA-256 byte-for-byte. A second attempt using
+the same output directory failed with `EEXIST` without changing that file.
+The runner completed a 13-year local Chiron-only batch (0701–0704,
+1628–1632, 1845–1848); all 2,278 staged identities had Python/Node parity.
+Four Sun–Chiron Horizons samples were reproduced by a hash-pinned audit;
+this provides neither complete coverage nor a declared accuracy tolerance.
+
 ## 2026-11-29 — Chiron candidate and time-model diagnostics
 
 An isolated 1700 run produced 2,047 candidate identities, including 160
