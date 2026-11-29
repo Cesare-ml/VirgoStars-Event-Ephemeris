@@ -1,3 +1,27 @@
+## 2026-11-29 — Exploratory Chiron–planet reference sample
+
+A deterministic local plan selected 20 Chiron/planet candidate times before
+the reference requests. Horizons supplied 17 planet-center comparisons; the
+maximum absolute angular residual was 5.40396 arcseconds and none exceeded
+the predeclared exploratory triage level of 30 arcseconds. Three early
+planet centers were unavailable; separate barycenter measurements are
+reported as different targets and do not count as center comparisons.
+The threshold is not an accepted accuracy specification, some samples were
+previously measured, and the reference and source can share ephemerides.
+No scientific independence, event-time precision or coverage is certified.
+
+`tools/audit_horizons_chiron_samples.py` reproduces these values offline
+from pinned local sources and responses, explicitly preserving missing-center
+status. Five synthetic tests cover missing centers, optional barycenters,
+source corruption, target/coverage errors and missing references. Details, reference settings and
+hashes are in `CHIRON_HORIZONS_SAMPLES_2026-11-29.md`; no event data or
+external responses are included.
+On Windows, `python -m unittest discover -s tools -p
+test_audit_horizons_chiron_samples.py -v` passed 5/5 tests; replaying the
+actual pinned local inputs reproduced the documented report hash. The offline
+`python tools/validate_rust.py` gate passed with optional owner-data tests
+ignored in its standard run.
+
 ## 2026-11-29 — Multi-file Python and Node source bindings
 
 The existing Rust `LegacyAspectCollection` is now exposed in the Python and
