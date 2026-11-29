@@ -1,5 +1,8 @@
 # Historical aspect collection and exploratory Miriade Chiron comparison
 
+For subsequent ΔT/DE441 reconciliation, additional Chiron epochs and a raw
+package-size measurement, see [the follow-up diagnostic](HISTORICAL_TIMESCALE_AND_CHIRON_2026-11-29.md).
+
 ## Integrated local collection
 
 On 2026-11-29 the owner-supplied six-degree historical inventory was combined
