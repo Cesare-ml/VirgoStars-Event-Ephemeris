@@ -1,3 +1,13 @@
+## 2026-11-29 — Chiron candidate and time-model diagnostics
+
+An isolated 1700 run produced 2,047 candidate identities, including 160
+Chiron records; 1,883 earlier identities have diagnostic nearest timestamps
+in the new file, 513 more than a minute away. Local Python/Node results match.
+One Sun–Chiron Horizons sample has −4.8708″ residual. An ancient-time probe
+found a 75.263-second ΔT model difference, with further disagreement after
+approximate dynamical-time alignment. Three synthetic audit tests passed and
+the hash-pinned real-file audit completed. No accuracy or coverage is certified.
+
 ## 2026-11-29 — Local candidate recovery and reference samples
 
 An isolated guarded legacy calculation and provenance-preserving staging
