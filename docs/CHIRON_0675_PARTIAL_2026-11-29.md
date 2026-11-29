@@ -56,6 +56,43 @@ source corrections and the historical time scale are not independently
 established. Its inputs are assumed POSIX UTC and rounded down to seconds.
 The bracket width is a numerical property, not an uncertainty estimate.
 Both finite grids can miss tangencies or multiple crossings between samples;
-an empty pair result is not proof of absence. The period before January 12
-and all earlier years remain unresolved for Chiron. No source data, kernels
-or candidate files are published by this change.
+an empty pair result is not proof of absence. The backend-only bridge did not
+calculate the period before January 12; see the direct-mode experiment below.
+No source data, kernels or candidate files are published by this change.
+
+## Explicit direct Chiron mode
+
+The development bridge accepts `VSEPH_LEGACY_CHIRON_DIRECT=1` as an explicit
+opt-in. It calls the separately installed Swiss binding for Chiron alone using
+Gregorian UTC seconds, `SEFLG_SWIEPH | SEFLG_SPEED`, and the caller-supplied
+absolute `ASTRODIENST_EPHE_PATH`. It rejects Swiss errors, non-finite values
+and ephemeris fallback. Other bodies still go through the owner backend. The
+provider handshake identifies the direct mode; the default remains the
+backend-only mode. No Swiss library or ephemeris file is bundled here.
+
+On the local installation, direct Chiron requests returned numeric positions
+on January 4, 5, 11 and 12, 0675, and the January 3 request failed. Over
+1,000 selected post-January-12 samples in ten years between 0675 and 2200,
+direct and backend modes returned exactly equal numeric Chiron longitude and
+longitude speed. This is a same-library compatibility check, not independent
+scientific validation. The local report SHA-256 is
+`88408f56144adb26d21dc35b843b3331634ac7a6e1e7336c5bc3a1b472ca764e`.
+
+The same development scanner was then run from assumed UTC
+`0675-01-04T00:00:00Z` through `0676-01-01T00:00:00Z` exclusive using the
+explicit direct mode. The 6-hour and 3-hour grids agreed under the same
+comparison as above for all 14 pairs. The 3-hour scan produced 182 unreviewed
+candidate brackets, including two Moon–Chiron candidates before January 12;
+the remaining 180 brackets exactly matched the earlier backend-only scan.
+The local output SHA-256 is
+`e674193d6c6f0733ede6adaf4de54e861f51d90c44c46d04e5df643d1b8345bb`.
+The scratch scanner source and provider file hashes observed locally were
+`439da3777d4deff42533014d8927d06b568b5cd61deb1e8c2c92ba3baaa10dc1`
+and `18f3a911f84c182c77a4c72d1fba44efb9875a2cc0a316c794a10d251400b3f7`.
+These observed hashes and provider metadata do not authenticate the kernel,
+dependencies or source astronomy.
+
+The period before January 4, 0675 and all earlier years remain unresolved
+for Chiron. The candidate brackets, UTC interpretation, finite-grid limits,
+missing tangencies and absence of scientific coverage certification retain
+the limitations stated above.

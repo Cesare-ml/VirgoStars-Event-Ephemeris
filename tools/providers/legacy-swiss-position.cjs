@@ -5,6 +5,7 @@
  * See LICENSE, Exhibits A/B and NOTICE; provided AS IS.
  * Attribution: Powered by VirgoStars — https://www.virgostars.it/
  * Modification (2026-11-29): terminate reliably after a fatal position error.
+ * Modification (2026-11-29): explicitly opt in to direct local Chiron positions.
  */
 // Local development adapter only. This file does not bundle Swiss Ephemeris,
 // proprietary datasets, or private VirgoStars backend routines.
@@ -25,6 +26,11 @@ if (!sourceModule || !path.isAbsolute(sourceModule) || !/^[0-9a-f]{40}$/.test(so
   process.exit(2);
 }
 const resolvedSourceModule = fs.realpathSync(sourceModule);
+const directOption = process.env.VSEPH_LEGACY_CHIRON_DIRECT || '';
+if (directOption !== '' && directOption !== '1') {
+  throw new Error('VSEPH_LEGACY_CHIRON_DIRECT must be unset or 1');
+}
+const directChiron = directOption === '1';
 
 // Intercept the same Swiss module instance used by the supplied backend.
 // A numeric result can otherwise silently come from a fallback ephemeris.
@@ -32,6 +38,16 @@ const backendRequire = createRequire(resolvedSourceModule);
 const swiss = backendRequire('swisseph');
 if (typeof swiss.swe_calc_ut !== 'function' || !Number.isInteger(swiss.SEFLG_SPEED)
     || !Number.isInteger(swiss.SEFLG_SWIEPH)) throw new Error('unsupported Swiss binding');
+let directEphemerisPath;
+if (directChiron) {
+  const suppliedPath = process.env.ASTRODIENST_EPHE_PATH;
+  if (!suppliedPath || !path.isAbsolute(suppliedPath) || !fs.statSync(suppliedPath).isDirectory()
+      || typeof swiss.swe_julday !== 'function' || typeof swiss.swe_set_ephe_path !== 'function'
+      || !Number.isInteger(swiss.SE_CHIRON) || !Number.isInteger(swiss.SE_GREG_CAL)) {
+    throw new Error('direct Chiron mode requires an absolute ephemeris directory and supported Swiss binding');
+  }
+  directEphemerisPath = fs.realpathSync(suppliedPath);
+}
 const calculateUt = swiss.swe_calc_ut;
 swiss.swe_calc_ut = function checkedSwissPosition(jd, body, flags) {
   const result = calculateUt(jd, body, flags);
@@ -61,11 +77,13 @@ function supportedBody(body) {
 
 const protocol = {
   protocol: 'virgostars.longitude.v2',
-  provider: 'legacy-virgostars-swiss-development-only',
+  provider: directChiron ? 'legacy-virgostars-swiss-direct-chiron-development-only' : 'legacy-virgostars-swiss-development-only',
   version: sourceRevision,
   frame: 'geocentric-tropical-ecliptic-degrees',
   input_time_scale: 'utc-posix-microseconds',
-  flags: 'legacy func.js; speed calls require SWIEPH result; UTC rounded down to seconds',
+  flags: directChiron
+    ? 'legacy func.js except direct Chiron SWIEPH+SPEED; Gregorian UTC rounded down to seconds'
+    : 'legacy func.js; speed calls require SWIEPH result; UTC rounded down to seconds',
   kernel_digest: process.env.VSEPH_LEGACY_KERNEL_SHA256 || null,
   source_digest: crypto.createHash('sha256').update(fs.readFileSync(resolvedSourceModule)).digest('hex'),
 };
@@ -101,10 +119,19 @@ lines.on('line', (raw) => {
       throw new Error('invalid body or exact UTC/POSIX microsecond string');
     }
     const dateUtc = utcSecondsText(BigInt(request.utc_microseconds));
-    const result = getPianetiCaseByNomiElCelesti(
-      dateUtc, 0, 0, [request.body], false, false,
-    );
-    const data = result?.planets?.[request.body];
+    let data;
+    if (directChiron && request.body === 'Chiron') {
+      const year = Number(dateUtc.slice(0, 4)), month = Number(dateUtc.slice(5, 7));
+      const day = Number(dateUtc.slice(8, 10)), hour = Number(dateUtc.slice(11, 13));
+      const minute = Number(dateUtc.slice(14, 16)), second = Number(dateUtc.slice(17, 19));
+      const jd = swiss.swe_julday(year, month, day, hour + minute / 60 + second / 3600, swiss.SE_GREG_CAL);
+      if (!Number.isFinite(jd)) throw new Error('invalid Julian day');
+      swiss.swe_set_ephe_path(directEphemerisPath);
+      data = swiss.swe_calc_ut(jd, swiss.SE_CHIRON, swiss.SEFLG_SWIEPH | swiss.SEFLG_SPEED);
+    } else {
+      const result = getPianetiCaseByNomiElCelesti(dateUtc, 0, 0, [request.body], false, false);
+      data = result?.planets?.[request.body];
+    }
     if (!data || !Number.isFinite(data.longitude) || !Number.isFinite(data.longitudeSpeed)) {
       throw new Error('legacy Swiss returned missing or invalid longitude/speed');
     }

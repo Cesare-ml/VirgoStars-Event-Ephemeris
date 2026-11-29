@@ -32,6 +32,14 @@ python tools/audit_aspect_residuals.py --candidate <staged-year.json> `
 python -m unittest discover -s tools -p test_audit_aspect_residuals.py -v
 ```
 
+For the explicitly selected direct Chiron development mode, set
+`$env:VSEPH_LEGACY_CHIRON_DIRECT = '1'` before invoking the bridge. The
+provider identity and flags change to record that selection; unset the
+variable to use the original backend-only bridge. The direct mode uses the
+same separately installed Swiss binding and caller-supplied ephemeris data,
+not an independently validated source. See
+`CHIRON_0675_PARTIAL_2026-11-29.md` for the boundary experiment.
+
 The report retains the provider's self-reported identity/source digest, the
 observed provider-file hash, threshold counts and the 25 largest absolute
 residuals. The provider file hash is observed before execution, not a secure
