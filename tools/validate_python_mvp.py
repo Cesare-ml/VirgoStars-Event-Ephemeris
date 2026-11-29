@@ -72,7 +72,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     # Reject invalid owner-data arguments BEFORE importing PyO3 or spending
-    # time running the mandatory 51 tests. Never silently normalize a
+    # time running the mandatory 61 tests. Never silently normalize a
     # potentially mistyped digest: the original snapshot identity is trusted.
     if bool(args.archive) != bool(args.sha256):
         parser.error("--archive and --sha256 must be given together")
@@ -113,6 +113,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     # Exact legacy-aspect queries must also run on the installed native wheel.
     if not run_tests("test_native_aspects.py", 6):
+        return 1
+    # Multi-file grouping and source provenance must run on the installed wheel.
+    if not run_tests("test_native_aspect_collection.py", 4):
         return 1
 
     if args.archive is not None:

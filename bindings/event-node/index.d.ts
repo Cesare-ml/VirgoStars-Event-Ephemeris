@@ -46,3 +46,25 @@ export class LegacyAspectArchive {
   getAspectsBetweenMicros(start: bigint, end: bigint, options?: LegacyAspectFilter): LegacyAspectResult;
   close(): void;
 }
+
+export interface LegacyAspectSource { path: string; sha256: string; }
+export interface LegacyAspectProvenance { sha256: string; source_row: number; source_occurrence: number; }
+export interface GroupedLegacyAspect {
+  timestamp_us: string;
+  body_a: string;
+  body_b: string;
+  aspect: LegacyAspectKind;
+  sources: LegacyAspectProvenance[];
+}
+export interface LegacyAspectCollectionResult {
+  source_sha256: string[];
+  coverage_reviewed: false;
+  time_interpretation: 'assumed_utc_posix';
+  events: GroupedLegacyAspect[];
+}
+/** Groups exact recorded keys across explicit local files; no coverage is certified. */
+export class LegacyAspectCollection {
+  constructor(sources: LegacyAspectSource[], options: { assumeUtcPosix: true });
+  getAspectsBetweenMicros(start: bigint, end: bigint, options?: LegacyAspectFilter): LegacyAspectCollectionResult;
+  close(): void;
+}

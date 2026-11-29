@@ -44,9 +44,28 @@ try {
 Bounds are `bigint` and returned timestamps are decimal strings, including
 astronomical year 0000. Supported types: `conjunction`, `sextile`, `square`,
 `trine`, `opposition`. Over 10,000 matches fail instead of being truncated.
-The reader does not join or deduplicate annual files, certify their coverage,
-or bundle event data. This API is source-only and has not been published in a
-new npm version; the candidate native binary is Windows x64 only.
+`LegacyAspectArchive` does not join annual files or certify coverage. The
+source tree also exposes `LegacyAspectCollection` for explicitly supplied
+files. It groups exact timestamp/pair/aspect keys while retaining each
+source digest and row/occurrence, without merging nearby timestamps:
+
+```js
+const { LegacyAspectCollection } = require('vs-event-ephemeris');
+const collection = new LegacyAspectCollection([
+  { path:'first.json', sha256:'<first-trusted-sha256>' },
+  { path:'second.json', sha256:'<second-trusted-sha256>' },
+], { assumeUtcPosix:true });
+try {
+  const found = collection.getAspectsBetweenMicros(1767225600000000n, 1798761600000000n);
+  console.log(found.events, found.source_sha256, found.coverage_reviewed);
+} finally { collection.close(); }
+```
+
+The Rust collection holds up to 4,096 files in memory and rejects queries
+over 100,000 source occurrences before filtering. The binding rejects more
+than 10,000 grouped matches rather than truncating. No event data is bundled
+or coverage certified. The new APIs are source-only and have not been
+published in a new npm version; the candidate native binary is Windows x64 only.
 
 Source and issue tracker: https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris
 
