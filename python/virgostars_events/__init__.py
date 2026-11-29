@@ -16,9 +16,9 @@ from ._time import iso_utc_from_microseconds, to_utc_microseconds
 from ._phase_wire import validate_native_stage, validate_recorded_thresholds
 from ._coverage_wire import validate_native_coverage
 from ._wire import decode_native_json, same_json_value
-from ._aspects import LegacyAspectArchive
+from ._aspects import LegacyAspectArchive, LegacyAspectCollection
 
-__all__ = ["VirgoStarsEvents", "LegacyAspectArchive"]
+__all__ = ["VirgoStarsEvents", "LegacyAspectArchive", "LegacyAspectCollection"]
 __version__ = "0.1.0"
 
 

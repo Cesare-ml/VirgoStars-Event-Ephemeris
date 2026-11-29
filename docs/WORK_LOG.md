@@ -1,3 +1,22 @@
+## 2026-11-29 — Multi-file Python and Node source bindings
+
+The existing Rust `LegacyAspectCollection` is now exposed in the Python and
+Node source bindings. The caller supplies each file and SHA-256; exact
+timestamp/pair/aspect keys are grouped with every source row and occurrence
+retained. Near timestamps are not combined. Both bindings validate the native
+result, require the UTC/POSIX assumption, retain unreviewed coverage status,
+and fail rather than truncate oversized requests. No datasets are bundled.
+
+On Windows, a local offline wheel installed in a clean environment passed 61
+mandatory tests without skips, including four collection tests. Node's native
+build passed eight tests, its separate Clippy and format checks passed, and a
+TypeScript 5.8.3 consumer compiled under `--strict`. The Rust validation gate
+passed offline with optional owner-data tests ignored in its standard run.
+The locally installed Python and Node builds returned identical grouped
+records and source provenance for 61,012 events in 347 local files, queried
+in 14 bounded windows. These integration checks do not certify the underlying
+astronomy or full coverage. No updated npm or PyPI package was published.
+
 ## 2026-11-29 — Optional direct Chiron boundary probe
 
 The local Swiss bridge now offers explicitly selected direct Chiron positions

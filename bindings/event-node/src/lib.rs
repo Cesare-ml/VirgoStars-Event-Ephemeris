@@ -3,14 +3,16 @@
  * Original Developer: Cesare-ml (VirgoStars project).
  * Copyright (c) 2026 Cesare-ml. All rights reserved.
  * Powered by VirgoStars — https://www.virgostars.it/
+ * Modification (2026-11-29): expose grouped multi-file aspect queries.
  */
 //! Node transport for the existing experimental Rust archive reader.
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
 use serde_json::{json, Map, Value};
+use std::collections::BTreeSet;
 use std::fs;
 use virgostars_event_ephemeris::legacy_aspects::{
-    LegacyAspectArchive, LegacyAspectKind, LegacyTimeInterpretation,
+    LegacyAspectArchive, LegacyAspectCollection, LegacyAspectKind, LegacyTimeInterpretation,
 };
 use virgostars_events_core::{Event, TimestampMicros, MAX_CONTIGUOUS_MOON_ANCHOR_SPAN_MICROS};
 use virgostars_events_p0::P0Archive;
@@ -36,6 +38,39 @@ fn aspect_code(kind: LegacyAspectKind) -> &'static str {
         LegacyAspectKind::Square => "square",
         LegacyAspectKind::Trine => "trine",
         LegacyAspectKind::Opposition => "opposition",
+    }
+}
+
+fn aspect_filter(aspect: Option<&str>) -> Result<Option<LegacyAspectKind>> {
+    match aspect {
+        None => Ok(None),
+        Some("conjunction") => Ok(Some(LegacyAspectKind::Conjunction)),
+        Some("sextile") => Ok(Some(LegacyAspectKind::Sextile)),
+        Some("square") => Ok(Some(LegacyAspectKind::Square)),
+        Some("trine") => Ok(Some(LegacyAspectKind::Trine)),
+        Some("opposition") => Ok(Some(LegacyAspectKind::Opposition)),
+        _ => Err(error("unknown aspect type")),
+    }
+}
+
+fn aspect_pair<'a>(
+    body_a: Option<&'a str>,
+    body_b: Option<&'a str>,
+) -> Result<(Option<&'a str>, Option<&'a str>)> {
+    match (body_a, body_b) {
+        (Some(a), Some(b))
+            if a != b
+                && virgostars_events_core::BodyId::try_from(a).is_ok()
+                && virgostars_events_core::BodyId::try_from(b).is_ok() =>
+        {
+            if a < b {
+                Ok((Some(a), Some(b)))
+            } else {
+                Ok((Some(b), Some(a)))
+            }
+        }
+        (None, None) => Ok((None, None)),
+        _ => Err(error("supply two distinct body identifiers or neither")),
     }
 }
 
@@ -72,30 +107,8 @@ impl NativeAspectReader {
     ) -> Result<String> {
         let start_us = parse_microseconds(&start)?;
         let end_us = parse_microseconds(&end)?;
-        let kind = match aspect.as_deref() {
-            None => None,
-            Some("conjunction") => Some(LegacyAspectKind::Conjunction),
-            Some("sextile") => Some(LegacyAspectKind::Sextile),
-            Some("square") => Some(LegacyAspectKind::Square),
-            Some("trine") => Some(LegacyAspectKind::Trine),
-            Some("opposition") => Some(LegacyAspectKind::Opposition),
-            _ => return Err(error("unknown aspect type")),
-        };
-        let (first, second) = match (body_a.as_deref(), body_b.as_deref()) {
-            (Some(a), Some(b))
-                if a != b
-                    && virgostars_events_core::BodyId::try_from(a).is_ok()
-                    && virgostars_events_core::BodyId::try_from(b).is_ok() =>
-            {
-                if a < b {
-                    (Some(a), Some(b))
-                } else {
-                    (Some(b), Some(a))
-                }
-            }
-            (None, None) => (None, None),
-            _ => return Err(error("supply two distinct body identifiers or neither")),
-        };
+        let kind = aspect_filter(aspect.as_deref())?;
+        let (first, second) = aspect_pair(body_a.as_deref(), body_b.as_deref())?;
         let selected: Vec<_> = self
             .archive
             .between(start_us, end_us)
@@ -124,6 +137,91 @@ impl NativeAspectReader {
         Ok(
             json!({"sha256": self.archive.verified_sha256(), "coverage_reviewed": false,
                   "time_interpretation": "assumed_utc_posix", "events": events})
+            .to_string(),
+        )
+    }
+}
+
+#[napi(object)]
+pub struct NativeAspectSource {
+    pub path: String,
+    pub sha256: String,
+}
+
+#[napi]
+pub struct NativeAspectCollectionReader {
+    collection: LegacyAspectCollection,
+    hashes: Vec<String>,
+}
+
+#[napi]
+impl NativeAspectCollectionReader {
+    #[napi(constructor)]
+    pub fn new(sources: Vec<NativeAspectSource>, assume_utc_posix: bool) -> Result<Self> {
+        if !assume_utc_posix {
+            return Err(error("explicit UTC/POSIX assumption is required"));
+        }
+        if sources.is_empty() || sources.len() > 4096 {
+            return Err(error("collection requires 1 to 4096 archives"));
+        }
+        let mut seen = BTreeSet::new();
+        for source in &sources {
+            if !seen.insert(source.sha256.clone()) {
+                return Err(error("duplicate collection source digest"));
+            }
+        }
+        let mut archives = Vec::with_capacity(sources.len());
+        for source in &sources {
+            archives.push(
+                LegacyAspectArchive::open(
+                    &source.path,
+                    &source.sha256,
+                    LegacyTimeInterpretation::AssumeUtcPosix,
+                )
+                .map_err(error)?,
+            );
+        }
+        Ok(Self {
+            collection: LegacyAspectCollection::new(archives).map_err(error)?,
+            hashes: seen.into_iter().collect(),
+        })
+    }
+
+    #[napi]
+    pub fn between_us(
+        &self,
+        start: String,
+        end: String,
+        body_a: Option<String>,
+        body_b: Option<String>,
+        aspect: Option<String>,
+    ) -> Result<String> {
+        let start_us = parse_microseconds(&start)?;
+        let end_us = parse_microseconds(&end)?;
+        let kind = aspect_filter(aspect.as_deref())?;
+        let (first, second) = aspect_pair(body_a.as_deref(), body_b.as_deref())?;
+        let records = self.collection.between(start_us, end_us).map_err(error)?;
+        let selected: Vec<_> = records
+            .iter()
+            .filter(|r| {
+                (first.is_none() || first == Some(r.body_a.as_str()))
+                    && (second.is_none() || second == Some(r.body_b.as_str()))
+                    && (kind.is_none() || kind == Some(r.kind))
+            })
+            .take(10_001)
+            .collect();
+        if selected.len() > 10_000 {
+            return Err(error("result exceeds 10000 records; narrow the interval"));
+        }
+        let events: Vec<_> = selected.iter().map(|r| json!({
+            "timestamp_us": r.timestamp_us.to_string(), "body_a": r.body_a.as_str(), "body_b": r.body_b.as_str(),
+            "aspect": aspect_code(r.kind), "sources": r.sources.iter().map(|s| json!({
+                "sha256": s.sha256, "source_row": s.source_row, "source_occurrence": s.source_occurrence,
+            })).collect::<Vec<_>>(),
+        })).collect();
+        Ok(
+            json!({"source_sha256": self.hashes, "coverage_reviewed": false,
+            "time_interpretation": "assumed_utc_posix", "events": events})
             .to_string(),
         )
     }

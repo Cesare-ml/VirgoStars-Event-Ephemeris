@@ -4,6 +4,7 @@
  * Original Developer: Cesare-ml (VirgoStars project).
  * Copyright (c) 2026 Cesare-ml. All rights reserved.
  * Powered by VirgoStars — https://www.virgostars.it/
+ * Modification (2026-11-29): expose grouped multi-file aspect queries.
  */
 //! Minimal Python boundary for recorded Rust P0 synods. No scientific
 //! reimplementation exists on the Python side; only time/JSON conversion.
@@ -11,10 +12,12 @@
 use pyo3::exceptions::{PyOSError, PyValueError};
 use pyo3::prelude::*;
 use serde_json::{json, Map, Value};
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 use virgostars_event_ephemeris::legacy_aspects::{
-    LegacyAspectArchive, LegacyAspectError, LegacyAspectKind, LegacyTimeInterpretation,
+    LegacyAspectArchive, LegacyAspectCollection, LegacyAspectError, LegacyAspectKind,
+    LegacyTimeInterpretation,
 };
 use virgostars_events_core::{Event, TimestampMicros, MAX_CONTIGUOUS_MOON_ANCHOR_SPAN_MICROS};
 use virgostars_events_p0::{P0Archive, P0Error};
@@ -40,6 +43,41 @@ fn aspect_code(kind: LegacyAspectKind) -> &'static str {
         LegacyAspectKind::Square => "square",
         LegacyAspectKind::Trine => "trine",
         LegacyAspectKind::Opposition => "opposition",
+    }
+}
+
+fn aspect_filter(aspect: Option<&str>) -> PyResult<Option<LegacyAspectKind>> {
+    match aspect {
+        None => Ok(None),
+        Some("conjunction") => Ok(Some(LegacyAspectKind::Conjunction)),
+        Some("sextile") => Ok(Some(LegacyAspectKind::Sextile)),
+        Some("square") => Ok(Some(LegacyAspectKind::Square)),
+        Some("trine") => Ok(Some(LegacyAspectKind::Trine)),
+        Some("opposition") => Ok(Some(LegacyAspectKind::Opposition)),
+        _ => Err(PyValueError::new_err("unknown aspect type")),
+    }
+}
+
+fn aspect_pair<'a>(
+    body_a: Option<&'a str>,
+    body_b: Option<&'a str>,
+) -> PyResult<(Option<&'a str>, Option<&'a str>)> {
+    match (body_a, body_b) {
+        (Some(a), Some(b))
+            if a != b
+                && virgostars_events_core::BodyId::try_from(a).is_ok()
+                && virgostars_events_core::BodyId::try_from(b).is_ok() =>
+        {
+            if a < b {
+                Ok((Some(a), Some(b)))
+            } else {
+                Ok((Some(b), Some(a)))
+            }
+        }
+        (None, None) => Ok((None, None)),
+        _ => Err(PyValueError::new_err(
+            "supply two distinct body identifiers or neither",
+        )),
     }
 }
 
@@ -77,38 +115,12 @@ impl NativeAspectReader {
         body_b: Option<&str>,
         aspect: Option<&str>,
     ) -> PyResult<String> {
-        let kind = match aspect {
-            None => None,
-            Some("conjunction") => Some(LegacyAspectKind::Conjunction),
-            Some("sextile") => Some(LegacyAspectKind::Sextile),
-            Some("square") => Some(LegacyAspectKind::Square),
-            Some("trine") => Some(LegacyAspectKind::Trine),
-            Some("opposition") => Some(LegacyAspectKind::Opposition),
-            _ => return Err(PyValueError::new_err("unknown aspect type")),
-        };
+        let kind = aspect_filter(aspect)?;
         let records = self
             .archive
             .between(start_us, end_us)
             .map_err(aspect_error)?;
-        let (first, second) = match (body_a, body_b) {
-            (Some(a), Some(b))
-                if a != b
-                    && virgostars_events_core::BodyId::try_from(a).is_ok()
-                    && virgostars_events_core::BodyId::try_from(b).is_ok() =>
-            {
-                if a < b {
-                    (Some(a), Some(b))
-                } else {
-                    (Some(b), Some(a))
-                }
-            }
-            (None, None) => (None, None),
-            _ => {
-                return Err(PyValueError::new_err(
-                    "supply two distinct body identifiers or neither",
-                ))
-            }
-        };
+        let (first, second) = aspect_pair(body_a, body_b)?;
         let selected: Vec<_> = records
             .iter()
             .filter(|r| {
@@ -136,6 +148,89 @@ impl NativeAspectReader {
         Ok(
             json!({"sha256": self.archive.verified_sha256(), "coverage_reviewed": false,
                   "time_interpretation": "assumed_utc_posix", "events": events})
+            .to_string(),
+        )
+    }
+}
+
+/// Python transport for a collection of authenticated local legacy files.
+#[pyclass]
+struct NativeAspectCollectionReader {
+    collection: LegacyAspectCollection,
+    hashes: Vec<String>,
+}
+
+#[pymethods]
+impl NativeAspectCollectionReader {
+    #[new]
+    fn new(sources: Vec<(String, String)>, assume_utc_posix: bool) -> PyResult<Self> {
+        if !assume_utc_posix {
+            return Err(PyValueError::new_err(
+                "explicit UTC/POSIX assumption is required",
+            ));
+        }
+        if sources.is_empty() || sources.len() > 4096 {
+            return Err(PyValueError::new_err(
+                "collection requires 1 to 4096 archives",
+            ));
+        }
+        let mut seen = BTreeSet::new();
+        for (_, hash) in &sources {
+            if !seen.insert(hash.clone()) {
+                return Err(PyValueError::new_err("duplicate collection source digest"));
+            }
+        }
+        let mut archives = Vec::with_capacity(sources.len());
+        for (path, hash) in &sources {
+            archives.push(
+                LegacyAspectArchive::open(path, hash, LegacyTimeInterpretation::AssumeUtcPosix)
+                    .map_err(aspect_error)?,
+            );
+        }
+        Ok(Self {
+            collection: LegacyAspectCollection::new(archives).map_err(aspect_error)?,
+            hashes: seen.into_iter().collect(),
+        })
+    }
+
+    #[pyo3(signature = (start_us, end_us, body_a=None, body_b=None, aspect=None))]
+    fn between_us(
+        &self,
+        start_us: i64,
+        end_us: i64,
+        body_a: Option<&str>,
+        body_b: Option<&str>,
+        aspect: Option<&str>,
+    ) -> PyResult<String> {
+        let kind = aspect_filter(aspect)?;
+        let (first, second) = aspect_pair(body_a, body_b)?;
+        let records = self
+            .collection
+            .between(start_us, end_us)
+            .map_err(aspect_error)?;
+        let selected: Vec<_> = records
+            .iter()
+            .filter(|r| {
+                first.map_or(true, |a| r.body_a.as_str() == a)
+                    && second.map_or(true, |b| r.body_b.as_str() == b)
+                    && kind.map_or(true, |k| r.kind == k)
+            })
+            .take(10_001)
+            .collect();
+        if selected.len() > 10_000 {
+            return Err(PyValueError::new_err(
+                "result exceeds 10000 records; narrow the interval",
+            ));
+        }
+        let events: Vec<_> = selected.iter().map(|r| json!({
+            "timestamp_us": r.timestamp_us, "body_a": r.body_a.as_str(), "body_b": r.body_b.as_str(),
+            "aspect": aspect_code(r.kind), "sources": r.sources.iter().map(|s| json!({
+                "sha256": s.sha256, "source_row": s.source_row, "source_occurrence": s.source_occurrence,
+            })).collect::<Vec<_>>(),
+        })).collect();
+        Ok(
+            json!({"source_sha256": self.hashes, "coverage_reviewed": false,
+            "time_interpretation": "assumed_utc_posix", "events": events})
             .to_string(),
         )
     }
@@ -286,5 +381,6 @@ impl NativeReader {
 fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<NativeReader>()?;
     module.add_class::<NativeAspectReader>()?;
+    module.add_class::<NativeAspectCollectionReader>()?;
     Ok(())
 }

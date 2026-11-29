@@ -60,8 +60,8 @@ different source conventions agree; nearby timestamps are never merged. The
 caller selects all files, including boundary files. A half-open query rejects
 more than 100,000 source occurrences rather than truncating. Archives are held
 in memory and a query does not establish any coverage or absence of events.
-The collection is currently a Rust API; the Python and Node source bindings
-continue to expose one archive at a time.
+The source bindings also expose this collection to Python and Node; the
+already published packages do not contain the new collection API.
 
 ```rust
 use virgostars_event_ephemeris::legacy_aspects::{LegacyAspectArchive, LegacyAspectCollection, LegacyTimeInterpretation};
@@ -111,6 +111,30 @@ instead of silently truncating; narrow the interval. The returned SHA and
 `coverage_reviewed: false` apply to the one supplied source file. The binding
 does not combine adjacent files or authenticate a coverage claim.
 
+The source tree also offers `LegacyAspectCollection` after building a new
+local wheel. Supply every file and its independently trusted digest:
+
+```python
+from virgostars_events import LegacyAspectCollection
+
+with LegacyAspectCollection.open(
+    [("first.json", "<first-sha256>"), ("second.json", "<second-sha256>")],
+    assume_utc_posix=True,
+) as collection:
+    result = collection.between(1_767_225_600_000_000, 1_798_761_600_000_000,
+                                body_a="Mars", body_b="Venus", aspect="trine")
+    for event in result["events"]:
+        print(event["timestamp_us"], event["sources"])
+```
+
+Each grouped event lists all matching source hashes and row/occurrence
+ordinals. `source_sha256` lists the collection's hashes in sorted order.
+Exact duplicate keys are grouped; different timestamps are not merged.
+Limits are 4,096 archives, 100,000 source occurrences per Rust query before
+filtering, and 10,000 grouped matches returned by the binding. Narrow the
+time interval when a limit is reached. Opened archives remain in memory;
+neither opening a collection nor an empty query certifies coverage.
+
 ## Experimental Node.js/TypeScript source binding
 
 The local Windows x64 Node candidate offers the same Rust reader via
@@ -119,6 +143,18 @@ Its query bounds are `bigint`, event microseconds are decimal strings and
 filter/result semantics match the Python binding. No updated npm package has
 been published by this source change. Other operating systems and
 architectures require separate native builds and validation.
+
+```js
+const { LegacyAspectCollection } = require('vs-event-ephemeris');
+const collection = new LegacyAspectCollection([
+  { path:'first.json', sha256:'<first-sha256>' },
+  { path:'second.json', sha256:'<second-sha256>' },
+], { assumeUtcPosix:true });
+try {
+  const result = collection.getAspectsBetweenMicros(1767225600000000n, 1798761600000000n);
+  console.log(result.events, result.coverage_reviewed);
+} finally { collection.close(); }
+```
 
 For the observed source files, missing years and the incomplete Chiron ranges,
 see [the source inventory](LEGACY_ASPECT_INVENTORY_0000_2200_2026-11-29.md).
