@@ -2,6 +2,7 @@
  * Common Public Attribution License Version 1.0 (CPAL-1.0).
  * Original Developer: Cesare-ml (VirgoStars project).
  * Copyright (c) 2026 Cesare-ml. All Rights Reserved.
+ * Modification (2026-11-29): test long bounded orb-window searches.
  */
 'use strict';
 const assert = require('node:assert/strict');
@@ -25,10 +26,32 @@ test('transforms boundary checks and limits explicit Chiron scope', () => {
   assert.match(result, /listaAspetti\[t\]\.dataora === listaAspetti\[0\]\.dataora/);
   assert.match(result, /listaAspetti\[t\]\.dataora === listaAspetti\[listaAspetti.length-1\]\.dataora/);
   assert.equal((result.match(/elA !== 'Chiron'/g) || []).length, 2);
-  assert.match(result, /guard > 20000/);
+  assert.match(result, /guard > 100000/);
   assert.throws(() => transformSource(sample + '\nif(t==0){', 1700, 'all'));
   assert.throws(() => transformSource(sample, 675, 'all'));
   assert.throws(() => replaceExactlyOnce('abc', 'missing', 'x'));
+});
+
+test('long boundary searches remain bounded and report the failing pair', () => {
+  const fixture = `
+    const ANNO_INIZIO = "0000";
+    const ANNO_FINE = "0001";
+    function unused() { while (false) { var dataora = dataora_iter; } var elB = PIANETI[b]; }
+    function other(listaAspetti,t) { let aInit,aPrec,aCurr; if(t==0){} if(t==listaAspetti.length-1){} aInit = aCurr;\n          aPrec = aCurr; }
+    function one(occorrenza, tmp_offs_secondi, stop) {
+      var dataora = occorrenza.dataora, elA = occorrenza.elA, elB = occorrenza.elB, aspetto = occorrenza.aspetto;
+      let calls = 0;
+      var dt_iter_m = moment(dataora);\n  do { calls++; if (calls === stop) break; } while (true);
+      return calls;
+    }
+    module.exports = one;
+  `;
+  const context = { module: { exports: null }, moment: () => ({}) };
+  vm.runInNewContext(transformSource(fixture, 1662, 'all'), context);
+  const row = { dataora: '1662-01-01', elA: 'Uranus', elB: 'Chiron', aspetto: 'congiunzione' };
+  assert.equal(context.module.exports(row, 21600, 20001), 20001);
+  assert.equal(context.module.exports(row, 21600, 100000), 100000);
+  assert.throws(() => context.module.exports(row, 21600, 100001), /100000 steps: Uranus \/ Chiron \/ congiunzione from 1662-01-01 step 21600/);
 });
 
 test('a singleton at the final sample extends its exit even with unrelated rows', () => {
