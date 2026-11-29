@@ -3,11 +3,13 @@
  * Original Developer: Cesare-ml (VirgoStars project).
  * Copyright (c) 2026 Cesare-ml. All Rights Reserved.
  * Powered by VirgoStars — https://www.virgostars.it/
+ * Modification (2026-11-29): collection and local batch parity tests.
  */
 use sha2::{Digest, Sha256};
 use std::fs;
 use virgostars_event_ephemeris::legacy_aspects::{
-    LegacyAspectArchive, LegacyAspectError, LegacyAspectKind, LegacyTimeInterpretation,
+    LegacyAspectArchive, LegacyAspectCollection, LegacyAspectError, LegacyAspectKind,
+    LegacyTimeInterpretation,
 };
 
 const INPUT: &str = r#"[
@@ -100,6 +102,147 @@ fn duplicate_records_are_rejected_instead_of_discarded() {
         open_text(&data),
         Err(LegacyAspectError::Invalid("duplicate exact aspect"))
     ));
+}
+
+#[test]
+fn collection_groups_only_exact_keys_and_retains_all_sources() {
+    let first = r#"[{"aspetto":"trigono","elA":"Sun","elB":"Moon","dataIngresso":"1969-12-31 23:59:59","dataUscita":"1970-01-01 00:00:02","dateEffettive":["1970-01-01 00:00:00","1970-01-01 00:00:01"]}]"#;
+    let second = r#"[{"aspetto":"trigono","elA":"Moon","elB":"Sun","dataIngresso":"1969-12-31 23:59:59","dataUscita":"1970-01-01 00:00:02","dateEffettive":["1970-01-01 00:00:00"]}]"#;
+    let hash_a = format!("{:x}", Sha256::digest(first.as_bytes()));
+    let hash_b = format!("{:x}", Sha256::digest(second.as_bytes()));
+    let collection =
+        LegacyAspectCollection::new(vec![open_text(first).unwrap(), open_text(second).unwrap()])
+            .unwrap();
+    assert_eq!(collection.len(), 2);
+    assert!(!collection.coverage_reviewed());
+    let events = collection.between(0, 2_000_000).unwrap();
+    assert_eq!(events.len(), 2);
+    assert_eq!(
+        (events[0].body_a.as_str(), events[0].body_b.as_str()),
+        ("Moon", "Sun")
+    );
+    assert_eq!(events[0].kind, LegacyAspectKind::Trine);
+    assert_eq!(events[0].sources.len(), 2);
+    let mut expected = vec![hash_a.clone(), hash_b];
+    expected.sort();
+    assert_eq!(
+        events[0]
+            .sources
+            .iter()
+            .map(|source| source.sha256.clone())
+            .collect::<Vec<_>>(),
+        expected
+    );
+    assert!(events[0]
+        .sources
+        .iter()
+        .all(|source| source.source_row == 0 && source.source_occurrence == 0));
+    assert_eq!(events[1].timestamp_us, 1_000_000);
+    assert_eq!(events[1].sources[0].sha256, hash_a);
+    assert_eq!(events[1].sources[0].source_occurrence, 1);
+    assert_eq!(collection.between(0, 1_000_000).unwrap().len(), 1);
+    assert!(collection.between(0, 0).is_err());
+    let reverse =
+        LegacyAspectCollection::new(vec![open_text(second).unwrap(), open_text(first).unwrap()])
+            .unwrap();
+    assert_eq!(events, reverse.between(0, 2_000_000).unwrap());
+    assert!(LegacyAspectCollection::new(vec![]).is_err());
+    assert!(LegacyAspectCollection::new(vec![
+        open_text(first).unwrap(),
+        open_text(first).unwrap()
+    ])
+    .is_err());
+}
+
+#[test]
+fn collection_rejects_oversized_query_without_truncation() {
+    let times = (0..100_001)
+        .map(|second| {
+            let day = 1 + second / 86_400;
+            let seconds_in_day = second % 86_400;
+            format!(
+                "\"1970-01-{day:02} {:02}:{:02}:{:02}\"",
+                seconds_in_day / 3600,
+                seconds_in_day / 60 % 60,
+                seconds_in_day % 60
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(",");
+    let input = format!(
+        r#"[{{"aspetto":"trigono","elA":"Sun","elB":"Moon","dataIngresso":"1970-01-01 00:00:00","dataUscita":"1970-01-02 23:59:59","dateEffettive":[{times}]}}]"#
+    );
+    let collection = LegacyAspectCollection::new(vec![open_text(&input).unwrap()]).unwrap();
+    assert!(matches!(
+        collection.between(0, 100_001_000_000),
+        Err(LegacyAspectError::Invalid(
+            "query exceeds 100000 source occurrences; narrow the interval"
+        ))
+    ));
+    assert_eq!(collection.between(0, 1_000_000).unwrap().len(), 1);
+}
+
+#[test]
+#[ignore = "requires a separately supplied local candidate batch and trusted summary digest"]
+fn local_batch_collection_preserves_every_source_occurrence() {
+    let summary_path = std::path::PathBuf::from(std::env::var_os("ASPECT_BATCH_SUMMARY").unwrap());
+    let summary_bytes = fs::read(&summary_path).unwrap();
+    assert_eq!(
+        format!("{:x}", Sha256::digest(&summary_bytes)),
+        std::env::var("ASPECT_BATCH_SUMMARY_SHA256").unwrap()
+    );
+    let summary: serde_json::Value = serde_json::from_slice(&summary_bytes).unwrap();
+    assert_eq!(summary["kind"], "LOCAL_UNREVIEWED_BATCH");
+    let mut expected = std::collections::BTreeMap::new();
+    let mut archives = Vec::new();
+    for source in summary["results"].as_array().unwrap() {
+        assert_eq!(source["status"], "unreviewed");
+        let year = source["year"].as_u64().unwrap();
+        let hash = source["candidate_sha256"].as_str().unwrap();
+        let path = summary_path
+            .parent()
+            .unwrap()
+            .join("staged")
+            .join(format!("{year:04}.json"));
+        let archive =
+            LegacyAspectArchive::open(path, hash, LegacyTimeInterpretation::AssumeUtcPosix)
+                .unwrap();
+        assert_eq!(
+            archive.len() as u64,
+            source["record_count"].as_u64().unwrap()
+        );
+        for event in archive.between(i64::MIN, i64::MAX).unwrap() {
+            let key = (
+                event.timestamp_us,
+                event.body_a.clone(),
+                event.body_b.clone(),
+                event.kind,
+            );
+            expected.entry(key).or_insert_with(Vec::new).push((
+                hash.to_owned(),
+                event.source_row,
+                event.source_occurrence,
+            ));
+        }
+        archives.push(archive);
+    }
+    let collection = LegacyAspectCollection::new(archives).unwrap();
+    let events = collection.between(i64::MIN, i64::MAX).unwrap();
+    assert_eq!(events.len(), expected.len());
+    for event in events {
+        let key = (event.timestamp_us, event.body_a, event.body_b, event.kind);
+        let mut sources = expected.remove(&key).unwrap();
+        sources.sort();
+        assert_eq!(
+            sources,
+            event
+                .sources
+                .into_iter()
+                .map(|s| (s.sha256, s.source_row, s.source_occurrence))
+                .collect::<Vec<_>>()
+        );
+    }
+    assert!(expected.is_empty());
 }
 
 #[test]

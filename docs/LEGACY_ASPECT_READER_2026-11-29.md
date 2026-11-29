@@ -51,10 +51,34 @@ unknown aspect type fails. Empty `dateEffettive` arrays produce no exact
 event; source row/occurrence ordinals allow tracing, but are not database IDs.
 
 Files can include dates outside their named year, and the same source event
-can appear in adjacent files. The reader neither combines multiple files nor
-deduplicates across them. Consumers must supply additional files for boundary
-queries and reconcile duplicates with explicit provenance. This API does not
-assert a year's coverage, and an empty result is not evidence of absence.
+can appear in adjacent files. The Rust `LegacyAspectCollection` takes 1–4096
+individually opened archives and groups equal `(timestamp, unordered pair,
+aspect)` keys, preserving each source SHA-256, row and occurrence. Sources
+are sorted by digest and ordinal, independently of input order. Duplicate
+file digests are rejected. Equal keys do not prove physical identity or that
+different source conventions agree; nearby timestamps are never merged. The
+caller selects all files, including boundary files. A half-open query rejects
+more than 100,000 source occurrences rather than truncating. Archives are held
+in memory and a query does not establish any coverage or absence of events.
+The collection is currently a Rust API; the Python and Node source bindings
+continue to expose one archive at a time.
+
+```rust
+use virgostars_event_ephemeris::legacy_aspects::{LegacyAspectArchive, LegacyAspectCollection, LegacyTimeInterpretation};
+fn inspect_two(a: (&str, &str), b: (&str, &str)) -> Result<(), Box<dyn std::error::Error>> {
+    let mode = LegacyTimeInterpretation::AssumeUtcPosix;
+    let collection = LegacyAspectCollection::new(vec![
+        LegacyAspectArchive::open(a.0, a.1, mode)?,
+        LegacyAspectArchive::open(b.0, b.1, mode)?,
+    ])?;
+    for event in collection.between(1_767_225_600_000_000, 1_798_761_600_000_000)? {
+        println!("{} {:?} sources: {:?}", event.timestamp_us, event.kind, event.sources);
+    }
+    Ok(())
+}
+```
+
+The API does not assert a year's coverage, and an empty result is not evidence of absence.
 Continuous oppositions such as north/south lunar nodes do not become a series
 of invented discrete events. No file or dataset is bundled by this interface.
 
