@@ -23,6 +23,7 @@ use std::fmt;
 
 pub mod coverage;
 pub mod indexed;
+pub mod point_relationships;
 pub mod synod_stage;
 pub use coverage::{CoverageAssessment, CoverageError, CoveragePolicy, ReviewedWindow};
 pub use indexed::{
