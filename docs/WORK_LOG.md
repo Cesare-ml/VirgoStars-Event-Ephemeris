@@ -1887,3 +1887,45 @@ separate full Node parity run passed; the historical collection tests passed
 three cases and the JPL and Miriade audit tests passed two cases each. Both
 reports were reproduced offline from
 their pinned responses; `python -m py_compile` passed the six new scripts.
+
+## 2026-11-29 — Historical ΔT/DE441 reconciliation and package sizing
+
+At the 23 previously selected Sun–Moon timestamps, local Swiss 2.09.03
+`swe_calc_ut` and TT replay agreed at printed precision. Horizons TDB−UT and
+local Swiss TT−UT differed by 196.281 s at the year-0900 sample. Replaying
+the local Swiss calculation with the Horizons offset and then using the
+owner's SHA-256-pinned classic DE441 explained the sample's ~108.608″
+residual: the DE441 replay agreed with Horizons to 0.000462″ there, and to
+within 0.005719″ over these 23 selected samples. The shared kernel makes this
+an integration diagnostic, not independent scientific certification; TT/TDB,
+UTC/UT1 and historical source provenance remain unresolved.
+
+Additional IMCCE ASTORB/MPCORB Chiron comparisons differ by 2.278448° at
+year 0700 and −40.74774″ at 1000; at 1700 ASTORB and MPCORB differ from a
+JPL#171 TT point by −2.52292″ and +7.23771″ respectively. One epoch per date,
+shared observations, model and frame differences, and the reported MPCORB
+period anomaly prevent selecting a validated ancient trajectory.
+
+Streaming ZIP level 6 of all 2,548 local authenticated sources measured
+2,913,874,409 raw bytes and 369,826,506 ZIP bytes, without retaining an
+archive. This raw representation is above PyPI's default per-file limit and
+the current wheel policy's uncompressed limit; a compact format or shards,
+coverage metadata and scientific review remain before data distribution.
+See `HISTORICAL_TIMESCALE_AND_CHIRON_2026-11-29.md` for methods and hashes.
+
+Windows checks: the two new Node synthetic tests and two new Python synthetic
+tests passed; the two actual pinned-input diagnostics passed. `python
+tools/validate_rust.py` passed locked metadata, formatting, Clippy, workspace
+tests and release build; optional owner-file tests were ignored. No data,
+kernel or package was published.
+
+## 2026-11-30 — Compact aspect size experiment
+
+Using the Rust-backed Python reader, authenticated all 2,548 local sources
+and projected 4,623,698 occurrences into fixed-width 19-byte exploratory
+records: 87,850,262 raw bytes and 37,426,808 gzip bytes. The compressed
+stream was discarded. The two synthetic installed-native size-tool tests
+passed, including duplicate source, count and digest failures. This estimate
+does not include an actual format, index, source-hash/provenance catalog,
+orb windows, package overhead or scientific coverage; no data was shipped.
+See `HISTORICAL_TIMESCALE_AND_CHIRON_2026-11-29.md` for details and hashes.
