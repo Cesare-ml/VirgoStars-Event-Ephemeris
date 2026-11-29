@@ -1383,6 +1383,17 @@ Added `bindings/event-node`, a Rust N-API transport around the existing P0 reade
 
 Windows x64 validation: offline locked release compilation and Clippy passed; `npm test` covered trusted SHA checks, closed readers, integer bounds, recorded synthetic anchors, phase boundaries, NULL/empty thresholds and source replacement; strict TypeScript compile passed. An assembled local tgz installed into an isolated npm consumer and returned the expected synthetic Moon phase. The package includes the CPAL license, project NOTICE and Rust dependency notices generated for the Windows graph, including a hash-pinned napi-rs upstream license. No Linux/macOS build, real archive parity, scientific coverage certification or npm publication is implied by these local results.
 
+## 2026-11-29 — Sample legacy conjunctions against JPL Horizons
+
+Compared six owner-file conjunction times to independently retrieved Horizons
+geocentric apparent ecliptic-of-date longitudes, including four Sun–Chiron
+samples. The resulting signed angular residuals, source and response hashes,
+request parameters and UT/model limitations are documented in
+`LEGACY_ASPECT_HORIZONS_SAMPLES_2026-11-29.md`. An offline script repeats the
+comparison from hash-pinned local inputs; no source event or response is
+distributed. These are observations, not predeclared accuracy gates, a
+physical orbit validation, or proof of dataset completeness.
+
 ## 2026-11-29 — Inventory owner-generated aspect files
 
 Read and SHA-256-inventoried 2,198 existing local six-degree-orb files for
