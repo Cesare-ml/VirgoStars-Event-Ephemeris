@@ -42,6 +42,33 @@ against the same model is a consistency measurement, not independent
 scientific validation, an event-time error, evidence of complete event
 detection or a guarantee of physical accuracy.
 
+## Audit a complete local batch
+
+`tools/audit_aspect_batch_residuals.py` accepts a caller-pinned local batch
+summary and its adjacent `staged` directory. It requires a complete list of
+successful Chiron-only years, verifies each candidate SHA-256 and count,
+runs at most eight provider processes concurrently and applies both an
+individual response timeout and a whole-year timeout. Failed audits are
+recorded by year and cause a nonzero exit; inconsistent self-reported
+provider metadata or observed provider-file hashes also cause a nonzero exit.
+Matching metadata or hashes does not authenticate the provider, kernel or
+astronomy. No input or existing output is overwritten. The new output
+directory must be outside both input and provider directories. Interrupted
+runs may leave individual reports without a final summary.
+
+```powershell
+# Set the three provider environment variables shown above first.
+python tools/audit_aspect_batch_residuals.py --batch-summary <batch-summary.json> `
+  --sha256 <trusted-batch-summary-sha256> --provider <absolute-provider-path> `
+  --output <new-absolute-output-directory> --workers 4 `
+  --timeout-seconds 30 --year-timeout-seconds 300
+python -m unittest discover -s tools -p test_audit_aspect_batch_residuals.py -v
+```
+
+Only a fully successful, contiguous input batch is accepted; inspect or retry
+failed years separately before auditing a new batch. The output is still
+explicitly unreviewed and records no claim of completeness or accuracy.
+
 ## Local execution
 
 The 25 staged years 0676–0700 and 22 staged years 1679–1700 were generated
@@ -62,6 +89,22 @@ was 9.4288123 arcseconds for the Moon–Chiron square at numeric time
 The backend function digest self-reported by the bridge was
 `3cd2a26503ce17710ac8adcb32fef915c205d86891b8aeb0332aa88092ba3126`.
 These measurements do not certify any year or pair as complete or accurate.
+
+The batch audit reproduced all 25 individual 0676–0700 reports byte-for-byte;
+its summary SHA-256 is
+`91c4b1cc5c593474f0d1906eea5b177b1dcf0fec33056f25d60e447cf15ea81d`.
+Two further local Chiron-only batches completed for 0709–0740 (32 years,
+5,593 records) and 1701–1740 (40 years, 7,029 records). Python and Node
+matched every record and the Rust collection retained all source occurrences.
+The same-provider batch audit completed every year; maximum absolute
+residuals were 9.199923 and 9.047725 arcseconds respectively, with none
+above 10 arcseconds. These are descriptive measurements of unreviewed data,
+not acceptance criteria. The generated input summary hashes are
+`1e166b8a9fe635a953ace396397d0a58c73d445da0de3274dcbd9ddee82b0bc0`
+and `3ad096c642b2dc06d38984fea0f306853035a87edd2596c6cced3e320fc83b22`;
+the audit summary hashes are
+`5e7af3693453ea1c59fdfb0c471e483ed84cb2af1426ae3303ea6aa35772ce86`
+and `00f79b9045615d31cd987b9f3c763233f455c9f1cc71a63a99a1468be653c58b`.
 
 ## Three external Horizons measurements
 
