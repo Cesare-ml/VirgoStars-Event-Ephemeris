@@ -274,7 +274,11 @@ impl LegacyAspectArchive {
 /// Convert an offset-free `YYYY-MM-DD HH:MM:SS` with astronomical year 0000.
 /// No leap seconds are representable and no historical UTC is inferred.
 fn parse_naive_utc(value: &str) -> Result<i64, LegacyAspectError> {
-    let b = value.as_bytes();
+    let bytes = value.as_bytes();
+    let (negative_year, b) = match bytes.strip_prefix(b"-") {
+        Some(rest) => (true, rest),
+        None => (false, bytes),
+    };
     if b.len() != 19
         || b[4] != b'-'
         || b[7] != b'-'
@@ -292,7 +296,11 @@ fn parse_naive_utc(value: &str) -> Result<i64, LegacyAspectError> {
             .iter()
             .fold(0_i64, |n, digit| n * 10 + i64::from(digit - b'0')))
     };
-    let year = number(&b[0..4])?;
+    let magnitude = number(&b[0..4])?;
+    if negative_year && magnitude == 0 {
+        return Err(LegacyAspectError::Invalid("negative zero year"));
+    }
+    let year = if negative_year { -magnitude } else { magnitude };
     let month = number(&b[5..7])?;
     let day = number(&b[8..10])?;
     let hour = number(&b[11..13])?;
@@ -351,6 +359,14 @@ mod tests {
         );
         assert!(parse_naive_utc("0000-02-29 00:00:00").is_ok());
         assert!(parse_naive_utc("0001-02-29 00:00:00").is_err());
+        assert_eq!(
+            parse_naive_utc("-0001-12-31 23:59:59").unwrap(),
+            parse_naive_utc("0000-01-01 00:00:00").unwrap() - 1_000_000
+        );
+        assert!(parse_naive_utc("-0004-02-29 00:00:00").is_ok());
+        assert!(parse_naive_utc("-0001-02-29 00:00:00").is_err());
+        assert!(parse_naive_utc("-0000-01-01 00:00:00").is_err());
+        assert!(parse_naive_utc("+0001-01-01 00:00:00").is_err());
         assert!(parse_naive_utc("2000-01-01 00:00:60").is_err());
     }
 }

@@ -114,6 +114,20 @@ fn malformed_times_and_duplicate_json_keys_fail_closed() {
 }
 
 #[test]
+fn negative_year_windows_and_events_are_ordered_across_year_zero() {
+    let input = r#"[{"aspetto":"quadrato","elA":"Moon","elB":"Sun","dataIngresso":"-0001-12-31 20:25:32","dataUscita":"0000-01-01 18:58:00","dateEffettive":["0000-01-01 07:46:10"]}]"#;
+    let archive = open_text(input).unwrap();
+    let events = archive
+        .between(-62_167_219_200_000_000, -62_167_132_800_000_000)
+        .unwrap();
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].timestamp_us, -62_167_191_230_000_000);
+    assert!(open_text(&input.replace("-0001-12-31", "-0000-12-31")).is_err());
+    assert!(open_text(&input.replace("-0001-12-31 20:25:32", "-0001-02-29 20:25:32")).is_err());
+    assert!(open_text(&input.replace("-0001-12-31 20:25:32", "0000-01-02 20:25:32")).is_err());
+}
+
+#[test]
 #[ignore = "requires separately supplied owner legacy aspect files"]
 fn owner_files_match_independent_local_inventory() {
     let directory = std::env::var_os("LEGACY_ASPECT_SOURCES")

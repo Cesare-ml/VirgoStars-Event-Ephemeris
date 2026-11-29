@@ -33,6 +33,8 @@ The [local legacy aspect inventory for years 0000–2200](docs/LEGACY_ASPECT_INV
 
 The [local recovery notes](docs/LEGACY_ASPECT_RECOVERY_2018_2026-11-29.md) describe additional 2018 candidates from other orb directories and a provenance-preserving staging tool. These candidates remain unreviewed and do not establish coverage.
 
+[Local 1919 and year-0000 experiments](docs/LEGACY_RECOVERY_1919_0000_2026-11-29.md) record candidate generation, sample reference comparisons and the remaining gaps; no reconstructed data is bundled or coverage certified.
+
 The Rust core can represent the [legacy convention's declared continuous oppositions](docs/CONTINUOUS_POINT_RELATIONSHIPS.md) separately from discrete events. A caller must verify its provider and point availability; a declaration does not certify coverage.
 
 The [experimental legacy aspect reader](docs/LEGACY_ASPECT_READER_2026-11-29.md) can query one caller-supplied, SHA-256-authenticated annual JSON file from Rust, a locally built Python wheel or a local Windows x64 Node candidate. Its caller must explicitly assume a time interpretation; it does not include event data, combine annual files or certify coverage. These new bindings have not been published in a package release.

@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 
 ASPECTS = frozenset(('congiunzione', 'sestile', 'quadrato', 'trigono', 'opposizione'))
-STAMP = re.compile(r'^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$')
+STAMP = re.compile(r'^(-?[0-9]{4})-([0-9]{2})-([0-9]{2}) ([0-9]{2}):([0-9]{2}):([0-9]{2})$')
 MAX_BYTES = 64 * 1024 * 1024
 
 
@@ -30,13 +30,21 @@ def reject_constant(value: str) -> None:
     raise ValueError(f'Non-finite JSON value: {value}')
 
 
-def timestamp_ok(value: object) -> bool:
+def timestamp_key(value: object) -> tuple[int, int, int, int, int, int] | None:
     if not isinstance(value, str) or (match := STAMP.fullmatch(value)) is None:
-        return False
+        return None
+    if match.group(1) == '-0000':
+        return None
     year, month, day, hour, minute, second = map(int, match.groups())
     leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
     days = (31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
-    return 1 <= month <= 12 and 1 <= day <= days[month - 1] and hour < 24 and minute < 60 and second < 60
+    if not (1 <= month <= 12 and 1 <= day <= days[month - 1] and hour < 24 and minute < 60 and second < 60):
+        return None
+    return year, month, day, hour, minute, second
+
+
+def timestamp_ok(value: object) -> bool:
+    return timestamp_key(value) is not None
 
 
 def year_ranges(years: set[int]) -> list[list[int]]:
@@ -81,7 +89,7 @@ def audit(directory: Path, start: int, end: int) -> dict:
             entry, exit_ = row.get('dataIngresso'), row.get('dataUscita')
             if (not isinstance(kind, str) or not isinstance(a, str) or not a or
                     not isinstance(b, str) or not b or a == b or not isinstance(dates, list) or
-                    not timestamp_ok(entry) or not timestamp_ok(exit_) or entry > exit_ or
+                    not timestamp_ok(entry) or not timestamp_ok(exit_) or timestamp_key(entry) > timestamp_key(exit_) or
                     any(not timestamp_ok(date) for date in dates)):
                 counts['invalid_rows'] += 1
                 continue
@@ -98,7 +106,7 @@ def audit(directory: Path, start: int, end: int) -> dict:
                 pair_years[pair].add(year)
             for date in dates:
                 counts['exact_timestamps'] += 1
-                counts['outside_entry_exit'] += not (entry <= date <= exit_)
+                counts['outside_entry_exit'] += not (timestamp_key(entry) <= timestamp_key(date) <= timestamp_key(exit_))
                 counts['outside_file_year'] += not date.startswith(f'{year:04d}-')
                 key = (*sorted((a, b)), kind, date)
                 counts['duplicates_in_file'] += key in seen

@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 import re
 
-from audit_legacy_aspect_years import ASPECTS, MAX_BYTES, reject_constant, timestamp_ok, unique_object
+from audit_legacy_aspect_years import ASPECTS, MAX_BYTES, reject_constant, timestamp_key, timestamp_ok, unique_object
 
 
 def stage(year: int, sources: list[tuple[int, Path, str]]) -> tuple[list[dict], dict]:
@@ -54,14 +54,14 @@ def stage(year: int, sources: list[tuple[int, Path, str]]) -> tuple[list[dict], 
             start, end, exact = row.get('dataIngresso'), row.get('dataUscita'), row.get('dateEffettive')
             if (not isinstance(a, str) or not isinstance(b, str) or not a or not b or a == b
                     or a.strip() != a or b.strip() != b or any(ord(c) < 32 or ord(c) == 127 for c in a + b)
-                    or not timestamp_ok(start) or not timestamp_ok(end) or start > end
+                    or not timestamp_ok(start) or not timestamp_ok(end) or timestamp_key(start) > timestamp_key(end)
                     or not isinstance(exact, list) or any(not timestamp_ok(t) for t in exact)):
                 raise ValueError(f'invalid selected row in {path.name}: {row_number}')
             if not exact:
                 counts['rows_without_exact'] += 1
             first, second = sorted((a, b))
             for occurrence, time in enumerate(exact):
-                if not start <= time <= end:
+                if not timestamp_key(start) <= timestamp_key(time) <= timestamp_key(end):
                     raise ValueError(f'exact time outside source window: {path.name} row {row_number}')
                 if not time.startswith(f'{year:04d}-'):
                     counts['outside_requested_year'] += 1
@@ -83,7 +83,7 @@ def stage(year: int, sources: list[tuple[int, Path, str]]) -> tuple[list[dict], 
                                      'staging_sources': [origin]}
         summaries.append({'orb_label_degrees': label, 'sha256': digest, 'bytes': len(raw),
                           'rows': len(rows), 'counts': dict(counts)})
-    records = [combined[key] for key in sorted(combined)]
+    records = [combined[key] for key in sorted(combined, key=lambda key: (timestamp_key(key[0]), *key[1:]))]
     summary = {'kind': 'LOCAL_UNREVIEWED_RECORDED_CANDIDATES', 'year': year,
                'calendar': 'proleptic Gregorian astronomical year numbering',
                'time_interpretation': 'source timestamps have no verified UTC offset or time scale',

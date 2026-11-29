@@ -74,6 +74,24 @@ class LegacyAspectStagingTests(unittest.TestCase):
         records, _ = subject.stage(0, [a])
         self.assertEqual(records[0]['dateEffettive'], ['0000-02-29 00:00:00'])
 
+    def test_negative_year_window_orders_numerically_and_rejects_negative_zero(self):
+        a = self.source(6, [row('0000-01-01 07:46:10', dataIngresso='-0001-12-31 20:25:32',
+                                dataUscita='0000-01-01 18:58:00')])
+        records, _ = subject.stage(0, [a])
+        self.assertEqual(records[0]['dataIngresso'], '-0001-12-31 20:25:32')
+        bad = self.source(3, [row('0000-01-01 07:46:10', dataIngresso='-0000-12-31 20:25:32',
+                                  dataUscita='0000-01-01 18:58:00')])
+        with self.assertRaises(ValueError):
+            subject.stage(0, [bad])
+        reversed_negative = self.source(2, [row('0000-01-01 07:46:10', dataIngresso='-0001-12-31 20:25:32',
+                                                dataUscita='-0002-01-01 00:00:00')])
+        with self.assertRaises(ValueError):
+            subject.stage(0, [reversed_negative])
+        unicode_digits = self.source(1, [row('0000-01-01 07:46:10', dataIngresso='００００-01-01 00:00:00',
+                                             dataUscita='0000-01-01 18:58:00')])
+        with self.assertRaises(ValueError):
+            subject.stage(0, [unicode_digits])
+
     def test_cli_never_overwrites_an_existing_candidate(self):
         label, path, digest = self.source(8, [row()])
         target = self.root / 'existing.json'
