@@ -1497,6 +1497,28 @@ Added `bindings/event-node`, a Rust N-API transport around the existing P0 reade
 
 Windows x64 validation: offline locked release compilation and Clippy passed; `npm test` covered trusted SHA checks, closed readers, integer bounds, recorded synthetic anchors, phase boundaries, NULL/empty thresholds and source replacement; strict TypeScript compile passed. An assembled local tgz installed into an isolated npm consumer and returned the expected synthetic Moon phase. The package includes the CPAL license, project NOTICE and Rust dependency notices generated for the Windows graph, including a hash-pinned napi-rs upstream license. No Linux/macOS build, real archive parity, scientific coverage certification or npm publication is implied by these local results.
 
+## 2026-11-29 — Sample legacy conjunctions against JPL Horizons
+
+Compared six owner-file conjunction times to independently retrieved Horizons
+geocentric apparent ecliptic-of-date longitudes, including four Sun–Chiron
+samples. The resulting signed angular residuals, source and response hashes,
+request parameters and UT/model limitations are documented in
+`LEGACY_ASPECT_HORIZONS_SAMPLES_2026-11-29.md`. An offline script repeats the
+comparison from hash-pinned local inputs; no source event or response is
+distributed. These are observations, not predeclared accuracy gates, a
+physical orbit validation, or proof of dataset completeness.
+
+## 2026-11-29 — Inventory owner-generated aspect files
+
+Read and SHA-256-inventoried 2,198 existing local six-degree-orb files for
+astronomical years 0000–2200. Missing file years, Chiron presence, repeated
+cross-year timestamps and unverified source-time assumptions are documented in
+`LEGACY_ASPECT_INVENTORY_0000_2200_2026-11-29.md`. Added an offline, bounded
+JSON structural auditor with five synthetic tests; it does not write to the
+source directory or distribute source events. This is not a coverage or
+astronomy validation. Separately, six historical snapshot inputs matched their
+published manifest digests and Rust P0 full-block audit reported 380,844 rows.
+
 ## 2026-11-28 — Experimental Python 0.1.0 on PyPI
 
 Published the no-dataset experimental reader as `vs-event-ephemeris==0.1.0`: Windows x64 abi3 wheel SHA-256 `8ae3ca6faae59519f1d9b88c9ee0da3372d55c945742ca69a3a4acd15e08b47c`, prepared source distribution SHA-256 `0b90ee45649f25da95bbd68f6f9c404cf3206ec27db9f1ac0faf382181a71ef2`. Public PyPI metadata reports the same hashes; a fresh Windows virtual environment installed the package from PyPI and imported its native extension. The release wheel passed 51 mandatory synthetic installed-native tests; the prepared sdist built another wheel passing the same gate. Real-data coverage, Linux/macOS native binaries and independent security audit remain unverified. No event dataset is included or certified.
