@@ -1805,3 +1805,28 @@ published manifest digests and Rust P0 full-block audit reported 380,844 rows.
 ## 2026-11-28 — Experimental Python 0.1.0 on PyPI
 
 Published the no-dataset experimental reader as `vs-event-ephemeris==0.1.0`: Windows x64 abi3 wheel SHA-256 `8ae3ca6faae59519f1d9b88c9ee0da3372d55c945742ca69a3a4acd15e08b47c`, prepared source distribution SHA-256 `0b90ee45649f25da95bbd68f6f9c404cf3206ec27db9f1ac0faf382181a71ef2`. Public PyPI metadata reports the same hashes; a fresh Windows virtual environment installed the package from PyPI and imported its native extension. The release wheel passed 51 mandatory synthetic installed-native tests; the prepared sdist built another wheel passing the same gate. Real-data coverage, Linux/macOS native binaries and independent security audit remain unverified. No event dataset is included or certified.
+
+## 2026-11-29 — Explicit continuous aspect consumer queries
+
+Source-tree Python and Node collection bindings can classify one requested
+aspect under an explicitly selected legacy-derived point convention. The Rust
+core recognizes exact node and osculating apsis identifiers in either order;
+oppositions become a caller-declared continuous relationship, while other
+queries retain ordinary authenticated recorded events. Existing raw queries
+remain unchanged. This checks neither ephemeris availability nor scientific
+coverage, and does not add data or publish packages. UTC/POSIX microseconds
+are an explicit caller assumption. Synthetic integration tests cover both
+pairs, reversed names, boundaries, source records, invalid inputs and fallback;
+these are not independent astronomical validation.
+
+Windows local verification: `python tools/validate_rust.py` passed locked
+metadata, formatting, Clippy, workspace tests and release build (optional
+owner-file tests remained ignored); `maturin build --release --locked
+--offline` and `python tools/verify_python_wheel.py --wheel <local wheel>`
+passed 62 mandatory installed-wheel cases without skips;
+`python tools/test_validate_python_mvp.py` passed 14 gate tests;
+`cargo build --release --locked --offline --manifest-path
+bindings/event-node/Cargo.toml` and `node --test
+bindings/event-node/test/*.test.cjs` passed 9 cases; strict TypeScript
+consumer compilation passed. No independent astronomical comparison or
+coverage review was performed for this transport change.

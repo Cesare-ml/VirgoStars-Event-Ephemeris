@@ -4,6 +4,7 @@
  * Copyright (c) 2026 Cesare-ml. All rights reserved.
  * Powered by VirgoStars — https://www.virgostars.it/
  * Modification (2026-11-29): expose grouped multi-file aspect queries.
+ * Modification (2026-11-29): transport declared continuous-pair classification.
  */
 //! Node transport for the existing experimental Rust archive reader.
 use napi::bindgen_prelude::*;
@@ -12,7 +13,7 @@ use serde_json::{json, Map, Value};
 use std::collections::BTreeSet;
 use std::fs;
 use virgostars_event_ephemeris::legacy_aspects::{
-    LegacyAspectArchive, LegacyAspectCollection, LegacyAspectKind, LegacyTimeInterpretation,
+    declared_legacy_opposition, LegacyAspectArchive, LegacyAspectCollection, LegacyAspectKind, LegacyTimeInterpretation,
 };
 use virgostars_events_core::{Event, TimestampMicros, MAX_CONTIGUOUS_MOON_ANCHOR_SPAN_MICROS};
 use virgostars_events_p0::P0Archive;
@@ -156,6 +157,12 @@ pub struct NativeAspectCollectionReader {
 
 #[napi]
 impl NativeAspectCollectionReader {
+    #[napi]
+    pub fn declared_opposition(&self, a: String, b: String, start: String, end: String) -> Result<bool> {
+        Ok(declared_legacy_opposition(&a, &b, parse_microseconds(&start)?, parse_microseconds(&end)?)
+            .map_err(error)?.is_some())
+    }
+
     #[napi(constructor)]
     pub fn new(sources: Vec<NativeAspectSource>, assume_utc_posix: bool) -> Result<Self> {
         if !assume_utc_posix {

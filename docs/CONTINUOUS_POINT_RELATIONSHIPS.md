@@ -30,10 +30,33 @@ assert!(!declared.contains(TimestampMicros::new(1_000_000)));
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-This representation does not query an archive, sample an ephemeris, suppress
-events automatically, confirm coverage or compare alternative conventions.
-Applications must decide separately how to present continuous states and
-recorded exact-event lists. An empty list of discrete events alone does not
+The source-tree Python and Node collection APIs also offer an explicitly
+opted-in pair query. For example, after opening a collection with an explicit
+UTC/POSIX assumption:
+
+```python
+outcome = collection.classify_pair(
+    0, 1_000_000, body_a="true Node", body_b="true Node Sud",
+    aspect="opposition", convention="legacy_derived_opposites")
+assert outcome["classification"] == "declared_continuous_opposition"
+assert outcome["coverage_reviewed"] is False
+```
+
+Node/TypeScript provides `classifyPairBetweenMicros` with `bodyA`, `bodyB`,
+`aspect` and the same explicit `convention`. The return is a discriminated
+union: either a caller-declared continuous opposition with the requested
+half-open bounds or `recorded_events` containing the ordinary authenticated
+collection result. Both APIs require a specific aspect and two body names.
+An exact opposite pair is continuous only when the requested aspect is
+opposition. Other pairs and aspects return the recorded-event query. The
+continuous branch is independent of archive contents and does not verify the
+source definitions, existence of positions, or data coverage. Existing raw
+`between` / `getAspectsBetweenMicros` queries remain unchanged and can still
+return any recorded rows for these pairs. These APIs are source-tree features;
+their presence here does not mean they are in any published package.
+
+The declaration does not sample an ephemeris, confirm coverage or compare
+alternative conventions. An empty list of discrete events alone does not
 establish either the presence or absence of the continuous relationship.
 The experimental candidate generator in PR #36 is not integrated with this
 declaration yet and is not approved for dataset generation.

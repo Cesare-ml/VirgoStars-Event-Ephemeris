@@ -96,6 +96,23 @@ class LegacyAspectCollection {
     this.#hashes = [...hashes].sort(cmpText);
     this.#reader = new NativeAspectCollectionReader(checked, true);
   }
+  classifyPairBetweenMicros(start, end, options) {
+    if (!this.#reader) throw new Error('reader is closed');
+    if (typeof start !== 'bigint' || typeof end !== 'bigint') throw new TypeError('bounds must be bigint microseconds');
+    if (start < MIN_I64 || end > MAX_I64 || start >= end) throw new RangeError('invalid i64 half-open interval');
+    if (!options || options.convention !== 'legacy_derived_opposites') throw new TypeError('explicit legacy_derived_opposites convention is required');
+    const { bodyA, bodyB, aspect } = options;
+    if (typeof bodyA !== 'string' || typeof bodyB !== 'string' || !bodyA || !bodyB ||
+        bodyA.trim() !== bodyA || bodyB.trim() !== bodyB || bodyA === bodyB) throw new TypeError('body names must be distinct nonempty strings');
+    if (!ASPECTS.includes(aspect)) throw new TypeError('unknown aspect type');
+    const declared = this.#reader.declaredOpposition(bodyA, bodyB, start.toString(), end.toString());
+    if (typeof declared !== 'boolean') throw new Error('invalid native relationship classification');
+    if (aspect === 'opposition' && declared) return {
+      classification:'declared_continuous_opposition', body_a:bodyA, body_b:bodyB,
+      start_us:start.toString(), end_us:end.toString(), time_interpretation:'assumed_utc_posix', coverage_reviewed:false
+    };
+    return { classification:'recorded_events', result:this.getAspectsBetweenMicros(start, end, {bodyA,bodyB,aspect}) };
+  }
   getAspectsBetweenMicros(start, end, options = {}) {
     if (!this.#reader) throw new Error('reader is closed');
     if (typeof start !== 'bigint' || typeof end !== 'bigint') throw new TypeError('bounds must be bigint microseconds');

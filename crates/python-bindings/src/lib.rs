@@ -5,6 +5,7 @@
  * Copyright (c) 2026 Cesare-ml. All rights reserved.
  * Powered by VirgoStars — https://www.virgostars.it/
  * Modification (2026-11-29): expose grouped multi-file aspect queries.
+ * Modification (2026-11-29): transport declared continuous-pair classification.
  */
 //! Minimal Python boundary for recorded Rust P0 synods. No scientific
 //! reimplementation exists on the Python side; only time/JSON conversion.
@@ -16,8 +17,8 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 use virgostars_event_ephemeris::legacy_aspects::{
-    LegacyAspectArchive, LegacyAspectCollection, LegacyAspectError, LegacyAspectKind,
-    LegacyTimeInterpretation,
+    declared_legacy_opposition, LegacyAspectArchive, LegacyAspectCollection, LegacyAspectError,
+    LegacyAspectKind, LegacyTimeInterpretation,
 };
 use virgostars_events_core::{Event, TimestampMicros, MAX_CONTIGUOUS_MOON_ANCHOR_SPAN_MICROS};
 use virgostars_events_p0::{P0Archive, P0Error};
@@ -162,6 +163,12 @@ struct NativeAspectCollectionReader {
 
 #[pymethods]
 impl NativeAspectCollectionReader {
+    fn declared_opposition(&self, a: &str, b: &str, start_us: i64, end_us: i64) -> PyResult<bool> {
+        Ok(declared_legacy_opposition(a, b, start_us, end_us)
+            .map_err(aspect_error)?
+            .is_some())
+    }
+
     #[new]
     fn new(sources: Vec<(String, String)>, assume_utc_posix: bool) -> PyResult<Self> {
         if !assume_utc_posix {

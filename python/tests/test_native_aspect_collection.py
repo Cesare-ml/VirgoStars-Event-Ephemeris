@@ -108,5 +108,32 @@ class CollectionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, '10000'): collection.between(0, 10_001_000_000)
             self.assertEqual(len(collection.between(0, 1_000_000)['events']), 1)
 
+    def test_explicit_continuous_pair_does_not_change_recorded_query(self):
+        row = {'aspetto':'opposizione', 'elA':'true Node', 'elB':'true Node Sud',
+               'dataIngresso':'1969-12-31 23:59:59', 'dataUscita':'1970-01-01 00:00:02',
+               'dateEffettive':['1970-01-01 00:00:00']}
+        self.ha = self.write(self.a, [row])
+        with self.open() as collection:
+            kwargs = dict(body_a='true Node Sud', body_b='true Node', aspect='opposition',
+                          convention='legacy_derived_opposites')
+            self.assertEqual(len(collection.between(0, 1, body_a=kwargs['body_a'],
+                             body_b=kwargs['body_b'], aspect='opposition')['events']), 1)
+            result = collection.classify_pair(0, 1, **kwargs)
+            self.assertEqual(result['classification'], 'declared_continuous_opposition')
+            self.assertEqual((result['start_us'], result['end_us']), (0, 1))
+            self.assertIs(result['coverage_reviewed'], False)
+            self.assertNotIn('events', result)
+            self.assertEqual(collection.classify_pair(0, 1, body_a='osc. Apogee', body_b='osc. Perigee',
+                aspect='opposition', convention=kwargs['convention'])['classification'], 'declared_continuous_opposition')
+            discrete = collection.classify_pair(0, 1, body_a='Sun', body_b='Moon',
+                aspect='conjunction', convention=kwargs['convention'])
+            self.assertEqual(discrete['classification'], 'recorded_events')
+            self.assertEqual(len(discrete['result']['events']), 1)
+            self.assertEqual(collection.classify_pair(0, 1, **dict(kwargs, aspect='trine'))['classification'], 'recorded_events')
+            with self.assertRaises(ValueError): collection.classify_pair(0, 1, **dict(kwargs, convention=''))
+            with self.assertRaises(ValueError): collection.classify_pair(0, 0, **kwargs)
+            with self.assertRaises(ValueError): collection._native.declared_opposition('', 'Moon', 0, 1)
+        with self.assertRaises(RuntimeError): collection.classify_pair(0, 1, **kwargs)
+
 
 if __name__ == '__main__': unittest.main()

@@ -115,7 +115,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not run_tests("test_native_aspects.py", 6):
         return 1
     # Multi-file grouping and source provenance must run on the installed wheel.
-    if not run_tests("test_native_aspect_collection.py", 4):
+    if not run_tests("test_native_aspect_collection.py", 5):
         return 1
 
     if args.archive is not None:

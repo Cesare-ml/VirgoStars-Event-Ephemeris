@@ -8,9 +8,35 @@
 use sha2::{Digest, Sha256};
 use std::fs;
 use virgostars_event_ephemeris::legacy_aspects::{
-    LegacyAspectArchive, LegacyAspectCollection, LegacyAspectError, LegacyAspectKind,
-    LegacyTimeInterpretation,
+    declared_legacy_opposition, LegacyAspectArchive, LegacyAspectCollection, LegacyAspectError,
+    LegacyAspectKind, LegacyTimeInterpretation,
 };
+
+#[test]
+fn declared_pair_is_explicit_and_does_not_assume_coverage() {
+    for (a, b) in [
+        ("true Node", "true Node Sud"),
+        ("osc. Perigee", "osc. Apogee"),
+    ] {
+        let declared = declared_legacy_opposition(a, b, i64::MIN, i64::MAX)
+            .unwrap()
+            .unwrap();
+        assert_eq!(declared.start().as_i64(), i64::MIN);
+        assert_eq!(declared.end().as_i64(), i64::MAX);
+        assert!(declared_legacy_opposition(b, a, 0, 1).unwrap().is_some());
+    }
+    assert!(declared_legacy_opposition("Moon", "Sun", 0, 1)
+        .unwrap()
+        .is_none());
+    assert!(
+        declared_legacy_opposition("True Node", "true Node Sud", 0, 1)
+            .unwrap()
+            .is_none()
+    );
+    assert!(declared_legacy_opposition("Moon", "Moon", 0, 1).is_err());
+    assert!(declared_legacy_opposition("", "Sun", 0, 1).is_err());
+    assert!(declared_legacy_opposition("Moon", "Sun", 1, 1).is_err());
+}
 
 const INPUT: &str = r#"[
   {"aspetto":"opposizione","elA":"Venus","elB":"Mars","dataIngresso":"1969-12-31 23:59:57","dataUscita":"1970-01-01 00:00:02","dateEffettive":["1969-12-31 23:59:59","1970-01-01 00:00:01"]},

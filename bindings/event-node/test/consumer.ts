@@ -18,6 +18,8 @@ aspects.getAspectsBetweenMicros(0n, 1n, { aspect: 'unknown' });
 aspects.close();
 const collection = new LegacyAspectCollection([{ path:'a.json', sha256:'0'.repeat(64) }], { assumeUtcPosix:true });
 const grouped: LegacyAspectCollectionResult = collection.getAspectsBetweenMicros(0n, 1n, { bodyA:'Sun', bodyB:'Moon' });
+const classified = collection.classifyPairBetweenMicros(0n, 1n, { bodyA:'true Node', bodyB:'true Node Sud', aspect:'opposition', convention:'legacy_derived_opposites' });
+if (classified.classification === 'declared_continuous_opposition') { const start: string = classified.start_us; void start; }
 const digest: string = grouped.events[0].sources[0].sha256;
 console.log(digest);
 // @ts-expect-error collection body filters must be supplied together.

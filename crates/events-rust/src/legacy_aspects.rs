@@ -5,6 +5,7 @@
  * See LICENSE, Exhibits A/B and NOTICE; provided AS IS.
  * Attribution: Powered by VirgoStars — https://www.virgostars.it/
  * Modification (2026-11-29): group exact keys from multiple local archives.
+ * Modification (2026-11-29): expose caller-declared opposite-pair classification.
  */
 //! Experimental reader of recorded legacy aspect times, not an astronomy engine.
 //!
@@ -21,7 +22,37 @@ use std::path::Path;
 
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
-use virgostars_events_core::BodyId;
+use virgostars_events_core::{
+    point_relationships::{DeclaredContinuousOpposition, LegacyOppositePair},
+    BodyId, TimestampMicros,
+};
+
+/// Classify a caller-declared legacy-derived pair; this does not query a source.
+/// The caller must establish the point convention and availability throughout
+/// the requested interval. Names alone do not establish either condition.
+pub fn declared_legacy_opposition(
+    a: &str,
+    b: &str,
+    start_us: i64,
+    end_us: i64,
+) -> Result<Option<DeclaredContinuousOpposition>, LegacyAspectError> {
+    if start_us >= end_us {
+        return Err(LegacyAspectError::Invalid(
+            "empty or reversed query interval",
+        ));
+    }
+    let a = BodyId::try_from(a).map_err(|_| LegacyAspectError::Invalid("invalid body"))?;
+    let b = BodyId::try_from(b).map_err(|_| LegacyAspectError::Invalid("invalid body"))?;
+    if a == b {
+        return Err(LegacyAspectError::Invalid("bodies must be distinct"));
+    }
+    LegacyOppositePair::from_legacy_names(&a, &b)
+        .map(|pair| {
+            pair.declared_over(TimestampMicros::new(start_us), TimestampMicros::new(end_us))
+                .map_err(|_| LegacyAspectError::Invalid("empty or reversed query interval"))
+        })
+        .transpose()
+}
 
 const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
 const MICROS_PER_SECOND: i64 = 1_000_000;
