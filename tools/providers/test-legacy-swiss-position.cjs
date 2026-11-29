@@ -8,15 +8,45 @@
 
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
-test('legacy adapter preserves high precision signed i64 timestamps as decimal strings', async () => {
+function mockBackend(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vseph-provider-test-'));
+  const resolvedRoot = fs.realpathSync(root);
+  const resolvedTemp = fs.realpathSync(os.tmpdir());
+  t.after(() => {
+    const rel = path.relative(resolvedTemp, resolvedRoot);
+    if (!rel || rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)
+        || !path.basename(resolvedRoot).startsWith('vseph-provider-test-')) throw new Error('unsafe test cleanup path');
+    fs.rmSync(resolvedRoot, { recursive: true, force: true });
+  });
+  const packageDir = path.join(root, 'node_modules', 'swisseph');
+  fs.mkdirSync(packageDir, { recursive: true });
+  fs.writeFileSync(path.join(packageDir, 'index.js'), `module.exports = {
+    SEFLG_SPEED: 256, SEFLG_SWIEPH: 2,
+    swe_calc_ut() {
+      if (process.env.TEST_SWISS_MODE === 'fallback') return { longitude: 123, rflag: 260 };
+      if (process.env.TEST_SWISS_MODE === 'error') return { error: 'out of range' };
+      if (process.env.TEST_SWISS_MODE === 'invalid') return { longitude: NaN, rflag: 258 };
+      return { longitude: 123, rflag: 258 };
+    },
+  };`);
+  const modulePath = path.join(root, 'func.cjs');
+  fs.copyFileSync(path.join(__dirname, 'fixtures/mock-func.cjs'), modulePath);
+  return modulePath;
+}
+
+test('legacy adapter preserves high precision signed i64 timestamps as decimal strings', async (t) => {
   const proc = spawn(process.execPath, [path.join(__dirname, 'legacy-swiss-position.cjs')], {
     env: {
       ...process.env,
-      VSEPH_LEGACY_FUNC_MODULE: path.join(__dirname, 'fixtures/mock-func.cjs'),
+      VSEPH_LEGACY_FUNC_MODULE: mockBackend(t),
       VSEPH_LEGACY_COMMIT: 'a'.repeat(40),
+      TEST_SWISS_MODE: 'ok',
+      TEST_NO_LUNAR_BASE: '',
     },
     stdio: ['pipe', 'pipe', 'pipe'],
   });
@@ -42,12 +72,14 @@ test('legacy adapter preserves high precision signed i64 timestamps as decimal s
   assert.equal(rows[1].longitude_speed_degrees_per_day, 2);
 });
 
-test('adapter rejects malformed body without returning a fake astronomical sample', async () => {
+test('adapter rejects malformed body without returning a fake astronomical sample', async (t) => {
   const proc = spawn(process.execPath, [path.join(__dirname, 'legacy-swiss-position.cjs')], {
     env: {
       ...process.env,
-      VSEPH_LEGACY_FUNC_MODULE: path.join(__dirname, 'fixtures/mock-func.cjs'),
+      VSEPH_LEGACY_FUNC_MODULE: mockBackend(t),
       VSEPH_LEGACY_COMMIT: 'b'.repeat(40),
+      TEST_SWISS_MODE: 'ok',
+      TEST_NO_LUNAR_BASE: '',
     },
     stdio: ['pipe', 'pipe', 'pipe'],
   });
@@ -59,4 +91,61 @@ test('adapter rejects malformed body without returning a fake astronomical sampl
   const rows = Buffer.concat(chunks).toString().trim().split('\n');
   assert.equal(rows.length, 1);
   assert.equal(JSON.parse(rows[0]).protocol, 'virgostars.longitude.v2');
+});
+
+test('adapter forwards explicitly supported derived lunar points to the backend', async (t) => {
+  const proc = spawn(process.execPath, [path.join(__dirname, 'legacy-swiss-position.cjs')], {
+    env: {
+      ...process.env,
+      VSEPH_LEGACY_FUNC_MODULE: mockBackend(t),
+      VSEPH_LEGACY_COMMIT: 'c'.repeat(40),
+      TEST_SWISS_MODE: 'ok',
+      TEST_NO_LUNAR_BASE: '',
+    },
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  const names = ['true Node', 'true Node Sud', 'osc. Apogee', 'osc. Perigee'];
+  proc.stdin.end(names.map((body) => JSON.stringify({ body, utc_microseconds: '0' })).join('\n') + '\n');
+  const chunks = [];
+  const errors = [];
+  proc.stdout.on('data', (data) => chunks.push(data));
+  proc.stderr.on('data', (data) => errors.push(data));
+  const exit = await new Promise((resolve) => proc.on('close', resolve));
+  assert.equal(exit, 0, Buffer.concat(errors).toString());
+  const rows = Buffer.concat(chunks).toString().trim().split('\n').map(JSON.parse);
+  assert.deepEqual(rows.slice(1).map((row) => row.body), names);
+  assert.ok(rows.slice(1).every((row) => Number.isFinite(row.longitude_degrees)));
+});
+
+test('derived point is rejected if the backend lacks its base point', async (t) => {
+  const proc = spawn(process.execPath, [path.join(__dirname, 'legacy-swiss-position.cjs')], {
+    env: { ...process.env, VSEPH_LEGACY_FUNC_MODULE: mockBackend(t), VSEPH_LEGACY_COMMIT: 'e'.repeat(40),
+      TEST_SWISS_MODE: 'ok', TEST_NO_LUNAR_BASE: '1' },
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  proc.stdin.end('{"body":"true Node Sud","utc_microseconds":"0"}\n');
+  const out = [];
+  proc.stdout.on('data', (data) => out.push(data));
+  const exit = await new Promise((resolve) => proc.on('close', resolve));
+  assert.equal(exit, 2);
+  assert.equal(Buffer.concat(out).toString().trim().split('\n').length, 1);
+});
+
+test('adapter refuses Swiss fallback, errors and non-finite position results', async (t) => {
+  const source = mockBackend(t);
+  for (const mode of ['fallback', 'error', 'invalid']) {
+    const proc = spawn(process.execPath, [path.join(__dirname, 'legacy-swiss-position.cjs')], {
+      env: { ...process.env, VSEPH_LEGACY_FUNC_MODULE: source, VSEPH_LEGACY_COMMIT: 'd'.repeat(40), TEST_SWISS_MODE: mode },
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    proc.stdin.end('{"body":"Moon","utc_microseconds":"0"}\n');
+    const out = [];
+    const err = [];
+    proc.stdout.on('data', (data) => out.push(data));
+    proc.stderr.on('data', (data) => err.push(data));
+    const exit = await new Promise((resolve) => proc.on('close', resolve));
+    assert.equal(exit, 2, `mode ${mode}`);
+    assert.match(Buffer.concat(err).toString(), /failed or fell back/);
+    assert.equal(Buffer.concat(out).toString().trim().split('\n').length, 1);
+  }
 });

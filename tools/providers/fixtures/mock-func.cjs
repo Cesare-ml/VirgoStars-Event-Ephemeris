@@ -1,7 +1,10 @@
 // Test-only stand-in for the *external* private backend's position function.
+const swiss = require('swisseph');
 module.exports = {
-  nomeToIDElementoCeleste: { Sun: 0, Moon: 1, Mars: 4 },
+  nomeToIDElementoCeleste: { Sun: 0, Moon: 1, Mars: 4,
+    ...(process.env.TEST_NO_LUNAR_BASE ? {} : { 'true Node': 11, 'osc. Apogee': 13 }) },
   getPianetiCaseByNomiElCelesti(date, _longitude, _latitude, bodies) {
+    swiss.swe_calc_ut(0, 0, swiss.SEFLG_SPEED | swiss.SEFLG_SWIEPH);
     if (typeof date !== 'string' || !date.includes(' ')) {
       throw new Error('unexpected UTC date conversion');
     }

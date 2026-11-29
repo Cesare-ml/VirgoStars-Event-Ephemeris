@@ -15,6 +15,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const readline = require('node:readline');
+const { createRequire } = require('node:module');
 
 const sourceModule = process.env.VSEPH_LEGACY_FUNC_MODULE;
 const sourceRevision = process.env.VSEPH_LEGACY_COMMIT;
@@ -22,12 +23,39 @@ if (!sourceModule || !path.isAbsolute(sourceModule) || !/^[0-9a-f]{40}$/.test(so
   process.stderr.write('Set VSEPH_LEGACY_FUNC_MODULE (absolute func.js path) and VSEPH_LEGACY_COMMIT (40-character source SHA)\n');
   process.exit(2);
 }
+const resolvedSourceModule = fs.realpathSync(sourceModule);
+
+// Intercept the same Swiss module instance used by the supplied backend.
+// A numeric result can otherwise silently come from a fallback ephemeris.
+const backendRequire = createRequire(resolvedSourceModule);
+const swiss = backendRequire('swisseph');
+if (typeof swiss.swe_calc_ut !== 'function' || !Number.isInteger(swiss.SEFLG_SPEED)
+    || !Number.isInteger(swiss.SEFLG_SWIEPH)) throw new Error('unsupported Swiss binding');
+const calculateUt = swiss.swe_calc_ut;
+swiss.swe_calc_ut = function checkedSwissPosition(jd, body, flags) {
+  const result = calculateUt(jd, body, flags);
+  if ((flags & swiss.SEFLG_SPEED) && (!result || result.error || !Number.isFinite(result.longitude)
+      || !Number.isInteger(result.rflag) || !(result.rflag & swiss.SEFLG_SWIEPH))) {
+    throw new Error('Swiss position failed or fell back from the requested ephemeris');
+  }
+  return result;
+};
 
 // Resolved in the original private backend, so its installed swisseph/luxon
 // versions, kernel location and license remain controlled by that checkout.
-const { getPianetiCaseByNomiElCelesti, nomeToIDElementoCeleste } = require(sourceModule);
+const { getPianetiCaseByNomiElCelesti, nomeToIDElementoCeleste } = require(resolvedSourceModule);
 if (typeof getPianetiCaseByNomiElCelesti !== 'function') {
   throw new Error('configured legacy func.js has no getPianetiCaseByNomiElCelesti');
+}
+
+// The backend explicitly derives these two positions from the corresponding
+// north node / osculating apogee. Do not synthesize positions in the adapter.
+const derivedBodies = Object.freeze({ 'true Node Sud': 'true Node', 'osc. Perigee': 'osc. Apogee' });
+function supportedBody(body) {
+  if (typeof body !== 'string') return false;
+  if (Object.prototype.hasOwnProperty.call(nomeToIDElementoCeleste, body)) return true;
+  const base = Object.prototype.hasOwnProperty.call(derivedBodies, body) ? derivedBodies[body] : null;
+  return base !== null && Object.prototype.hasOwnProperty.call(nomeToIDElementoCeleste, base);
 }
 
 const protocol = {
@@ -36,9 +64,9 @@ const protocol = {
   version: sourceRevision,
   frame: 'geocentric-tropical-ecliptic-degrees',
   input_time_scale: 'utc-posix-microseconds',
-  flags: 'legacy func.js; SEFLG_SPEED|SEFLG_SWIEPH; UTC rounded down to seconds',
+  flags: 'legacy func.js; speed calls require SWIEPH result; UTC rounded down to seconds',
   kernel_digest: process.env.VSEPH_LEGACY_KERNEL_SHA256 || null,
-  source_digest: crypto.createHash('sha256').update(fs.readFileSync(sourceModule)).digest('hex'),
+  source_digest: crypto.createHash('sha256').update(fs.readFileSync(resolvedSourceModule)).digest('hex'),
 };
 process.stdout.write(`${JSON.stringify(protocol)}\n`);
 
@@ -64,8 +92,7 @@ const lines = readline.createInterface({ input: process.stdin, crlfDelay: Infini
 lines.on('line', (raw) => {
   try {
     const request = JSON.parse(raw);
-    if (typeof request.body !== 'string'
-      || !Object.prototype.hasOwnProperty.call(nomeToIDElementoCeleste, request.body)
+    if (!supportedBody(request.body)
       || typeof request.utc_microseconds !== 'string'
       || !/^-?(0|[1-9]\d*)$/.test(request.utc_microseconds)) {
       throw new Error('invalid body or exact UTC/POSIX microsecond string');
