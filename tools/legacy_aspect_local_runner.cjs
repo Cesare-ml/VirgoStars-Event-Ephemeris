@@ -42,6 +42,10 @@ function transformSource(source, year, scope) {
   replace('if(t==0){', 'if(listaAspetti[t].dataora === listaAspetti[0].dataora){');
   replace('if(t==listaAspetti.length-1){',
     'if(listaAspetti[t].dataora === listaAspetti[listaAspetti.length-1].dataora){');
+  // The original end-boundary check occurs only in the multi-sample branch.
+  // A pair with a single sample at the end also needs its exit extended.
+  replace('aInit = aCurr;\n          aPrec = aCurr;',
+    'aInit = aCurr;\n          aPrec = aCurr;\n          if(listaAspetti[t].dataora === listaAspetti[listaAspetti.length-1].dataora){\n            aPrec = getUltimaOccorrenzaDellAspettoCorrente(listaAspetti[t],TEMPO_OFFS);\n          }');
   return code;
 }
 

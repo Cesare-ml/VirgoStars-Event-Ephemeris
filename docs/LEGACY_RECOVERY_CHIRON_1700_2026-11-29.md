@@ -149,10 +149,13 @@ was lost in these five trials:
 The 1919 baseline is the prior full run; the other baselines are the
 previous Chiron-only runs. All five corrected staged files produced identical
 event records in the locally built Python and Node bindings. Their original
-source files are retained separately. The adaptation is a partial fix: the
-legacy code's singleton-window handling, cadence, fast or multiple crossings,
-timezone/model assumptions and behavior for long intervals still need
-independent review. It is not committed to the separately owned backend.
+source files are retained separately. A later isolated runner fix also extends
+an exit when a pair has just one sampled occurrence at the window's end;
+synthetic tests exercise an unrelated row at the same timestamp, a nonterminal
+singleton and a singleton at both boundaries. This is still a partial fix:
+other singleton-window behavior, cadence, fast or multiple crossings,
+timezone/model assumptions and long intervals require independent review.
+It is not committed to the separately owned backend.
 
 The adaptation was also tested in complete-pair scans for 1700 and 1919:
 
@@ -220,10 +223,57 @@ node --test tools/test-legacy-aspect-local-runner.cjs
 The caller must supply a separately licensed installation and data. The
 runner supports years 0676–2200 only; extending a boundary outside the
 installed ephemeris range fails rather than falling back. The exact legacy
-calculator version, numerical models, singleton-window limitation, the
+calculator version, numerical models, remaining singleton-window cases, the
 six-hour sampling cadence and unverified source/time provenance remain
 important restrictions. No data or third-party code is included, and a
 completed run does not certify that all requested events were found.
+
+For a bounded multi-year run, `tools/run_legacy_aspect_batch.py` accepts an
+explicit inclusive range, scope, worker count and per-year timeout. It creates
+a new batch directory outside the input directories, saves a copy and SHA-256
+of the runner, retains per-year source files and logs, verifies each local
+run manifest and source hash, and stages successful years separately. Its
+summary marks every successful year `unreviewed`, reports failures, and keeps
+all coverage/accuracy/import flags false. The script exits nonzero if any
+year fails. It does not download data or silently overwrite an earlier run;
+use a new output directory when retrying. An interrupted process can leave
+partial runs and logs without a final summary. The runner/source hashes are
+local observations: dependencies and ephemeris kernels are not pinned.
+
+```powershell
+python tools/run_legacy_aspect_batch.py --backend <absolute-backend-path> `
+  --ephemeris <absolute-local-data-directory> --output <new-absolute-directory> `
+  --first-year 1637 --last-year 1638 --scope chiron --workers 2 --timeout-seconds 600
+python -m unittest discover -s tools -p test_run_legacy_aspect_batch.py -v
+```
+
+On the local Windows installation this command staged 178 candidates for
+1637 and 201 for 1638. Both files produced identical records in the locally
+built Python and Node readers. Reusing the output directory failed rather
+than overwriting it, and a separate run against an empty ephemeris directory
+recorded the year as failed with no staged result. The successful local
+summary SHA-256 is
+`1270a8e89774e93b26eed895afcd13e12ed549ae73d8bdeeb54993de7ed1a114`.
+These are integration checks, not independent astronomy or coverage proof.
+
+At the recorded numeric UT times, two Sun–Chiron conjunctions from that
+batch were measured against NASA/JPL Horizons apparent geocentric ecliptic
+longitude: residual Chiron−Sun −1.10088″ at `1637-04-29 04:04:27` and
+−1.24704″ at `1638-05-04 09:27:21`. Request JDs were
+`2319080.669756944` and `2319450.893993055`. These two samples have no
+predeclared tolerance, can share ephemeris inputs, and do not establish
+dataset accuracy or coverage. To reproduce them offline using the saved
+responses, invoke `tools/audit_chiron_batch_samples.py` with
+`--sample-set second`, `--staged-directory <batch-staged-dir>`, the two
+response paths and a new `--output`. The original four-sample mode remains
+the default (`--sample-set first`).
+
+A separate local run using the same updated single-year runner generated
+2,139 staged Chiron candidates for 12 further years: 0705–0708, 1633–1636
+and 1841–1844. Python and Node returned identical events for every staged
+file. Its local staging-summary SHA-256 is
+`e5cc542ca3a2fa08e241de0caae02428f57c2382620a1404790bc11b08ad32a8`;
+the summary itself is self-reported and is not an external trust anchor.
 
 ### Small local batch
 

@@ -9,12 +9,14 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const vm = require('node:vm');
 const test = require('node:test');
 const { checkSwissResult, parseArgs, replaceExactlyOnce, transformSource, within } = require('./legacy_aspect_local_runner.cjs');
 
 const sample = ['const ANNO_INIZIO = "0000";', 'const ANNO_FINE = "0001";',
   'var dataora = dataora_iter;', 'var elB = PIANETI[b];',
-  'var dt_iter_m = moment(dataora);\n  do {', 'if(t==0){', 'if(t==listaAspetti.length-1){'].join('\n');
+  'var dt_iter_m = moment(dataora);\n  do {', 'if(t==0){', 'if(t==listaAspetti.length-1){',
+  'aInit = aCurr;\n          aPrec = aCurr;'].join('\n');
 
 test('transforms boundary checks and limits explicit Chiron scope', () => {
   const result = transformSource(sample, 1700, 'chiron');
@@ -27,6 +29,43 @@ test('transforms boundary checks and limits explicit Chiron scope', () => {
   assert.throws(() => transformSource(sample + '\nif(t==0){', 1700, 'all'));
   assert.throws(() => transformSource(sample, 675, 'all'));
   assert.throws(() => replaceExactlyOnce('abc', 'missing', 'x'));
+});
+
+test('a singleton at the final sample extends its exit even with unrelated rows', () => {
+  // Minimal synthetic old-style clustering: the extension callback records
+  // direction, so this tests behavior rather than an astronomical calculation.
+  const fixture = `
+    const ANNO_INIZIO = "0000";
+    const ANNO_FINE = "0001";
+    function unused() { while (false) { var dataora = dataora_iter; } var elB = PIANETI[b]; }
+    function unusedLoop() { var dt_iter_m = moment(dataora);\n  do { break; } while(false); }
+    function one(listaAspetti, t) {
+      const aCurr = listaAspetti[t], TEMPO_OFFS = 6; let aInit, aPrec; const count = 0;
+      function getUltimaOccorrenzaDellAspettoCorrente(row, direction) { return {row, direction}; }
+      if (count === 0) {
+        aInit = aCurr;
+          aPrec = aCurr;
+        if(t==0){ aInit = getUltimaOccorrenzaDellAspettoCorrente(listaAspetti[t],-TEMPO_OFFS); }
+      } else {
+        if(t==listaAspetti.length-1){ aPrec = getUltimaOccorrenzaDellAspettoCorrente(listaAspetti[t],TEMPO_OFFS); }
+      }
+      return {aInit, aPrec};
+    }
+    module.exports = one;
+  `;
+  const context = { module: { exports: null } };
+  vm.runInNewContext(transformSource(fixture, 1700, 'all'), context);
+  const one = context.module.exports;
+  const samples = [{ dataora: 'start', body: 'unrelated' },
+    { dataora: 'end', body: 'target' }, { dataora: 'end', body: 'unrelated' }];
+  const terminal = one(samples, 1);
+  assert.equal(terminal.aInit.body, 'target');
+  assert.equal(terminal.aPrec.direction, 6);
+  const middle = one([{ dataora: 'start' }, { dataora: 'middle' }, { dataora: 'end' }], 1);
+  assert.equal(middle.aPrec.direction, undefined);
+  const both = one([{ dataora: 'only' }], 0);
+  assert.equal(both.aInit.direction, -6);
+  assert.equal(both.aPrec.direction, 6);
 });
 
 test('fails closed for missing, non-finite, error or fallback positions', () => {
