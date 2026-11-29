@@ -5,6 +5,7 @@
  * See LICENSE, Exhibits A/B and NOTICE; provided AS IS.
  * Modification (2026-11-29): ensure fatal errors terminate with stdin open.
  * Modification (2026-11-29): test explicitly selected direct Chiron mode.
+ * Modification (2026-11-29): test explicit ephemeris path precedence.
  */
 'use strict';
 
@@ -14,7 +15,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
-const BASE_ENV = { ...process.env, VSEPH_LEGACY_CHIRON_DIRECT: '' };
+const BASE_ENV = { ...process.env, VSEPH_LEGACY_CHIRON_DIRECT: '', ASTRODIENST_EPHE_PATH: '',
+  SE_EPHE_PATH: '', TEST_CHECK_EPHE: '' };
 
 function mockBackend(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vseph-provider-test-'));
@@ -30,7 +32,9 @@ function mockBackend(t) {
   fs.mkdirSync(packageDir, { recursive: true });
   fs.writeFileSync(path.join(packageDir, 'index.js'), `module.exports = {
     SEFLG_SPEED: 256, SEFLG_SWIEPH: 2, SE_CHIRON: 15, SE_GREG_CAL: 1,
-    swe_set_ephe_path(p) { if (!p || p !== process.env.ASTRODIENST_EPHE_PATH) throw new Error('wrong ephemeris path'); },
+    swe_set_ephe_path(p) {
+      if (!p || p !== process.env.ASTRODIENST_EPHE_PATH || p !== process.env.SE_EPHE_PATH) throw new Error('wrong ephemeris path');
+    },
     swe_julday(y, m, d, h, calendar) {
       if (y !== 675 || m !== 1 || d !== 4 || Math.abs(h - (12 + 34 / 60 + 56 / 3600)) > 1e-9 || calendar !== 1)
         throw new Error('incorrect Gregorian UTC date');
@@ -155,7 +159,8 @@ test('direct Chiron mode is explicit and preserves Gregorian UTC seconds', async
   const source = mockBackend(t);
   const proc = spawn(process.execPath, [path.join(__dirname, 'legacy-swiss-position.cjs')], {
     env: { ...BASE_ENV, VSEPH_LEGACY_FUNC_MODULE: source, VSEPH_LEGACY_COMMIT: 'f'.repeat(40),
-      VSEPH_LEGACY_CHIRON_DIRECT: '1', ASTRODIENST_EPHE_PATH: fs.realpathSync(path.dirname(source)), TEST_SWISS_MODE: 'ok' },
+      VSEPH_LEGACY_CHIRON_DIRECT: '1', ASTRODIENST_EPHE_PATH: fs.realpathSync(path.dirname(source)),
+      SE_EPHE_PATH: 'conflicting-inherited-path', TEST_SWISS_MODE: 'ok' },
     stdio: ['pipe', 'pipe', 'pipe'],
   });
   const requests = [{body:'Chiron',utc_microseconds:'-40865945104000000'}, {body:'Sun',utc_microseconds:'0'}];
@@ -171,6 +176,24 @@ test('direct Chiron mode is explicit and preserves Gregorian UTC seconds', async
   assert.equal(rows[1].utc_microseconds, requests[0].utc_microseconds);
   assert.equal(rows[1].longitude_degrees, 123);
   assert.equal(rows[1].longitude_speed_degrees_per_day, 2);
+});
+
+test('configured backend ephemeris path overrides an inherited Swiss path', async (t) => {
+  const source = mockBackend(t);
+  const proc = spawn(process.execPath, [path.join(__dirname, 'legacy-swiss-position.cjs')], {
+    env: { ...BASE_ENV, VSEPH_LEGACY_FUNC_MODULE: source, VSEPH_LEGACY_COMMIT: 'f'.repeat(40),
+      ASTRODIENST_EPHE_PATH: fs.realpathSync(path.dirname(source)), SE_EPHE_PATH: 'stale-inherited-path',
+      TEST_CHECK_EPHE: '1', TEST_SWISS_MODE: 'ok' },
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  const output = [], errors = [];
+  proc.stdout.on('data', (data) => output.push(data));
+  proc.stderr.on('data', (data) => errors.push(data));
+  proc.stdin.end('{"body":"Sun","utc_microseconds":"0"}\n');
+  assert.equal(await new Promise((resolve) => proc.on('close', resolve)), 0, Buffer.concat(errors).toString());
+  const rows = Buffer.concat(output).toString().trim().split('\n').map(JSON.parse);
+  assert.match(rows[0].flags, /ephemeris path explicitly configured/);
+  assert.equal(rows[1].body, 'Sun');
 });
 
 test('direct Chiron mode rejects fallback and invalid configuration', async (t) => {

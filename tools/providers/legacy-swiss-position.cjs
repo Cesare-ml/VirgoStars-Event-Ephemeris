@@ -6,6 +6,7 @@
  * Attribution: Powered by VirgoStars — https://www.virgostars.it/
  * Modification (2026-11-29): terminate reliably after a fatal position error.
  * Modification (2026-11-29): explicitly opt in to direct local Chiron positions.
+ * Modification (2026-11-29): honor an explicitly configured ephemeris path.
  */
 // Local development adapter only. This file does not bundle Swiss Ephemeris,
 // proprietary datasets, or private VirgoStars backend routines.
@@ -32,6 +33,12 @@ if (directOption !== '' && directOption !== '1') {
 }
 const directChiron = directOption === '1';
 
+// Swiss gives SE_EPHE_PATH precedence over swe_set_ephe_path. If the caller
+// configures the backend's path explicitly, use it for both mechanisms in
+// this child process; never change the caller's environment.
+const configuredEphemeris = process.env.ASTRODIENST_EPHE_PATH;
+if (configuredEphemeris) process.env.SE_EPHE_PATH = configuredEphemeris;
+
 // Intercept the same Swiss module instance used by the supplied backend.
 // A numeric result can otherwise silently come from a fallback ephemeris.
 const backendRequire = createRequire(resolvedSourceModule);
@@ -47,6 +54,7 @@ if (directChiron) {
     throw new Error('direct Chiron mode requires an absolute ephemeris directory and supported Swiss binding');
   }
   directEphemerisPath = fs.realpathSync(suppliedPath);
+  process.env.SE_EPHE_PATH = directEphemerisPath;
 }
 const calculateUt = swiss.swe_calc_ut;
 swiss.swe_calc_ut = function checkedSwissPosition(jd, body, flags) {
@@ -81,9 +89,10 @@ const protocol = {
   version: sourceRevision,
   frame: 'geocentric-tropical-ecliptic-degrees',
   input_time_scale: 'utc-posix-microseconds',
-  flags: directChiron
+  flags: (directChiron
     ? 'legacy func.js except direct Chiron SWIEPH+SPEED; Gregorian UTC rounded down to seconds'
-    : 'legacy func.js; speed calls require SWIEPH result; UTC rounded down to seconds',
+    : 'legacy func.js; speed calls require SWIEPH result; UTC rounded down to seconds')
+    + (configuredEphemeris ? '; ephemeris path explicitly configured' : '; ephemeris path inherited or default'),
   kernel_digest: process.env.VSEPH_LEGACY_KERNEL_SHA256 || null,
   source_digest: crypto.createHash('sha256').update(fs.readFileSync(resolvedSourceModule)).digest('hex'),
 };

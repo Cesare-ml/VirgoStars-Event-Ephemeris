@@ -5,6 +5,7 @@
  * See LICENSE, Exhibits A/B and NOTICE; provided AS IS.
  * Attribution: Powered by VirgoStars — https://www.virgostars.it/
  * Modification (2026-11-29): allow long but bounded orb-window searches.
+ * Modification (2026-11-29): bind Swiss lookup to the selected ephemeris path.
  */
 // Local development only. The caller supplies the original backend, licensed
 // Swiss installation and data. No source or kernel is bundled or downloaded.
@@ -83,6 +84,13 @@ function parseArgs(args) {
 
 function sha256(bytes) { return crypto.createHash('sha256').update(bytes).digest('hex'); }
 
+function configureEphemerisEnvironment(environment, ephemeris) {
+  // Swiss gives SE_EPHE_PATH precedence over swe_set_ephe_path.
+  environment.TZ = 'UTC';
+  environment.ASTRODIENST_EPHE_PATH = ephemeris;
+  environment.SE_EPHE_PATH = ephemeris;
+}
+
 function run(args) {
   const options = parseArgs(args);
   const backend = fs.realpathSync(options.backend);
@@ -96,8 +104,7 @@ function run(args) {
   if (within(output, backend) || within(output, ephemeris)) throw new Error('output must be outside backend and ephemeris directories');
   // Exclusive mkdir prevents overwriting an existing file or another run.
   fs.mkdirSync(output);
-  process.env.TZ = 'UTC';
-  process.env.ASTRODIENST_EPHE_PATH = ephemeris;
+  configureEphemerisEnvironment(process.env, ephemeris);
   process.chdir(output);
 
   const backendRequire = Module.createRequire(sourcePath);
@@ -135,4 +142,4 @@ if (require.main === module) {
   try { run(process.argv.slice(2)); } catch (error) { process.stderr.write(`local recovery failed: ${error.message}\n`); process.exitCode = 1; }
 }
 
-module.exports = { checkSwissResult, parseArgs, replaceExactlyOnce, transformSource, within };
+module.exports = { checkSwissResult, configureEphemerisEnvironment, parseArgs, replaceExactlyOnce, transformSource, within };

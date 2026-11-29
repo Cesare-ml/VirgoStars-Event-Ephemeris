@@ -1,3 +1,32 @@
+## 2026-11-29 — Explicit local ephemeris path precedence
+
+Swiss Ephemeris can prefer `SE_EPHE_PATH` over `swe_set_ephe_path`. The local
+runner now sets both of its child-process path variables to the explicitly
+selected `--ephemeris` directory. When the bridge receives an explicit
+`ASTRODIENST_EPHE_PATH`, it likewise makes that choice take precedence inside
+its own process and records whether the path was explicit in its handshake.
+No caller environment or source data is modified; no kernel is authenticated.
+
+With actual local data and a conflicting inherited variable, both the
+backend-only and direct-Chiron bridge returned the expected 2026 position
+when the selected directory was valid. With the selected directory empty and
+the inherited variable pointing at valid data, both bridge modes failed instead
+of silently using the inherited source. The local 1700 Chiron-only runner
+with the conflicting inherited path reproduced the previous raw SHA-256;
+selecting the empty directory failed without a candidate output. In the
+current execution environment `SE_EPHE_PATH` was not pre-set, but historical
+outputs still have no independently authenticated kernel identity.
+On Windows, `node --test tools/providers/test-legacy-swiss-position.cjs
+tools/test-legacy-aspect-local-runner.cjs` passed 16 tests;
+`python -m unittest discover -s tools -p test_run_legacy_aspect_batch.py -q`
+passed 7 tests. The offline `python tools/validate_rust.py` gate passed;
+optional owner-data tests were ignored in the standard run.
+
+The Swiss provider's published documentation also describes chaotic Chiron
+orbit sensitivity around a Saturn encounter and its stated time limit; see
+`CHIRON_0675_PARTIAL_2026-11-29.md`. This source-specific evidence reinforces
+the unresolved early-Chiron gap; it does not certify an alternative model.
+
 ## 2026-11-29 — Exploratory Chiron–planet reference sample
 
 A deterministic local plan selected 20 Chiron/planet candidate times before

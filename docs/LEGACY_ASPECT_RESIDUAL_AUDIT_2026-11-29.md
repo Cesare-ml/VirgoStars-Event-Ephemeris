@@ -19,6 +19,16 @@ seconds. This is a caller assumption, not verified historic time provenance.
 The process reports geocentric tropical ecliptic longitudes in degrees; the
 legacy backend's correction and time-model conventions require review.
 
+Swiss Ephemeris gives a nonempty `SE_EPHE_PATH` environment variable
+precedence over a path passed through `swe_set_ephe_path`; see its
+[programming documentation](https://www.astro.com/swisseph/swephprg.htm).
+When `ASTRODIENST_EPHE_PATH` is explicitly supplied, this development bridge
+now sets the Swiss variable to that same path inside its child process. The
+local year runner similarly binds both variables to `--ephemeris`. The
+caller's parent environment is not modified. If the bridge has no explicit
+backend path, its handshake reports an inherited or default path. None of
+these checks authenticates a particular ephemeris file or kernel.
+
 Example with the separately supplied legacy Swiss bridge and backend:
 
 ```powershell

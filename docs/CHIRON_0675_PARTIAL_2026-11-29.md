@@ -96,3 +96,22 @@ The period before January 4, 0675 and all earlier years remain unresolved
 for Chiron. The candidate brackets, UTC interpretation, finite-grid limits,
 missing tangencies and absence of scientific coverage certification retain
 the limitations stated above.
+
+## Published source limitation
+
+The [Swiss Ephemeris documentation](https://www.astro.com/swisseph/swisseph.htm)
+revision dated 2026-11-28 (version 2.10.04, sections 2.3.5 and 2.3.7)
+describes Chiron's close encounters with Saturn around 720 and 4606 CE and
+the sensitivity of extrapolated orbits beyond its stated 675–4650 CE range.
+It also explains that uncertainty grows into the past. This is the source
+provider's published assessment, not an independent proof that every
+alternative orbit model is unusable. The local runtime checked here reported
+Swiss engine 2.09.03 and the specific lower JD documented above; documentation
+for a newer version does not itself authenticate the installed data.
+
+Accordingly, the requested astronomical years 0000–0674 and the first three
+days of 0675 remain without Chiron candidates from this local source. Earlier
+positions should not be represented as accurate merely by extrapolating past
+the boundary; a separately sourced model and explicit uncertainty assessment
+would be needed before claiming coverage. Other bodies' recorded data and
+their separate validation are unaffected by that source-specific limitation.
