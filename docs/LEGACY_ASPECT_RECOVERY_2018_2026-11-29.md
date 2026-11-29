@@ -49,6 +49,25 @@ The 1919 boundary-only file SHA-256 is
 The script verifies source bytes, rejects duplicate or malformed input and
 never overwrites output. Neither hash certifies scientific validity.
 
+## Additional 2018 source files
+
+Two further files contain selected 2018 records:
+
+| Local input relative to the owner's `backend/out/y` | SHA-256 |
+|---|---|
+| `2/tabella_aspetti_2018.json` | `b3375327d387d61e2c8009477c37ae4b25637c04db6c3c10909c58940fb11da2` |
+| `1/tabella_aspetti_2018.json` | `c63ec04ed5058ae5a3fcebc4bcecb01bd639fa3d338aaac220f8d35b1d92d0e8` |
+
+Adding both files to the preceding command using `--source 2 <orb2-2018.json>
+<hash>` and `--source 1 <orb1-2018.json> <hash>` produces **2,191** exact
+identities. The 2-degree input adds three identities and the 1-degree input
+adds nine. None of those 12 matches the same pair and aspect within five
+minutes in the preceding 2,179-candidate file. This proximity check does not
+demonstrate completeness or eliminate other duplicates. Both files are from
+the same legacy system and do not provide independent astronomical validation.
+The new local candidate file SHA-256 is
+`fc4df2d3a70c45caa8d24a957d14c89a48753c169d9a15ef20b0649be40e9c7b`.
+
 ## Three reference measurements
 
 At the three recorded numeric times below, separate NASA/JPL Horizons Sun and
