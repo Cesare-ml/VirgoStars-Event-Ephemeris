@@ -1383,6 +1383,28 @@ Added `bindings/event-node`, a Rust N-API transport around the existing P0 reade
 
 Windows x64 validation: offline locked release compilation and Clippy passed; `npm test` covered trusted SHA checks, closed readers, integer bounds, recorded synthetic anchors, phase boundaries, NULL/empty thresholds and source replacement; strict TypeScript compile passed. An assembled local tgz installed into an isolated npm consumer and returned the expected synthetic Moon phase. The package includes the CPAL license, project NOTICE and Rust dependency notices generated for the Windows graph, including a hash-pinned napi-rs upstream license. No Linux/macOS build, real archive parity, scientific coverage certification or npm publication is implied by these local results.
 
+## 2026-11-29 — Experimental Rust reader for legacy aspect JSON
+
+Added `legacy_aspects::LegacyAspectArchive` to the existing Rust consumer. It
+reads one explicit local JSON file, verifies the caller-supplied SHA-256,
+requires explicit `AssumeUtcPosix` interpretation of offset-free strings,
+and returns recorded exact times for the five requested aspect types with
+canonical pairs and half-open time queries. Pair/type filtering is available.
+Parsing is bounded to 64 MiB, retains source-row ordinals and rejects duplicate
+selected events and invalid source times. It does not infer complete coverage,
+combine source files, repair cross-year duplicates, calculate astronomy, bundle
+data, or expose this new reader through the existing Python/Node bindings.
+
+Windows checks: `cargo fmt -p virgostars-event-ephemeris -- --check`,
+`cargo test --locked --offline --workspace --quiet` (three ignored optional
+owner-data checks) and `cargo clippy --locked --offline --workspace --all-targets -- -D warnings`
+passed. The two optional new tests were also explicitly run against local
+owner data: the year 0001, 2026 and 2200 files matched independently inventoried
+counts, and all 2,198 file hashes and 4,556,250 recorded timestamps matched
+the earlier local inventory. This establishes parser/source parity for those
+files only, not independent scientific validation or a distributable dataset.
+Cargo updated the lockfile for dependencies already present in the workspace.
+
 ## 2026-11-29 — Sample legacy conjunctions against JPL Horizons
 
 Compared six owner-file conjunction times to independently retrieved Horizons
