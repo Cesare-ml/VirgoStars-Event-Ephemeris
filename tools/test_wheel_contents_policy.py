@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: CPAL-1.0
 # Powered by VirgoStars — https://www.virgostars.it/
+# Modification (2026-11-28): update the synthetic distribution identity.
+# Modification (2026-11-28): require the dependency notices in wheel fixtures.
 """No Cargo required: pre-install wheel packaging and dataset exclusion tests."""
 from __future__ import annotations
 
@@ -14,23 +16,55 @@ import zipfile
 
 from wheel_contents_policy import inspect_wheel_contents
 
-META = "virgostars_event_ephemeris-0.1.0.dist-info"
+META = "vs_event_ephemeris-0.1.0.dist-info"
 
 
 class WheelContentsPolicyTests(unittest.TestCase):
     def wheel(self, root: Path, extras=()) -> Path:
-        result = root / "virgostars_event_ephemeris-0.1.0-py3-none-any.whl"
+        result = root / "vs_event_ephemeris-0.1.0-py3-none-any.whl"
         with zipfile.ZipFile(result, "w") as package:
             package.writestr(f"{META}/WHEEL", "Wheel-Version: 1.0\n")
-            package.writestr(f"{META}/METADATA", "Name: virgostars-event-ephemeris\nVersion: 0.1.0\n")
+            package.writestr(f"{META}/METADATA", "Name: vs-event-ephemeris\nVersion: 0.1.0\n")
             package.writestr("virgostars_events/__init__.py", "__version__ = '0.1.0'\n")
+            notices = Path(__file__).resolve().parents[1] / "python/virgostars_events/_licenses/THIRD_PARTY_RUST.txt"
+            package.writestr("virgostars_events/_licenses/THIRD_PARTY_RUST.txt", notices.read_bytes())
             for key, value in extras:
-                package.writestr(key, value)
+                info = zipfile.ZipInfo(key)
+                # ZipInfo normally rewrites backslashes on Windows before
+                # writing. Preserve the raw spelling to test hostile ZIPs.
+                info.filename = key
+                package.writestr(info, value)
         return result
 
     def test_minimal_python_wheel_accepted(self):
         with tempfile.TemporaryDirectory() as folder:
             self.assertIsNone(inspect_wheel_contents(self.wheel(Path(folder))))
+
+    def test_missing_dependency_notices_are_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = self.wheel(Path(folder))
+            rewritten = Path(folder) / "without-notices" / source.name
+            rewritten.parent.mkdir()
+            with zipfile.ZipFile(source) as before, zipfile.ZipFile(rewritten, "w") as after:
+                for member in before.infolist():
+                    if member.filename != "virgostars_events/_licenses/THIRD_PARTY_RUST.txt":
+                        after.writestr(member, before.read(member))
+            with self.assertRaisesRegex(ValueError, "dependency license notices"):
+                inspect_wheel_contents(rewritten)
+
+    def test_altered_dependency_notices_are_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = self.wheel(Path(folder))
+            rewritten = Path(folder) / "altered-notices" / source.name
+            rewritten.parent.mkdir()
+            with zipfile.ZipFile(source) as before, zipfile.ZipFile(rewritten, "w") as after:
+                for member in before.infolist():
+                    data = before.read(member)
+                    if member.filename == "virgostars_events/_licenses/THIRD_PARTY_RUST.txt":
+                        data = b"altered notice"
+                    after.writestr(member, data)
+            with self.assertRaisesRegex(ValueError, "differ from reviewed source"):
+                inspect_wheel_contents(rewritten)
 
     def test_owner_dataset_formats_and_nested_directories_rejected(self):
         for path in (
@@ -174,7 +208,7 @@ class WheelContentsPolicyTests(unittest.TestCase):
             "virgostars_events/trailing.",
             "virgostars_events/trailing ",
             "virgostars_events/bad?.py",
-            "virgostars_events/control\\x01.txt",
+            "virgostars_events/control\x01.txt",
         ):
             with self.subTest(member=member), tempfile.TemporaryDirectory() as folder:
                 wheel = self.wheel(Path(folder), [(member, b"fake")])

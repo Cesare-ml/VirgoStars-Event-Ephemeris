@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CPAL-1.0
 # Powered by VirgoStars — https://www.virgostars.it/
+# Modification (2026-11-28): check original ZIP names before host normalization.
+# Modification (2026-11-28): require packaged Rust dependency notices.
 """Fail-closed offline check of prebuilt M0 wheel ZIP contents.
 
 The event dataset is deliberately NOT distributed inside the Python wheel.
@@ -73,7 +75,7 @@ def inspect_wheel_contents(wheel: Path) -> None:
                 name = info.filename
                 parts = name.split("/")
                 if (
-                    not name or name.startswith("/") or "\\" in name
+                    info.orig_filename != name or not name or name.startswith("/") or "\\" in name
                     or re.match(r"^[A-Za-z]:", name)
                     or any(part in ("", ".", "..") for part in parts[:-1])
                     or (not info.is_dir() and parts[-1] in ("", ".", ".."))
@@ -142,6 +144,12 @@ def inspect_wheel_contents(wheel: Path) -> None:
             metadata = next(iter(dist_info))
             if not {f"{metadata}/WHEEL", f"{metadata}/METADATA"}.issubset(names):
                 raise ValueError("wheel lacks mandatory WHEEL or METADATA")
+            notices = "virgostars_events/_licenses/THIRD_PARTY_RUST.txt"
+            if notices not in names or archive.getinfo(notices).file_size == 0:
+                raise ValueError("wheel lacks Rust dependency license notices")
+            expected_notices = Path(__file__).resolve().parents[1] / "python" / notices
+            if not expected_notices.is_file() or archive.read(notices) != expected_notices.read_bytes():
+                raise ValueError("wheel Rust dependency license notices differ from reviewed source")
             # Verify that this is the *intended* VirgoStars distribution,
             # with matching PEP 427 filename and PEP 566 Name/Version headers.
             # This runs on the same private wheel snapshot pip will install.

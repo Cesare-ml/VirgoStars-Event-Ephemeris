@@ -1446,3 +1446,39 @@ Reviewed `pyproject.toml`, Rust binding manifest, `Cargo.lock`, existing `check_
 - **Full-checkout commands passed:** `python tools/validate_python_sources.py` **42/42 PASS** (18 API + 8 CLI + 16 CSV oracle); `python -m unittest discover -s tools -p 'test_*.py' -q` **251 tests OK, one skipped optional case**; `python tools/validate_p0_synthetic.py` **15/15 PASS**; `PYTHONPATH=python python -m unittest discover -s python/tests -p 'test_native_json_unicode.py' -q` **9/9 PASS**; `python -m compileall -q python/virgostars_events python/tests tools` **PASS**; `git diff --check` **PASS**. All run without authentic owner archive or native Rust extension.
 - **Unverified:** this host has no `cargo`/`rustc`, so locked Rust fmt/Clippy/test/release, PyO3/maturin wheel installation and 51-case native acceptance are **not run**. The owner dataset's full CSV/P0 equality and astronomical coverage remain unverified here. One skipped tools case is not silently counted as a pass.
 - **Next:** regenerate/review the known-stale `Cargo.lock` with Rust installed, run `python tools/validate_rust.py` and native wheel acceptance against an explicitly trusted local P0 archive; independently review this stacked PR before integrating the draft chain. No main merge, release, dataset edits, GitHub Actions or production changes.
+
+## 2026-11-28 — Python distribution name and Windows wheel checks
+
+The planned Python distribution is `vs-event-ephemeris`; `virgostars_events` remains the Python import. The future npm name is also `vs-event-ephemeris`, but no Node package is implemented by this change. Wheel metadata and isolated installed-wheel checks use the new distribution identity. On Windows, the wheel inspector now rejects ZIP names changed by host normalization, and synthetic ZIP fixtures preserve raw backslashes; the wheel-gate test also handles Windows path separators.
+
+Windows validation: the wheel identity, wheel-content and wheel-gate unit suites passed 9, 16 and 12 tests respectively. A real local `maturin build --release --locked --offline` produced an abi3 Windows wheel, and `tools/verify_python_wheel.py` installed it offline in a fresh venv and passed 51/51 mandatory tests with no skips. The first attempt using the sandbox's default temporary path failed to launch the console executable; rerunning with a temporary directory under the worktree passed. No real owner dataset, scientific coverage validation, npm package or publication is included.
+
+## 2026-11-28 — Rust dependency notices for Python candidates
+
+Added a reproducible offline notice collector covering locked Cargo graphs for Windows x64, Linux x64, macOS x64 and macOS arm64, with the upstream license texts included in the Python package. Other targets require their own review. The wheel policy now rejects a package missing those notices or containing bytes that differ from the reviewed source. On Windows, `python tools/collect_rust_dependency_notices.py --check`, the 18 wheel-content tests and 12 wheel-verifier tests passed. A rebuilt Windows abi3 wheel included the notices and passed the complete isolated installed-wheel gate: 51/51 mandatory synthetic tests, no skips. No additional target build, real event-archive parity, event coverage certification or package publication was performed.
+
+## 2026-11-28 — Locked Python source distribution candidate
+
+Maturin's raw source archive retained the full workspace Cargo.lock while reducing the workspace; `pip wheel` failed under the required `--locked` setting. Added a local preparation tool which checks the original lockfile and third-party notices, safely extracts into a new temporary directory, asks Cargo to reduce the lockfile offline, and rejects changes to any retained registry dependency version, source, checksum or new dependency edge. It refuses bundled scientific data and never overwrites the destination. Python 3.12 and cached Cargo dependencies are required by the preparation tool.
+
+Windows verification: `python -m unittest discover -s tools -p test_prepare_locked_sdist.py -q` passed 3 tests. `pip wheel --no-index --no-deps --no-build-isolation` built the prepared sdist offline, and `python tools/verify_python_wheel.py --wheel <rebuilt-wheel>` passed all 51 mandatory installed-native tests without skips. This exercises synthetic fixtures, not independent event accuracy or owner-data coverage; no package was published.
+
+## 2026-11-28 — Experimental Python package metadata
+
+Prepared a focused PyPI description for `vs-event-ephemeris` 0.1.0, explicitly describing the caller-provided P0 archive and unreviewed coverage, and identifying the tested Windows wheel. The package remains an experimental reader and does not compute new events or include an event dataset. Metadata no longer claims an OS-independent prebuilt wheel.
+
+On Windows the prepared locked source archive built offline into a native abi3 wheel; the installed-wheel gate passed 51/51 mandatory tests and `twine check` passed for both artifacts. Independent `test_audit_p0_bytes.py` ran 15 synthetic cases successfully; its optional real-snapshot case was skipped because no archive was supplied. A focused review found length caps, checked offsets and integrity checks in P0 parsing, but this is not an independent security audit or scientific validation. Linux/macOS and real-data coverage remain unverified.
+
+## 2026-11-28 — Source-distribution NOTICE gate
+
+The initial PyPI upload accepted the Windows 0.1.0 wheel but rejected its source archive because metadata listed `NOTICE` while the archive omitted that file. Explicitly include `NOTICE` in maturin sdists and make the preparation gate reject missing or changed project notices alongside the dependency notices. Four preparation-tool tests pass, including missing and changed notices. A newly prepared archive contains the reviewed `NOTICE`; the initial rejected archive was never uploaded.
+
+## 2026-11-28 — Experimental Node archive reader candidate
+
+Added `bindings/event-node`, a Rust N-API transport around the existing P0 reader. Like the Python binding it requires an independently trusted archive SHA-256 and queries a private authenticated snapshot; no dataset is bundled. The Node interface accepts signed POSIX UTC microsecond bigint values and represents returned timestamps and source IDs as decimal strings. Results retain unreviewed coverage, missing phases and the Rust lunar continuity guard. It does not calculate aspects or certify completeness.
+
+Windows x64 validation: offline locked release compilation and Clippy passed; `npm test` covered trusted SHA checks, closed readers, integer bounds, recorded synthetic anchors, phase boundaries, NULL/empty thresholds and source replacement; strict TypeScript compile passed. An assembled local tgz installed into an isolated npm consumer and returned the expected synthetic Moon phase. The package includes the CPAL license, project NOTICE and Rust dependency notices generated for the Windows graph, including a hash-pinned napi-rs upstream license. No Linux/macOS build, real archive parity, scientific coverage certification or npm publication is implied by these local results.
+
+## 2026-11-28 — Experimental Python 0.1.0 on PyPI
+
+Published the no-dataset experimental reader as `vs-event-ephemeris==0.1.0`: Windows x64 abi3 wheel SHA-256 `8ae3ca6faae59519f1d9b88c9ee0da3372d55c945742ca69a3a4acd15e08b47c`, prepared source distribution SHA-256 `0b90ee45649f25da95bbd68f6f9c404cf3206ec27db9f1ac0faf382181a71ef2`. Public PyPI metadata reports the same hashes; a fresh Windows virtual environment installed the package from PyPI and imported its native extension. The release wheel passed 51 mandatory synthetic installed-native tests; the prepared sdist built another wheel passing the same gate. Real-data coverage, Linux/macOS native binaries and independent security audit remain unverified. No event dataset is included or certified.

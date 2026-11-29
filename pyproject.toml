@@ -1,12 +1,13 @@
+# Modification (2026-11-28): prepare the requested Python distribution name.
 [build-system]
 requires = ["maturin>=1.8,<2"]
 build-backend = "maturin"
 
 [project]
-name = "virgostars-event-ephemeris"
+name = "vs-event-ephemeris"
 version = "0.1.0"
 description = "Offline precomputed synod and event-ephemeris reader (experimental)"
-readme = "README.md"
+readme = "PYPI_README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 keywords = ["astronomy", "astrology", "ephemeris", "synod", "moon"]
@@ -17,7 +18,8 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Rust",
-  "Operating System :: OS Independent",
+  "Development Status :: 3 - Alpha",
+  "Operating System :: Microsoft :: Windows",
 ]
 
 [project.scripts]
@@ -28,5 +30,6 @@ manifest-path = "crates/python-bindings/Cargo.toml"
 python-source = "python"
 module-name = "virgostars_events._native"
 bindings = "pyo3"
+include = [{ path = "NOTICE", format = "sdist" }]
 # Refuse implicit edits to Cargo.lock during pip/PEP 517 and wheel builds.
 locked = true

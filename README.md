@@ -1,5 +1,30 @@
 # VirgoStars Event Ephemeris
 
+The experimental Python reader is published as [`vs-event-ephemeris` 0.1.0](https://pypi.org/project/vs-event-ephemeris/0.1.0/);
+the Python import remains `virgostars_events`. The experimental Node binding uses the same
+distribution name, `vs-event-ephemeris`; its first tested native target is
+Windows x64. Check the registry for actual version availability.
+These names do not imply package availability or scientific certification.
+Modification (2026-11-28): document the requested distribution names.
+The Python interface is an experimental reader of a caller-supplied VSEPH-P0
+archive; it does not contain event data or calculate aspects. The focused
+[package description](PYPI_README.md) supersedes historical release statements
+below when assessing the current Python interface.
+The [Node binding](bindings/event-node/README.md) exposes the same Rust P0
+reader with POSIX UTC microsecond bigint input and decimal-string timestamps.
+The Python package includes third-party Rust dependency notices generated from
+the locked Windows x64, Linux x64, macOS x64 and macOS arm64 dependency graphs;
+other distribution targets require separate notice and build verification.
+
+For a source distribution, the raw `maturin sdist` retains a workspace lockfile
+that cannot be used with the reduced workspace and `--locked`. With Python 3.12+
+and all Cargo dependencies already cached, prepare a new artifact with
+`python tools/prepare_locked_sdist.py <raw-sdist.tar.gz> <new-directory/same-filename.tar.gz>`.
+The tool verifies the original lockfile and notices, rejects unsafe archive
+members and bundled event data, and permits only removal of unused locked
+dependencies. A Windows wheel built offline from the prepared source passed the
+51-test isolated native gate. This does not publish either artifact.
+
 **Additional astronomical events requested:** [algorithm status and missing implementations](docs/ASTRONOMICAL_EVENT_ALGORITHMS.md): pairwise conjunctions 0°, sextiles 60°, squares 90°, trines 120°, zodiac ingresses, motion stations and maximum apparent longitudinal speed. Rust now provides **experimental exact crossing candidates**, a bounded heuristic adaptive rescan and a **separate possible-tangency warning search** for near-zero relative-speed extrema. These warnings are **not certified exact aspects**; rigorous tangency completeness, real-source verification, dataset formats and offline reader APIs are still missing, as is the speed-extrema algorithm. The [roadmap](docs/ROADMAP.md) tracks each missing task.
 
 **Contribute missing date ranges:** see [how to calculate and submit new intervals](docs/CONTRIBUTING_EVENT_RANGES.md), the [public list of known source gaps and unverified periods](docs/COVERAGE_STATUS.md), and the [UTC missing-interval report command](docs/COVERAGE_STATUS.md#come-ottenere-la-lista-esatta-e-leggibile-dal-proprio-archivio-autorizzato). The public repository does not yet contain a scientifically approved coverage manifest or distributable dataset; **dates outside audited windows remain unknown, not complete**.

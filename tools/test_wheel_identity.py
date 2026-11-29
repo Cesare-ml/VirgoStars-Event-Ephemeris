@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: CPAL-1.0
 # Powered by VirgoStars — https://www.virgostars.it/
+# Modification (2026-11-28): test the requested distribution identity.
 """Dependency-free synthetic regressions for VirgoStars wheel metadata identity."""
 from __future__ import annotations
 
@@ -11,14 +12,14 @@ import zipfile
 from wheel_identity import validate_wheel_identity
 
 
-DIST = "virgostars_event_ephemeris"
+DIST = "vs_event_ephemeris"
 VERSION = "0.1.0"
 DIST_INFO = f"{DIST}-{VERSION}.dist-info"
 
 
 class WheelIdentityTests(unittest.TestCase):
     def wheel(self, root: Path, *, filename: str | None = None,
-              dist_info: str = DIST_INFO, name: str = "virgostars-event-ephemeris",
+              dist_info: str = DIST_INFO, name: str = "vs-event-ephemeris",
               version: str = VERSION, wheel_version: str = "1.0",
               extra_metadata: str = "") -> Path:
         result = root / (filename or f"{DIST}-{VERSION}-cp310-abi3-win_amd64.whl")
@@ -67,7 +68,7 @@ class WheelIdentityTests(unittest.TestCase):
 
     def test_rejects_ambiguous_duplicate_metadata_headers(self):
         with tempfile.TemporaryDirectory() as folder:
-            archive = self.wheel(Path(folder), extra_metadata="Name: virgostars-event-ephemeris\n")
+            archive = self.wheel(Path(folder), extra_metadata="Name: vs-event-ephemeris\n")
             with self.assertRaisesRegex(ValueError, "exactly one Name"):
                 self.check(archive)
 
@@ -85,7 +86,7 @@ class WheelIdentityTests(unittest.TestCase):
 
     def test_accepts_normalized_project_name_variants(self):
         with tempfile.TemporaryDirectory() as folder:
-            archive = self.wheel(Path(folder), name="VirgoStars.Event_Ephemeris")
+            archive = self.wheel(Path(folder), name="VS.Event_Ephemeris")
             self.check(archive)
 
 

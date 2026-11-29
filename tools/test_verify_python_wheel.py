@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: CPAL-1.0
 # Powered by VirgoStars — https://www.virgostars.it/
+# Modification (2026-11-28): test the requested installed distribution name.
+# Modification (2026-11-28): include dependency notices in wheel fixtures.
 """No-Rust regression tests for the isolated offline wheel validation gate."""
 from __future__ import annotations
 
@@ -16,13 +18,15 @@ import verify_python_wheel as wheel_check
 
 
 class WheelGateTests(unittest.TestCase):
-    def make_wheel(self, directory: Path, *, project_name: str = "virgostars-event-ephemeris") -> Path:
-        result = directory / "virgostars_event_ephemeris-0.1.0-py3-none-any.whl"
+    def make_wheel(self, directory: Path, *, project_name: str = "vs-event-ephemeris") -> Path:
+        result = directory / "vs_event_ephemeris-0.1.0-py3-none-any.whl"
         with zipfile.ZipFile(result, "w") as package:
-            metadata = "virgostars_event_ephemeris-0.1.0.dist-info"
+            metadata = "vs_event_ephemeris-0.1.0.dist-info"
             package.writestr(f"{metadata}/WHEEL", "Wheel-Version: 1.0\n")
             package.writestr(f"{metadata}/METADATA", f"Name: {project_name}\nVersion: 0.1.0\n")
             package.writestr("virgostars_events/__init__.py", "__version__ = '0.1.0'\n")
+            notices = wheel_check.ROOT / "python/virgostars_events/_licenses/THIRD_PARTY_RUST.txt"
+            package.writestr("virgostars_events/_licenses/THIRD_PARTY_RUST.txt", notices.read_bytes())
         return result
 
     def assert_rejected(self, args: list[str]) -> None:
@@ -70,7 +74,7 @@ class WheelGateTests(unittest.TestCase):
             self.assertIn("--version", commands[2])
             self.assertTrue(str(commands[3][0]).endswith("virgostars-events.exe" if wheel_check.os.name == "nt" else "virgostars-events"))
             self.assertEqual(commands[3][1], "--version")
-            self.assertTrue(str(commands[4][2]).endswith("tools/validate_python_mvp.py"))
+            self.assertEqual(Path(commands[4][2]).parts[-2:], ("tools", "validate_python_mvp.py"))
             self.assertTrue(all("-I" in c for c in (commands[1], commands[2], commands[4])))
 
     def test_source_wheel_swap_after_preflight_cannot_change_installed_bytes(self):
@@ -107,7 +111,7 @@ class WheelGateTests(unittest.TestCase):
         self.assertIn("EXTENSION_SUFFIXES", probe)
         self.assertIn("extension.is_relative_to(root)", probe)
         self.assertIn("_native is not a compiled extension", probe)
-        self.assertIn("version('virgostars-event-ephemeris')", probe)
+        self.assertIn("version('vs-event-ephemeris')", probe)
 
     def test_subprocesses_do_not_inherit_python_import_overrides(self):
         with tempfile.TemporaryDirectory() as temp:
