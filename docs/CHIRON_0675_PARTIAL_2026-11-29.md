@@ -99,6 +99,10 @@ the limitations stated above.
 
 ## Published source limitation
 
+For a subsequent investigation of numerical Miriade positions before 675,
+their model disagreement and remaining limitations, see
+[the Miriade comparison](HISTORICAL_COLLECTION_AND_MIRIADE_2026-11-29.md).
+
 The [Swiss Ephemeris documentation](https://www.astro.com/swisseph/swisseph.htm)
 revision dated 2026-11-28 (version 2.10.04, sections 2.3.5 and 2.3.7)
 describes Chiron's close encounters with Saturn around 720 and 4606 CE and

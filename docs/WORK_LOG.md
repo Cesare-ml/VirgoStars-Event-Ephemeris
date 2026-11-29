@@ -1858,3 +1858,32 @@ successfully; a separate compiled Node consumer matched all annual counts.
 `python -m py_compile` passed for the four new scripts; `git diff --check`
 passed. `python tools/validate_rust.py` passed locked metadata, fmt, Clippy,
 workspace tests and release build; optional owner-file tests remained ignored.
+
+## 2026-11-29 — Integrate historical records and test ancient Chiron models
+
+An offline collection of 2,198 historical and 350 recovered source files
+passed individual Rust-backed authentication/count checks and combined
+Python/Node parity in 2,203 actual timestamp intervals: 4,623,698 source
+occurrences, 4,623,508 exact groups, 2,356 historical occurrences outside
+their filename year, and two occurrences after 2200. The source files and
+machine-specific manifest remain local, not bundled or scientifically
+certified. A preselected one-per-century sample of 23 Sun–Moon conjunctions
+was compared to Horizons; maximum absolute angular residual was 108.60768″
+in year 0900, with UT and source correction assumptions unresolved.
+
+IMCCE Miriade returned Chiron positions in years 0000 and 0674. ASTORB and
+MPCORB outputs differed by 36.546804° and 10.517353° respectively, but by
+0.64856″ in the modern 2000 control. Miriade ASTORB and local Swiss differed
+by 10.793336° at a 0675 TT overlap, while the Sun control differed by 2.009″.
+The models, reference frames and inputs are not yet reconciled and the
+differences are not uncertainty bounds. No pre-675 events were imported.
+See `HISTORICAL_COLLECTION_AND_MIRIADE_2026-11-29.md` for model details,
+limitations, output hashes and local reproduction.
+
+Windows local verification: `python tools/validate_rust.py` passed locked
+metadata, formatting, Clippy, workspace tests and release build (optional
+owner-data tests ignored). The actual 2,548-file Rust-backed Python run and
+separate full Node parity run passed; the historical collection tests passed
+three cases and the JPL and Miriade audit tests passed two cases each. Both
+reports were reproduced offline from
+their pinned responses; `python -m py_compile` passed the six new scripts.

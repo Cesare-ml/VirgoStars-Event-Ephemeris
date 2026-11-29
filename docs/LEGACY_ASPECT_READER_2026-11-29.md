@@ -160,6 +160,9 @@ For the observed source files, missing years and the incomplete Chiron ranges,
 see [the source inventory](LEGACY_ASPECT_INVENTORY_0000_2200_2026-11-29.md).
 For a locally verified collection of recovered candidate files and the search
 for earlier Chiron references, see [the collection and reference report](RECOVERED_COLLECTION_AND_CHIRON_SOURCES_2026-11-29.md).
+The later [combined historical collection and Miriade report](HISTORICAL_COLLECTION_AND_MIRIADE_2026-11-29.md)
+also includes the historical files, boundary-event checks and exploratory
+ancient Chiron model comparisons.
 The [small Horizons sample](LEGACY_ASPECT_HORIZONS_SAMPLES_2026-11-29.md)
 also demonstrates that source timestamps need further scientific review.
 Do not use this reader's existence as proof of event accuracy or readiness for
