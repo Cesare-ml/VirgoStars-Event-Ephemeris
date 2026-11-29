@@ -106,6 +106,30 @@ the audit summary hashes are
 `5e7af3693453ea1c59fdfb0c471e483ed84cb2af1426ae3303ea6aa35772ce86`
 and `00f79b9045615d31cd987b9f3c763233f455c9f1cc71a63a99a1468be653c58b`.
 
+Two additional Chiron-only local runs completed for 0741–0799 (59 years,
+10,374 records) and 1741–1840 (100 years, 17,590 records). Their input
+summary SHA-256 values are
+`686e041ffbf0ec6ee82f017b15a207e768d15af3f01993bd3469050cd874fa2b`
+and `079519aac3e85504fde7497f31cf2647e4838111be9e79e55cb8777617b5870a`.
+The source files passed Python/Node record parity and Rust source-occurrence
+parity. Same-provider batch audits found maximum absolute residuals of
+9.517814 and 9.072598 arcseconds, respectively; none exceeded 10 arcseconds.
+Their audit-summary SHA-256 values are
+`a66afb741f4d409c15889de5d24791f998c399990a9024b0c7feb4b0bbbb4b7e`
+and `d08618ec65668fbaf7d7c3f6142b98618420f5b6cb883794224d927d828424a5`.
+No numerical acceptance criterion was predeclared and these checks do not
+establish completeness, independent accuracy or safe publication.
+
+Combining separately SHA-checked candidate files from these and earlier local
+runs yields a local inventory containing one candidate file for each of
+0676–0799 and 1627–1849: 347 annual files and 61,012 recorded candidate
+identities. The observed inventory SHA-256 is
+`f9f5033f440b4b7ddf148b5c25bc59a3b2815452e33f342eef57bc59a8202140`.
+It records mixed generator revisions and observed source/manifest hashes;
+two individual legacy files do not have a corresponding batch-manifest
+identity. This is an inventory of unreviewed files, not a certification that
+any year, pair or astronomical event is complete or accurate.
+
 ## Three external Horizons measurements
 
 For three 1665 Moon–Chiron candidates, separate NASA/JPL Horizons observer

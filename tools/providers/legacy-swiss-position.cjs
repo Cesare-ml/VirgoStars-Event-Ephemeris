@@ -4,6 +4,7 @@
  * Copyright (c) 2026 Cesare-ml. All Rights Reserved.
  * See LICENSE, Exhibits A/B and NOTICE; provided AS IS.
  * Attribution: Powered by VirgoStars — https://www.virgostars.it/
+ * Modification (2026-11-29): terminate reliably after a fatal position error.
  */
 // Local development adapter only. This file does not bundle Swiss Ephemeris,
 // proprietary datasets, or private VirgoStars backend routines.
@@ -89,7 +90,9 @@ function utcSecondsText(microseconds) {
 }
 
 const lines = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+let failed = false;
 lines.on('line', (raw) => {
+  if (failed) return;
   try {
     const request = JSON.parse(raw);
     if (!supportedBody(request.body)
@@ -113,8 +116,11 @@ lines.on('line', (raw) => {
     })}\n`);
   } catch (error) {
     // Fatal: never output a plausible sample after any failed request.
+    failed = true;
     process.stderr.write(`legacy Swiss position error: ${error.message}\n`);
     process.exitCode = 2;
     lines.close();
+    // Closing readline alone leaves a still-open caller pipe keeping Node alive.
+    process.stdin.destroy();
   }
 });

@@ -1,3 +1,38 @@
+## 2026-11-29 — Fatal provider exit and partial 0675 probe
+
+The local Swiss bridge now terminates on a fatal request even when its caller
+keeps stdin open, and ignores any buffered request after the failure. A
+synthetic test reproduced the previous hang; invalid input, source errors and
+fallbacks now exit promptly. A real Rust process-provider request outside the
+locally available range also returned an error. This is not a timeout for all
+possible provider stalls.
+On Windows, `node --test tools/providers/test-legacy-swiss-position.cjs
+tools/test-legacy-aspect-local-runner.cjs` passed 12 tests, and
+`python -m unittest discover -s tools -p test_audit_aspect_residuals.py -q`
+passed 4 tests. The offline `python tools/validate_rust.py` gate passed;
+optional owner-data tests were ignored in that standard run.
+
+The backend's auxiliary seven-day Chiron latitude-speed lookup makes a local
+January 5, 0675 request fail even though its current-time JD is after the
+engine's nominal lower bound. A conservative, separately saved local scan
+from January 12 to year end returned 180 unreviewed Chiron candidate brackets
+across 14 pairs, with matching 6-hour and 3-hour grids. A separate 0676
+same-provider nearest-neighbor comparison found all 203 candidates in both
+directions within 30 seconds. Neither check certifies completeness, accuracy,
+time scales or early-January events. Details and hashes are recorded in
+`CHIRON_0675_PARTIAL_2026-11-29.md`.
+
+Local Chiron-only recovery also completed 0741–0799 (10,374 candidates) and
+1741–1840 (17,590 candidates); Python/Node and Rust structural parity passed.
+The same-provider residual audits found maximum magnitudes 9.517814 and
+9.072598 arcseconds respectively, without a predeclared acceptance criterion.
+Combining these and earlier individually SHA-checked files yields an unreviewed
+local inventory of 347 annual files for 0676–0799 and 1627–1849, containing
+61,012 recorded candidate identities. Mixed generator revisions, unpinned
+dependencies and unresolved scientific completeness preclude a coverage or
+accuracy claim. Hashes and further caveats are in
+`LEGACY_ASPECT_RESIDUAL_AUDIT_2026-11-29.md`.
+
 ## 2026-11-29 — Batch residual diagnostics
 
 An explicit bounded multi-year wrapper verifies a pinned complete batch

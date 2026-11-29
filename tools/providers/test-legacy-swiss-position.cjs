@@ -3,6 +3,7 @@
  * Original Developer: Cesare-ml (VirgoStars project).
  * Copyright (c) 2026 Cesare-ml. All Rights Reserved.
  * See LICENSE, Exhibits A/B and NOTICE; provided AS IS.
+ * Modification (2026-11-29): ensure fatal errors terminate with stdin open.
  */
 'use strict';
 
@@ -91,6 +92,31 @@ test('adapter rejects malformed body without returning a fake astronomical sampl
   const rows = Buffer.concat(chunks).toString().trim().split('\n');
   assert.equal(rows.length, 1);
   assert.equal(JSON.parse(rows[0]).protocol, 'virgostars.longitude.v2');
+});
+
+test('fatal provider errors exit promptly even if the caller keeps stdin open', async (t) => {
+  const source = mockBackend(t);
+  for (const mode of ['invalid-request', 'error', 'fallback']) {
+    const proc = spawn(process.execPath, [path.join(__dirname, 'legacy-swiss-position.cjs')], {
+      env: { ...process.env, VSEPH_LEGACY_FUNC_MODULE: source, VSEPH_LEGACY_COMMIT: 'b'.repeat(40),
+        TEST_SWISS_MODE: mode === 'invalid-request' ? 'ok' : mode },
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    const chunks = [];
+    proc.stdout.on('data', (data) => chunks.push(data));
+    proc.stderr.resume();
+    const closed = new Promise((resolve) => proc.on('close', resolve));
+    proc.stdin.write(JSON.stringify({body:mode === 'invalid-request' ? 'unknown' : 'Moon', utc_microseconds:'0'}) + '\n' +
+      JSON.stringify({body:'Sun', utc_microseconds:'0'}) + '\n');
+    let timeout;
+    const status = await Promise.race([closed, new Promise((resolve) => { timeout = setTimeout(() => resolve(null), 2000); })]);
+    clearTimeout(timeout);
+    if (status === null) { proc.kill(); await closed; }
+    assert.equal(status, 2, `mode ${mode} did not fail promptly`);
+    const rows = Buffer.concat(chunks).toString().trim().split('\n');
+    assert.equal(rows.length, 1);
+    assert.equal(JSON.parse(rows[0]).protocol, 'virgostars.longitude.v2');
+  }
 });
 
 test('adapter forwards explicitly supported derived lunar points to the backend', async (t) => {
