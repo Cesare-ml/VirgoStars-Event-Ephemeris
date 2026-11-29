@@ -1,3 +1,24 @@
+## 2026-11-29 — Legacy terminal singleton boundary
+
+The local development runner now extends an aspect interval when its only
+sample occurs at the final sample time, including when another pair occupies
+the last global list position. A synthetic behavioral regression checks the
+terminal, nonterminal and both-boundary cases. This does not prove detection
+of unsampled crossings, complete singleton handling, or physical accuracy.
+Three real Chiron-only runs for 0700, 1700 and 1919 reproduced the prior
+corrected source output hashes byte-for-byte; those were the only years used
+for that particular before/after byte comparison.
+The bounded local batch orchestrator now keeps per-year logs, raw and staged
+files, and an explicit failure summary. Seven synthetic safety tests passed;
+the real 1637–1638 run staged 379 unreviewed identities with Python/Node
+parity. An empty ephemeris directory failed without producing a staged file,
+and reusing an output directory was rejected. An additional 12-year run
+staged 2,139 candidates with the same cross-binding parity. These checks do
+not certify coverage or numerical accuracy.
+Two Sun–Chiron samples from 1637/1638 were compared to Horizons and verified
+offline against pinned response hashes; their residuals are measurements,
+not acceptance tests.
+
 ## 2026-11-29 — Legacy provider lunar points and fallback handling
 
 The separate local Swiss bridge now forwards the backend-defined true south

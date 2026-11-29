@@ -24,11 +24,19 @@ SAMPLES = (('1628', '1628-03-22 20:26:00', '1628-Mar-22 20:26:00.000'),
            ('1630', '1630-03-30 22:36:44', '1630-Mar-30 22:36:44.000'),
            ('1845', '1845-09-17 03:01:10', '1845-Sep-17 03:01:10.000'),
            ('1847', '1847-10-23 19:57:48', '1847-Oct-23 19:57:48.000'))
+HASHES_SECOND = {
+    '1637': '851aaa4656f18bc6abb48023a0ea8a3928fe3142e2aeb037905686f906948eac',
+    '1638': '28b0e8c42864e9fead25a0c277a98d585f2bd17950d4f8f6fbd89c745e3a59fc',
+}
+SUN_SECOND_SHA = 'c51ee4b6440d6ec803652599f7c1aa5f4cd301fa5daeb14676bed8c4064b77a6'
+CHIRON_SECOND_SHA = '954e80686da8ffe8802f1d7eabd12cf8d54c1ff528b6929df260f6e1a6466a55'
+SAMPLES_SECOND = (('1637', '1637-04-29 04:04:27', '1637-Apr-29 04:04:27.000'),
+                  ('1638', '1638-05-04 09:27:21', '1638-May-04 09:27:21.000'))
 
 
-def compare(sources: dict, sun: dict, chiron: dict) -> list[dict]:
+def compare(sources: dict, sun: dict, chiron: dict, samples=SAMPLES) -> list[dict]:
     result = []
-    for year, time, label in SAMPLES:
+    for year, time, label in samples:
         if ('Chiron', 'Sun', 'congiunzione', time) not in sources[year]:
             raise ValueError(f'missing selected conjunction for {year}')
         result.append({'year': year, 'numeric_time': time,
@@ -40,14 +48,17 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     for name in ('staged-directory', 'horizons-sun', 'horizons-chiron', 'output'):
         p.add_argument('--' + name, type=Path, required=True)
+    p.add_argument('--sample-set', choices=('first', 'second'), default='first')
     args = p.parse_args()
+    hashes, sun_hash, chiron_hash, samples = ((HASHES, SUN_SHA, CHIRON_SHA, SAMPLES)
+        if args.sample_set == 'first' else (HASHES_SECOND, SUN_SECOND_SHA, CHIRON_SECOND_SHA, SAMPLES_SECOND))
     sources = {year: identities(json.loads(pinned(args.staged_directory / (year + '.json'), digest)), year)
-               for year, digest in HASHES.items()}
-    sun = horizons_rows(pinned(args.horizons_sun, SUN_SHA))
-    chiron = horizons_rows(pinned(args.horizons_chiron, CHIRON_SHA))
+               for year, digest in hashes.items()}
+    sun = horizons_rows(pinned(args.horizons_sun, sun_hash))
+    chiron = horizons_rows(pinned(args.horizons_chiron, chiron_hash))
     report = {'kind': 'SELECTED_COMPARISONS_NOT_COVERAGE_VALIDATION',
-              'samples': compare(sources, sun, chiron),
-              'limitations': 'Four samples; no predeclared tolerance, model independence or coverage certification.'}
+              'sample_set': args.sample_set, 'samples': compare(sources, sun, chiron, samples),
+              'limitations': 'Selected samples only; no predeclared tolerance, model independence or coverage certification.'}
     with args.output.open('x', encoding='utf-8', newline='\n') as out:
         json.dump(report, out, indent=2)
         out.write('\n')
