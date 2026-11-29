@@ -1,3 +1,22 @@
+## 2026-11-29 — Aspect residual diagnostics
+
+The local, explicit provider diagnostic now measures angular residuals for
+each SHA-pinned Chiron candidate, validates responses and fails on timeouts or
+wrong identities without overwriting an output. It forces UTC in the provider
+process; the source time scale remains an assumption. All 15,307 candidates
+from 0676–0700 and 1639–1700 were measured against the same local model:
+5,842 exceeded 1 arcsecond, none exceeded 10, and the largest magnitude was
+9.4288123 arcseconds. This is not independent scientific validation or an
+acceptance tolerance. Three selected 1665 Moon–Chiron candidates were also
+compared against separate Horizons responses and the measurements reproduced
+offline. No coverage, accuracy, source independence or import is certified.
+
+The new local batches 0676–0700 and 1679–1700 contain 4,407 and 3,886
+unreviewed candidates respectively. Rust retained all source occurrences and
+the local Python/Node readers returned identical records for each year.
+Details, hashes, scientific conventions and commands are documented in
+`LEGACY_ASPECT_RESIDUAL_AUDIT_2026-11-29.md`. No data or kernels are bundled.
+
 ## 2026-11-29 — Bounded long-window recovery
 
 The experimental local runner's six-hour boundary search now permits 100,000
