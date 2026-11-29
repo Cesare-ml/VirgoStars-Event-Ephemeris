@@ -36,6 +36,14 @@ non adattivo mantiene il proprio contratto precedente.
 
 **Mancano ancora** la rilevazione sistematica e completa dei contatti tangenti, le ripetizioni invisibili anche ai campioni intermedi, una prova di completezza, la verifica scientifica indipendente e l'integrazione nell'archivio. Non interpretare un risultato vuoto come assenza verificata di aspetti.
 
+Nelle convenzioni della sorgente backend esaminata, `true Node Sud` è definito
+come l'opposto di `true Node`, e `osc. Perigee` come l'opposto di `osc. Apogee`.
+Queste due coppie sono quindi in opposizione **continua** per costruzione,
+non in una sequenza di eventi isolati. Un test sintetico conferma che il
+rilevatore di attraversamenti non inventa istanti per una separazione costante
+di 180°; una lista vuota non significa che l'opposizione sia assente. Per
+rappresentare queste relazioni serve una semantica di intervallo esplicita.
+
 - Usare le **longitudini eclittiche geocentriche tropicali** dei due corpi ottenute dallo **stesso provider configurato**, con ephemeris, flags, scala temporale, kernel e versione documentati. Il calcolo riguarda l'aspetto *in longitudine*, non la distanza angolare tridimensionale fra corpi osservati nel cielo.
 - Trovare tutti gli istanti in cui `wrap360(λB(t) − λA(t))` raggiunge `0`, `60/300`, `90/270`, `120/240` o `180` gradi (orientazioni ± modulo 360). Ordinare le coppie per identificatore canonico, senza duplicare `A–B` e `B–A` o conteggiare due volte congiunzione e opposizione.
 - Bracketing su differenza angolare **continua/disambiguata**, attraversamenti su 0°/360°, bisezione e scansione adattiva. Un campionamento grossolano può nascondere più aspetti o passaggi ripetuti durante i retrogradi: evitare false assenze, eseguire cross-check con cadenza più stretta e un **secondo provider scientificamente indipendente**. Riportare timestamp UTC con precisione esplicita; nessun evento con `source_id` inventato.
