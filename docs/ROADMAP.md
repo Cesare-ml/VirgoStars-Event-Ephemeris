@@ -1,5 +1,11 @@
 # Roadmap and agent task queue
 
+**2026-11-29:** the Rust core has an explicitly caller-declared, half-open
+representation of continuous opposition for the legacy true-node and
+osculating-apsis conventions. It does not query ephemerides or verify
+coverage. Integration into the experimental aspect generator and complete
+0000–2200 scientific validation remain open.
+
 **Richiesta funzionale 2026-11-17:** includere congiunzioni (0°), sestili (60°), quadrature (90°), trigoni (120°) **tra ogni coppia di pianeti supportati**, ingressi nei segni, stazioni di inversione del moto e massimi di velocità. Per lo stato reale degli algoritmi, la distinzione fra fermata e ripresa e la copertura ancora sconosciuta, vedere la [matrice degli algoritmi degli eventi](ASTRONOMICAL_EVENT_ALGORITHMS.md) e il [registro degli intervalli](COVERAGE_STATUS.md). Le voci non implementate **devono rimanere esplicitamente nel backlog**.
 
 **Issue operative aperte:** [#34 — implementare aspetti esatti fra pianeti](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/issues/34) (G3A) e [#35 — implementare estremi di velocità longitudinale](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/issues/35) (G3B). Stazioni e ingressi sono già algoritmi candidati da validare (G3D), non vanno riscritti da zero.

@@ -1,3 +1,15 @@
+## 2026-11-29 — Declared continuous point relationships
+
+- The Rust core represents the historical convention's true-node and
+  osculating-apsis opposition as a caller-declared half-open interval, never
+  as a discrete crossing. Exact names match in either order; the caller must
+  establish convention and point availability. It does not verify data or
+  coverage and is not yet wired into the experimental candidate generator.
+- Windows: `python tools/validate_rust.py` passed locked metadata, fmt,
+  Clippy, workspace tests and release build. Three optional owner-data tests
+  were ignored; the new pair and interval tests are synthetic. No astronomy
+  or 0000–2200 coverage is certified.
+
 ## 2026-11-18 — Non-hour IANA fixture integration review
 
 - Reconciled PR #26 with current main and preserved both historical log and
