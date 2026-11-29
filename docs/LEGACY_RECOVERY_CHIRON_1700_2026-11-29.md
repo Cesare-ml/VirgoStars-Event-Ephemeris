@@ -240,6 +240,56 @@ use a new output directory when retrying. An interrupted process can leave
 partial runs and logs without a final summary. The runner/source hashes are
 local observations: dependencies and ephemeris kernels are not pinned.
 
+### Long Uranus–Chiron conjunction window
+
+The previous 20,000 six-hour boundary-step limit was insufficient for the
+local Uranus–Chiron conjunction beginning in 1662. Annual local position
+samples place the pair within six degrees from 1663 through 1689; this is
+not an independent accuracy or continuity proof. The experimental runner
+now permits at most 100,000 six-hour steps (about 68.4 years) per boundary
+search, and fails with the pair, aspect, starting time and direction if the
+limit is exceeded. No cadence, physical model or event tolerance is changed.
+Very long windows can still fail and successful searches do not certify
+unsampled crossings. The maximum runtime per year also remains bounded by
+the batch timeout.
+
+In an isolated 1662 Chiron-only diagnostic, the long-window runner produced
+an unreviewed Uranus–Chiron conjunction window from `1662-01-03 01:37:04`
+to `1689-06-22 17:51:44`, with three recorded exact times in 1665. The raw
+file SHA-256 was
+`4e2a09dec7e9457d5b4eb5237b75f97e95152076d45724a659da186507744da5`.
+The file and external kernels are not included here. The same revised limit
+reproduced the previous Chiron-only raw file hashes for 1700 and 1919.
+
+For those three 1665 numeric source times, separate NASA/JPL Horizons
+observer queries used Uranus center `799` (`ura184_merged`) and Chiron
+`2060;` (solution `JPL#171`), Earth geocenter `500@399`, `TIME_TYPE=UT`,
+`QUANTITIES=31` and `TLIST_TYPE=JD`. The responses specify no atmospheric
+refraction. Horizons supplies apparent IAU76/80
+ecliptic-of-date longitude, including light-time, aberration and deflection.
+Interpreting the legacy times as UT for this diagnostic, the signed
+Chiron-minus-Uranus longitude residuals were:
+
+| Source time | UT Julian date | Residual |
+|---|---:|---:|
+| 1665-02-26 08:20:51 | 2329245.8478125 | −0.23112″ |
+| 1665-08-28 16:08:29 | 2329429.1725578704 | −0.26532″ |
+| 1665-12-21 04:59:04 | 2329543.707685185 | −0.21312″ |
+
+The local Horizons JSON response SHA-256 hashes were
+`b6131aa87eeae921fb7f52f981ddac46c923d0c1ea1b92dfeb88a32542a40d01`
+(Uranus) and
+`aed6e7e276dd617f474aa1883eceee5fb73d6cdc133df03a4a641035a7cb6c67`
+(Chiron). The legacy time scale and corrections are not independently
+established, a numerical tolerance was not declared beforehand, and the
+providers can share source ephemerides. These three residuals are not proof
+of independent physical accuracy, event-time error or completeness.
+With those separately saved inputs, reproduce the comparison offline with
+`python tools/audit_uranus_chiron_1665.py --candidate <1665.json>
+--horizons-uranus <uranus.json> --horizons-chiron <chiron.json>
+--output <new-report.json>`. The tool checks exact pinned input hashes,
+sample identities and finite reference longitudes; it does not download data.
+
 ```powershell
 python tools/run_legacy_aspect_batch.py --backend <absolute-backend-path> `
   --ephemeris <absolute-local-data-directory> --output <new-absolute-directory> `

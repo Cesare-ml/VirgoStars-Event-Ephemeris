@@ -4,6 +4,7 @@
  * Copyright (c) 2026 Cesare-ml. All Rights Reserved.
  * See LICENSE, Exhibits A/B and NOTICE; provided AS IS.
  * Attribution: Powered by VirgoStars — https://www.virgostars.it/
+ * Modification (2026-11-29): allow long but bounded orb-window searches.
  */
 // Local development only. The caller supplies the original backend, licensed
 // Swiss installation and data. No source or kernel is bundled or downloaded.
@@ -38,7 +39,7 @@ function transformSource(source, year, scope) {
     replace('var elB = PIANETI[b];', "var elB = PIANETI[b];\n      if (elA !== 'Chiron' && elB !== 'Chiron') continue;");
   }
   replace('var dt_iter_m = moment(dataora);\n  do {',
-    'var dt_iter_m = moment(dataora);\n  var guard = 0;\n  do {\n    if (++guard > 20000) throw new Error("Unbounded legacy window search");');
+    'var dt_iter_m = moment(dataora);\n  var guard = 0;\n  do {\n    if (++guard > 100000) throw new Error("Legacy window search exceeded 100000 steps: " + elA + " / " + elB + " / " + aspetto + " from " + occorrenza.dataora + " step " + tmp_offs_secondi);');
   replace('if(t==0){', 'if(listaAspetti[t].dataora === listaAspetti[0].dataora){');
   replace('if(t==listaAspetti.length-1){',
     'if(listaAspetti[t].dataora === listaAspetti[listaAspetti.length-1].dataora){');

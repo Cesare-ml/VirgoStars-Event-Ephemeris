@@ -1,3 +1,33 @@
+## 2026-11-29 — Bounded long-window recovery
+
+The experimental local runner's six-hour boundary search now permits 100,000
+steps per direction (about 68.4 years), still fails closed on exhaustion,
+and includes the failing pair/aspect/time/direction in the error. This fixes
+the premature 20,000-step failure observed for Uranus–Chiron in 1662. A
+synthetic test exercises both the former boundary and the new cap; the local
+1662 diagnostic completed, and 1700/1919 raw hashes remained unchanged.
+Three local 1665 source times were measured against Horizons, but no tolerance
+was predeclared and the sample is not an accuracy or completeness certificate.
+On Windows, `node --test tools/test-legacy-aspect-local-runner.cjs
+tools/providers/test-legacy-swiss-position.cjs` passed 11 tests;
+`python -m unittest discover -s tools -p test_run_legacy_aspect_batch.py -q`
+passed 7 synthetic tests; and `python -m unittest discover -s tools -p
+test_audit_uranus_chiron_1665.py -v` passed 2 synthetic tests. The offline
+`tools/audit_uranus_chiron_1665.py` command reproduced the three reported
+residuals from pinned local inputs. `python tools/validate_rust.py` passed
+offline, including the release build; optional owner-data tests were ignored.
+The corrected batch for 1662–1678 completed all 17 years and staged 2,995
+unreviewed Chiron records. Python and Node agreed on every record, and the
+Rust collection retained all source occurrences. Combined with the 1639–1654
+batch and the seven successful 1655–1661 files from the initial partial run,
+the local 1639–1678 span has 7,014 staged records. The earlier 1675 success
+was counted only once. The corrected batch summary SHA-256 is
+`0ab7e28788cbf3ab2a6073a97e4e324962b653d05e431b3cb0745fa4f83a092b`;
+the partial 1655–1678 summary is
+`5972409656f907f6696cd2195103d68940310482f1b8721af0e19225aa9fb94b`.
+These are structural checks of unreviewed local output, not proof of coverage.
+No dataset, kernels, package or release is published by this change.
+
 ## 2026-11-29 — Multi-file legacy aspect queries
 
 An experimental Rust collection groups exact aspect keys across separately
