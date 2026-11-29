@@ -1,3 +1,25 @@
+## 2026-11-29 — Optional direct Chiron boundary probe
+
+The local Swiss bridge now offers explicitly selected direct Chiron positions
+without the unrelated seven-day backend latitude-speed calculation. It keeps
+the default backend-only behavior, reports the selected mode in its identity,
+requires an absolute ephemeris directory and refuses source errors/fallbacks.
+In 1,000 selected post-January-12 local probes, direct and backend Chiron
+longitude/speed values were equal; this is same-library parity only.
+On Windows, `node --test tools/providers/test-legacy-swiss-position.cjs
+tools/test-legacy-aspect-local-runner.cjs` passed 14 tests;
+`python -m unittest discover -s tools -p 'test_audit_aspect*' -q` passed
+7 tests, and the offline `python tools/validate_rust.py` gate passed with
+optional owner-data tests ignored in its standard run.
+
+A separate draft-PR scanner experiment produced 182 unreviewed candidate
+brackets for 0675-01-04 through year end: the 6-hour and 3-hour grids matched,
+and 180 later brackets matched the earlier backend-only partial scan. Two
+Moon–Chiron candidates were added before January 12. The engine rejected a
+January 3 direct request. No independent accuracy, complete year, time-scale
+or scientific coverage claim follows; the scanner and candidate data remain
+local and unshipped. Details and hashes are in `CHIRON_0675_PARTIAL_2026-11-29.md`.
+
 ## 2026-11-29 — Fatal provider exit and partial 0675 probe
 
 The local Swiss bridge now terminates on a fatal request even when its caller
