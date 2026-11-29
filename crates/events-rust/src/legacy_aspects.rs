@@ -4,6 +4,7 @@
  * Copyright (c) 2026 Cesare-ml. All Rights Reserved.
  * See LICENSE, Exhibits A/B and NOTICE; provided AS IS.
  * Attribution: Powered by VirgoStars — https://www.virgostars.it/
+ * Modification (2026-11-29): group exact keys from multiple local archives.
  */
 //! Experimental reader of recorded legacy aspect times, not an astronomy engine.
 //!
@@ -11,6 +12,7 @@
 //! and explicitly chooses a time interpretation. No coverage, event accuracy,
 //! UTC provenance or physical independence is inferred from successful parsing.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::error::Error;
 use std::fmt;
 use std::fs::File;
@@ -23,6 +25,8 @@ use virgostars_events_core::BodyId;
 
 const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
 const MICROS_PER_SECOND: i64 = 1_000_000;
+const MAX_COLLECTION_ARCHIVES: usize = 4096;
+const MAX_COLLECTION_OCCURRENCES_PER_QUERY: usize = 100_000;
 
 /// Legacy files have no time scale or offset. The caller must choose explicitly.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -52,6 +56,135 @@ pub struct LegacyAspectRecord {
     /// Zero-based source row and position within its `dateEffettive` list.
     pub source_row: usize,
     pub source_occurrence: usize,
+}
+
+/// Trace of one recorded occurrence in one authenticated source file.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct LegacyAspectSource {
+    pub sha256: String,
+    pub source_row: usize,
+    pub source_occurrence: usize,
+}
+
+/// Records with identical timestamp, canonical body pair and aspect are grouped.
+/// Equal keys do not prove that the sources describe the same physical event.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct LegacyAspectGroupedRecord {
+    pub timestamp_us: i64,
+    pub body_a: BodyId,
+    pub body_b: BodyId,
+    pub kind: LegacyAspectKind,
+    pub sources: Vec<LegacyAspectSource>,
+}
+
+/// An explicit collection of individually authenticated, unreviewed archives.
+/// No filenames, years, completeness or scientific accuracy are inferred.
+pub struct LegacyAspectCollection {
+    archives: Vec<LegacyAspectArchive>,
+}
+
+impl LegacyAspectCollection {
+    /// Takes already opened archives; duplicate source digests are rejected.
+    pub fn new(archives: Vec<LegacyAspectArchive>) -> Result<Self, LegacyAspectError> {
+        if archives.is_empty() || archives.len() > MAX_COLLECTION_ARCHIVES {
+            return Err(LegacyAspectError::Invalid(
+                "collection requires 1 to 4096 archives",
+            ));
+        }
+        let mut seen = BTreeSet::new();
+        let interpretation = archives[0].time_interpretation();
+        for archive in &archives {
+            if archive.time_interpretation() != interpretation {
+                return Err(LegacyAspectError::Invalid("mixed time interpretations"));
+            }
+            if !seen.insert(archive.verified_sha256()) {
+                return Err(LegacyAspectError::Invalid(
+                    "duplicate collection source digest",
+                ));
+            }
+        }
+        Ok(Self { archives })
+    }
+
+    pub fn len(&self) -> usize {
+        self.archives.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.archives.is_empty()
+    }
+
+    pub fn coverage_reviewed(&self) -> bool {
+        false
+    }
+
+    pub fn time_interpretation(&self) -> LegacyTimeInterpretation {
+        self.archives[0].time_interpretation()
+    }
+
+    /// Group exact matching keys in `[start_us, end_us)`, retaining every
+    /// source occurrence. A large query fails rather than silently truncating.
+    pub fn between(
+        &self,
+        start_us: i64,
+        end_us: i64,
+    ) -> Result<Vec<LegacyAspectGroupedRecord>, LegacyAspectError> {
+        if start_us >= end_us {
+            return Err(LegacyAspectError::Invalid(
+                "empty or reversed query interval",
+            ));
+        }
+        let mut total = 0_usize;
+        let mut grouped = BTreeMap::new();
+        for archive in &self.archives {
+            let records = archive.between(start_us, end_us)?;
+            total = total
+                .checked_add(records.len())
+                .ok_or(LegacyAspectError::Invalid(
+                    "query occurrence count overflow",
+                ))?;
+            if total > MAX_COLLECTION_OCCURRENCES_PER_QUERY {
+                return Err(LegacyAspectError::Invalid(
+                    "query exceeds 100000 source occurrences; narrow the interval",
+                ));
+            }
+            for record in records {
+                let key = (
+                    record.timestamp_us,
+                    record.body_a.clone(),
+                    record.body_b.clone(),
+                    record.kind,
+                );
+                grouped
+                    .entry(key)
+                    .or_insert_with(Vec::new)
+                    .push(LegacyAspectSource {
+                        sha256: archive.sha256.clone(),
+                        source_row: record.source_row,
+                        source_occurrence: record.source_occurrence,
+                    });
+            }
+        }
+        Ok(grouped
+            .into_iter()
+            .map(|((timestamp_us, body_a, body_b, kind), mut sources)| {
+                sources.sort_by(|a, b| {
+                    (&a.sha256, a.source_row, a.source_occurrence).cmp(&(
+                        &b.sha256,
+                        b.source_row,
+                        b.source_occurrence,
+                    ))
+                });
+                LegacyAspectGroupedRecord {
+                    timestamp_us,
+                    body_a,
+                    body_b,
+                    kind,
+                    sources,
+                }
+            })
+            .collect())
+    }
 }
 
 #[derive(Debug)]
@@ -104,7 +237,7 @@ struct SourceRow {
 /// Only five requested aspect types are retained. Semisextiles and quincunxes
 /// are ignored explicitly; unknown aspect types and malformed rows fail closed.
 /// An empty result never establishes absence or completeness. Repeated events
-/// spanning different source files must be reconciled by a separate importer.
+/// spanning different source files can be grouped by `LegacyAspectCollection`.
 pub struct LegacyAspectArchive {
     sha256: String,
     time_interpretation: LegacyTimeInterpretation,

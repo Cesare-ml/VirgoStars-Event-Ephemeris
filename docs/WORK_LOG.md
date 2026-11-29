@@ -1,3 +1,20 @@
+## 2026-11-29 — Multi-file legacy aspect queries
+
+An experimental Rust collection groups exact aspect keys across separately
+authenticated caller-supplied archives and retains every source digest and
+ordinal. It does not infer scientific identity, time provenance or coverage;
+nearby timestamps remain distinct. Queries cap source occurrences and fail
+without truncation. Python and Node remain single-file readers.
+
+The local Chiron-only batch for 1639–1654 staged 2,793 unreviewed candidates
+in 16 files. Its local summary SHA-256 is
+`01675cc4136aead5eadb19acb5838101e058e6b63fc4e7879374857d307a8544`.
+The collection retained every occurrence in those files; locally built Python
+and Node single-file readers returned matching records for all 16 files.
+Source hash checks and cross-file structural parity do not authenticate the
+ephemeris inputs, establish completeness, or validate historical times. No
+candidate data is included or published by this change.
+
 ## 2026-11-29 — Legacy terminal singleton boundary
 
 The local development runner now extends an aspect interval when its only
