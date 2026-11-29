@@ -1,3 +1,21 @@
+## 2026-11-29 — Batch residual diagnostics
+
+An explicit bounded multi-year wrapper verifies a pinned complete batch
+summary and every staged source before calling the existing per-year audit.
+It keeps distinct year reports, records failures, limits parallelism and
+whole-year runtime, and checks self-reported provider metadata consistency.
+It never asserts scientific coverage or accuracy. Synthetic tests exercise
+the real process protocol, source corruption, output preservation,
+inconsistent provider metadata and timeout handling.
+
+Local Chiron-only batches for 0709–0740 and 1701–1740 staged 5,593 and
+7,029 records. Rust retained all source occurrences, Python/Node matched all
+records, and same-provider batch audits measured every candidate. Maximum
+absolute residuals were respectively 9.199923 and 9.047725 arcseconds,
+with none above 10 arcseconds; no tolerance was preapproved and no coverage
+is certified. Input and output hashes are recorded in
+`LEGACY_ASPECT_RESIDUAL_AUDIT_2026-11-29.md`. No data was published.
+
 ## 2026-11-29 — Aspect residual diagnostics
 
 The local, explicit provider diagnostic now measures angular residuals for
