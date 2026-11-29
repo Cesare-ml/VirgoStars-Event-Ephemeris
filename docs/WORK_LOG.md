@@ -1,3 +1,18 @@
+## 2026-11-29 — Legacy provider lunar points and fallback handling
+
+The separate local Swiss bridge now forwards the backend-defined true south
+node and osculating perigee, and rejects failed/non-finite speed-enabled
+calculations or SWIEPH fallback. Five synthetic provider tests passed. In a local
+Windows smoke, both derived opposition pairs and Chiron returned numeric
+samples in 0700, 1700 and 2026; a missing kernel directory and Chiron in year
+0000 both failed without output samples. The bridge has not authenticated its
+backend revision or kernels; no astronomy or coverage is certified.
+The first `python tools/validate_rust.py` attempt ran out of space on D:;
+after removing only build caches produced by these worktrees, the same
+validator passed locked metadata, formatting, Clippy, workspace tests and
+release build with `CARGO_TARGET_DIR` in a temporary directory on C:.
+Three optional owner-data tests were ignored.
+
 ## 2026-11-29 — Scope-dependent Chiron and Mars–Pluto reference samples
 
 An isolated Chiron-only 1700 run reproduced all 160 Chiron exact identities
