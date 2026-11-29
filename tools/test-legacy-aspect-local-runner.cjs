@@ -3,6 +3,7 @@
  * Original Developer: Cesare-ml (VirgoStars project).
  * Copyright (c) 2026 Cesare-ml. All Rights Reserved.
  * Modification (2026-11-29): test long bounded orb-window searches.
+ * Modification (2026-11-29): test selected ephemeris precedence.
  */
 'use strict';
 const assert = require('node:assert/strict');
@@ -12,12 +13,19 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const vm = require('node:vm');
 const test = require('node:test');
-const { checkSwissResult, parseArgs, replaceExactlyOnce, transformSource, within } = require('./legacy_aspect_local_runner.cjs');
+const { checkSwissResult, configureEphemerisEnvironment, parseArgs, replaceExactlyOnce, transformSource, within } = require('./legacy_aspect_local_runner.cjs');
 
 const sample = ['const ANNO_INIZIO = "0000";', 'const ANNO_FINE = "0001";',
   'var dataora = dataora_iter;', 'var elB = PIANETI[b];',
   'var dt_iter_m = moment(dataora);\n  do {', 'if(t==0){', 'if(t==listaAspetti.length-1){',
   'aInit = aCurr;\n          aPrec = aCurr;'].join('\n');
+
+test('selected ephemeris takes precedence over inherited paths in the child environment', () => {
+  const environment = { SE_EPHE_PATH:'stale', ASTRODIENST_EPHE_PATH:'other', TZ:'local', UNRELATED:'keep' };
+  const selected = path.resolve('selected-ephemeris');
+  configureEphemerisEnvironment(environment, selected);
+  assert.deepEqual(environment, {SE_EPHE_PATH:selected, ASTRODIENST_EPHE_PATH:selected, TZ:'UTC', UNRELATED:'keep'});
+});
 
 test('transforms boundary checks and limits explicit Chiron scope', () => {
   const result = transformSource(sample, 1700, 'chiron');
