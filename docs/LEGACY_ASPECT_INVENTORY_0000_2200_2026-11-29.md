@@ -76,3 +76,7 @@ all 761 compressed blocks, reporting 380,844 records and archive SHA-256
 `c7746927f9132aea8fc338524d4bc6927010229e1589ff6f1bff5e4f8f6d8c2e`.
 That structural check does not prove source parity or astronomical accuracy.
 The original data and archive remain unchanged.
+
+Six selected source conjunctions have since been compared with an independent
+NASA/JPL Horizons request. See [the sampled residuals and limitations](LEGACY_ASPECT_HORIZONS_SAMPLES_2026-11-29.md);
+these do not certify the full source dataset.
