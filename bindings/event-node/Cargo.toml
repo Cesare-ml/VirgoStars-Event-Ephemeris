@@ -17,6 +17,7 @@ serde_json = "1"
 tempfile = "3"
 virgostars-events-core = { path = "../../crates/events-core" }
 virgostars-events-p0 = { path = "../../crates/events-p0" }
+virgostars-event-ephemeris = { path = "../../crates/events-rust" }
 
 [build-dependencies]
 napi-build = "2"

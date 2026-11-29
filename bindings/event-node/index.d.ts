@@ -21,3 +21,28 @@ export class VirgoStarsEvents {
   getSynodsAtMicros(instant: bigint): SynodSnapshot;
   close(): void;
 }
+
+export type LegacyAspectKind = 'conjunction' | 'sextile' | 'square' | 'trine' | 'opposition';
+export interface RecordedLegacyAspect {
+  timestamp_us: string;
+  body_a: string;
+  body_b: string;
+  aspect: LegacyAspectKind;
+  source_row: number;
+  source_occurrence: number;
+}
+export interface LegacyAspectResult {
+  sha256: string;
+  coverage_reviewed: false;
+  time_interpretation: 'assumed_utc_posix';
+  events: RecordedLegacyAspect[];
+}
+export type LegacyAspectFilter = { aspect?: LegacyAspectKind } & (
+  { bodyA: string; bodyB: string } | { bodyA?: never; bodyB?: never }
+);
+/** One authenticated legacy file. The supplied UTC/POSIX interpretation is unverified. */
+export class LegacyAspectArchive {
+  constructor(path: string, expectedSha256: string, options: { assumeUtcPosix: true });
+  getAspectsBetweenMicros(start: bigint, end: bigint, options?: LegacyAspectFilter): LegacyAspectResult;
+  close(): void;
+}

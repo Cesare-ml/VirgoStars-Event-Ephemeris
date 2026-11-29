@@ -83,8 +83,16 @@ as a pair; `aspect` may be `conjunction`, `sextile`, `square`, `trine` or
 `opposition`. A query returning more than 10,000 records raises an error
 instead of silently truncating; narrow the interval. The returned SHA and
 `coverage_reviewed: false` apply to the one supplied source file. The binding
-does not combine adjacent files or authenticate a coverage claim. The Node
-binding does not yet expose this aspect reader.
+does not combine adjacent files or authenticate a coverage claim.
+
+## Experimental Node.js/TypeScript source binding
+
+The local Windows x64 Node candidate offers the same Rust reader via
+`LegacyAspectArchive`; see the [Node binding instructions](../bindings/event-node/README.md).
+Its query bounds are `bigint`, event microseconds are decimal strings and
+filter/result semantics match the Python binding. No updated npm package has
+been published by this source change. Other operating systems and
+architectures require separate native builds and validation.
 
 For the observed source files, missing years and the incomplete Chiron ranges,
 see [the source inventory](LEGACY_ASPECT_INVENTORY_0000_2200_2026-11-29.md).

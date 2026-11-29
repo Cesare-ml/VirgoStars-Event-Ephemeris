@@ -328,6 +328,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
 dependencies = [
  "serde_core",
+ "serde_derive",
 ]
 
 [[package]]
@@ -440,6 +441,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
+name = "virgostars-event-ephemeris"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "virgostars-events-core",
+ "virgostars-events-p0",
+]
+
+[[package]]
 name = "virgostars-events-core"
 version = "0.1.0"
 dependencies = [
@@ -459,6 +472,7 @@ dependencies = [
  "napi-derive",
  "serde_json",
  "tempfile",
+ "virgostars-event-ephemeris",
  "virgostars-events-core",
  "virgostars-events-p0",
 ]
