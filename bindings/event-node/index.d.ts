@@ -62,9 +62,16 @@ export interface LegacyAspectCollectionResult {
   time_interpretation: 'assumed_utc_posix';
   events: GroupedLegacyAspect[];
 }
+/** A caller assertion under the legacy convention; no source coverage is established. */
+export type ClassifiedLegacyAspect =
+  | { classification: 'declared_continuous_opposition'; body_a: string; body_b: string;
+      start_us: string; end_us: string; time_interpretation: 'assumed_utc_posix'; coverage_reviewed: false }
+  | { classification: 'recorded_events'; result: LegacyAspectCollectionResult };
 /** Groups exact recorded keys across explicit local files; no coverage is certified. */
 export class LegacyAspectCollection {
   constructor(sources: LegacyAspectSource[], options: { assumeUtcPosix: true });
   getAspectsBetweenMicros(start: bigint, end: bigint, options?: LegacyAspectFilter): LegacyAspectCollectionResult;
+  classifyPairBetweenMicros(start: bigint, end: bigint, options: { bodyA: string; bodyB: string;
+    aspect: LegacyAspectKind; convention: 'legacy_derived_opposites' }): ClassifiedLegacyAspect;
   close(): void;
 }

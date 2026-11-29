@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Cesare-ml. Powered by VirgoStars; see LICENSE and NOTICE.
 # Modification (2026-11-29): expose the Rust legacy aspect reader.
 # Modification (2026-11-29): expose grouped multi-file aspect queries.
+# Modification (2026-11-29): expose explicit continuous-pair queries.
 """Experimental recorded-aspect transport; no astronomical calculations."""
 from __future__ import annotations
 
@@ -159,6 +160,30 @@ class LegacyAspectCollection:
 
     def __exit__(self, exc_type: Any, exc_value: Any, traceback: Any) -> None:
         self.close()
+
+    def classify_pair(self, start_us: int, end_us: int, *, body_a: str,
+                      body_b: str, aspect: str, convention: str) -> dict[str, Any]:
+        """Classify one pair under an explicitly declared legacy point convention.
+
+        A continuous result is the caller's declaration, not a source record or
+        proof that either point exists throughout the interval.
+        """
+        if self.closed:
+            raise RuntimeError('LegacyAspectCollection is closed')
+        if convention != 'legacy_derived_opposites':
+            raise ValueError('explicit legacy_derived_opposites convention is required')
+        if body_a is None or body_b is None or aspect is None:
+            raise ValueError('two body identifiers and an aspect are required')
+        _validate_query(start_us, end_us, body_a, body_b, aspect)
+        declared = self._native.declared_opposition(body_a, body_b, start_us, end_us)
+        if type(declared) is not bool:
+            raise ValueError('invalid native relationship classification')
+        if aspect == 'opposition' and declared:
+            return {'classification': 'declared_continuous_opposition',
+                    'body_a': body_a, 'body_b': body_b, 'start_us': start_us, 'end_us': end_us,
+                    'time_interpretation': 'assumed_utc_posix', 'coverage_reviewed': False}
+        return {'classification': 'recorded_events',
+                'result': self.between(start_us, end_us, body_a=body_a, body_b=body_b, aspect=aspect)}
 
     def between(self, start_us: int, end_us: int, *, body_a: str | None = None,
                 body_b: str | None = None, aspect: str | None = None) -> dict[str, Any]:

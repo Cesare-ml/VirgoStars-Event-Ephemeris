@@ -24,6 +24,34 @@ function fixture() {
   return {dir,files};
 }
 
+test('declared continuous pairs remain distinct from recorded source events', () => {
+  const f = fixture();
+  try {
+    const row = {aspetto:'opposizione',elA:'true Node',elB:'true Node Sud',
+      dataIngresso:'1969-12-31 23:59:59',dataUscita:'1970-01-01 00:00:02',dateEffettive:['1970-01-01 00:00:00']};
+    const data = Buffer.from(JSON.stringify([row]));
+    writeFileSync(f.files[0].path, data);
+    f.files[0].sha256 = createHash('sha256').update(data).digest('hex');
+    const c = new LegacyAspectCollection(f.files, {assumeUtcPosix:true});
+    const options = {bodyA:'true Node Sud',bodyB:'true Node',aspect:'opposition',convention:'legacy_derived_opposites'};
+    assert.equal(c.getAspectsBetweenMicros(0n,1n,options).events.length, 1);
+    const result = c.classifyPairBetweenMicros(0n,1n,options);
+    assert.equal(result.classification,'declared_continuous_opposition');
+    assert.deepEqual([result.start_us,result.end_us,result.coverage_reviewed],['0','1',false]);
+    assert.equal('events' in result,false);
+    assert.equal(c.classifyPairBetweenMicros(0n,1n,{...options,bodyA:'osc. Apogee',bodyB:'osc. Perigee'}).classification,'declared_continuous_opposition');
+    const discrete = c.classifyPairBetweenMicros(0n,1n,{...options,bodyA:'Sun',bodyB:'Moon',aspect:'conjunction'});
+    assert.equal(discrete.classification,'recorded_events');
+    assert.equal(discrete.result.events.length,1);
+    assert.equal(c.classifyPairBetweenMicros(0n,1n,{...options,aspect:'trine'}).classification,'recorded_events');
+    assert.throws(()=>c.classifyPairBetweenMicros(0n,1n,{...options,convention:''}),/convention/);
+    assert.throws(()=>c.classifyPairBetweenMicros(0n,0n,options),/interval/);
+    assert.throws(()=>c.classifyPairBetweenMicros(0n,1n,{...options,bodyA:'\u0001'}));
+    c.close();
+    assert.throws(()=>c.classifyPairBetweenMicros(0n,1n,options),/closed/);
+  } finally { rmSync(f.dir,{recursive:true,force:true}); }
+});
+
 test('groups exact keys, preserves sources and supports year zero', () => {
   const f = fixture();
   try {

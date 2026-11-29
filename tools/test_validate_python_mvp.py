@@ -115,7 +115,7 @@ class NativeMvpGatePreflightTests(unittest.TestCase):
                 ("test_verify_python_synods.py", 16),
                 ("test_native_fixture.py", 9),
                 ("test_native_aspects.py", 6),
-                ("test_native_aspect_collection.py", 4),
+                ("test_native_aspect_collection.py", 5),
             ],
         )
 
@@ -128,7 +128,7 @@ class NativeMvpGatePreflightTests(unittest.TestCase):
             ("test_verify_python_synods.py", 16, validator.TOOLS_TESTS),
             ("test_native_fixture.py", 9, validator.TESTS),
             ("test_native_aspects.py", 6, validator.TESTS),
-            ("test_native_aspect_collection.py", 4, validator.TESTS),
+            ("test_native_aspect_collection.py", 5, validator.TESTS),
         )
         with patch.dict(sys.modules, fake_native_modules()), patch.object(
             validator, "run_tests", return_value=True
