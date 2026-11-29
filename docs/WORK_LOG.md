@@ -1,3 +1,21 @@
+## 2026-11-29 — Opposition candidates on existing aspect PR
+
+Extended the experimental pairwise crossing and tangency-warning target table
+with opposition at 180°. The 180° target occurs once, with canonical pair
+ordering; crossing and adaptive scans retain the existing half-open window and
+probe-budget semantics. Synthetic invariants now cover 128 combinations of
+target, direction, signed epoch and common longitude rotation. Boundary tests
+exercise 180° in both directions and tangency remains a separate warning.
+
+On Windows: `cargo fmt -p virgostars-events-generator -- --check`,
+`cargo test --locked --offline --workspace` (one existing real-archive test
+ignored) and `cargo clippy --locked --offline --workspace --all-targets -- -D warnings`
+passed. These use synthetic aspect inputs, not independent real-event
+timestamps. The P0 reader also audited all 761 blocks of the separately
+reconstructed historical archive using its published SHA-256: 380,844
+records. This is byte/structural integrity, not scientific coverage or aspect
+validation. No archive was changed or imported.
+
 ## 2026-11-18 — Late synthetic provider failure
 
 - An invented provider produces a candidate in the first interval and fails

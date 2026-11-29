@@ -13,6 +13,7 @@ use virgostars_events_generator::{
 struct Linear {
     crossing: i64,
     sign: f64,
+    target: f64,
 }
 
 impl LongitudeProvider for Linear {
@@ -22,7 +23,7 @@ impl LongitudeProvider for Linear {
             longitude_degrees: if mars {
                 0.0
             } else {
-                60.0 + self.sign * (at.as_i64() - self.crossing) as f64 * 0.01
+                self.target + self.sign * (at.as_i64() - self.crossing) as f64 * 0.01
             },
             longitude_speed_degrees_per_day: if mars { 0.0 } else { self.sign * 864_000_000.0 },
         })
@@ -39,22 +40,29 @@ fn crossings_at_grid_and_window_boundaries_are_not_duplicated() {
         step_us: 100,
         precision_us: 1,
     };
-    for sign in [-1.0, 1.0] {
-        for crossing in [0, 25, 50, 100, 150, 200] {
-            let model = Linear { crossing, sign };
-            let direct = exact_aspect_candidates(&model, &mars, &venus, window).unwrap();
-            let adaptive =
-                adaptive_exact_aspect_scan(&model, &mars, &venus, window, 2, &mut 1000).unwrap();
-            let expected = if crossing == 200 { 0 } else { 1 };
-            assert_eq!(direct.len(), expected, "direct: {sign} {crossing}");
-            assert_eq!(
-                adaptive.candidates.len(),
-                expected,
-                "adaptive: {sign} {crossing}"
-            );
-            for c in direct.iter().chain(&adaptive.candidates) {
-                assert!(c.bracket_start_us <= crossing && c.bracket_end_us >= crossing);
-                assert!(c.bracket_end_us - c.bracket_start_us <= 1);
+    for target in [60.0, 180.0] {
+        for sign in [-1.0, 1.0] {
+            for crossing in [0, 25, 50, 100, 150, 200] {
+                let model = Linear {
+                    crossing,
+                    sign,
+                    target,
+                };
+                let direct = exact_aspect_candidates(&model, &mars, &venus, window).unwrap();
+                let adaptive =
+                    adaptive_exact_aspect_scan(&model, &mars, &venus, window, 2, &mut 1000)
+                        .unwrap();
+                let expected = if crossing == 200 { 0 } else { 1 };
+                assert_eq!(direct.len(), expected, "direct: {sign} {crossing}");
+                assert_eq!(
+                    adaptive.candidates.len(),
+                    expected,
+                    "adaptive: {sign} {crossing}"
+                );
+                for c in direct.iter().chain(&adaptive.candidates) {
+                    assert!(c.bracket_start_us <= crossing && c.bracket_end_us >= crossing);
+                    assert!(c.bracket_end_us - c.bracket_start_us <= 1);
+                }
             }
         }
     }

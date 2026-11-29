@@ -29,6 +29,7 @@ pub enum ExactAspectKind {
     Sextile,
     Square,
     Trine,
+    Opposition,
 }
 
 impl ExactAspectKind {
@@ -38,11 +39,18 @@ impl ExactAspectKind {
             Self::Sextile => 60,
             Self::Square => 90,
             Self::Trine => 120,
+            Self::Opposition => 180,
         }
     }
 
-    pub const fn all() -> [Self; 4] {
-        [Self::Conjunction, Self::Sextile, Self::Square, Self::Trine]
+    pub const fn all() -> [Self; 5] {
+        [
+            Self::Conjunction,
+            Self::Sextile,
+            Self::Square,
+            Self::Trine,
+            Self::Opposition,
+        ]
     }
 }
 
@@ -53,7 +61,7 @@ pub struct ExactAspectCandidate {
     pub body_a: BodyId,
     pub body_b: BodyId,
     pub aspect: ExactAspectKind,
-    /// `longitude(B) - longitude(A)` target: 0, 60/300, 90/270, 120/240.
+    /// `longitude(B) - longitude(A)` target: 0, 60/300, 90/270, 120/240, 180.
     pub relative_target_degrees: u16,
     pub bracket_start_us: i64,
     pub bracket_end_us: i64,
@@ -111,19 +119,20 @@ fn short_delta(a: f64, b: f64) -> f64 {
     delta
 }
 
-fn targets() -> [(ExactAspectKind, u16); 7] {
+fn targets() -> [(ExactAspectKind, u16); 8] {
     [
         (ExactAspectKind::Conjunction, 0),
         (ExactAspectKind::Sextile, 60),
         (ExactAspectKind::Square, 90),
         (ExactAspectKind::Trine, 120),
+        (ExactAspectKind::Opposition, 180),
         (ExactAspectKind::Trine, 240),
         (ExactAspectKind::Square, 270),
         (ExactAspectKind::Sextile, 300),
     ]
 }
 
-/// Bracket potential *crossings* of 0°, ±60°, ±90°, ±120° between two bodies.
+/// Bracket potential crossings of 0°, ±60°, ±90°, ±120° and 180°.
 ///
 /// Input pair order is canonicalized. The time range is `[start_us, end_us)`;
 /// a target hit at `end_us` is deliberately excluded. Each sample step must
@@ -751,6 +760,41 @@ mod tests {
                 .unwrap()
                 .is_empty()
         );
+    }
+
+    #[test]
+    fn opposition_tangency_is_a_warning_not_a_crossing() {
+        struct TouchOpposition;
+        impl LongitudeProvider for TouchOpposition {
+            fn sample(
+                &self,
+                body: &BodyId,
+                at: TimestampMicros,
+            ) -> Result<LongitudeSample, String> {
+                if body.as_str() == "Mars" {
+                    return Ok(LongitudeSample {
+                        longitude_degrees: 0.0,
+                        longitude_speed_degrees_per_day: 0.0,
+                    });
+                }
+                let day = at.as_i64() as f64 / DAY as f64;
+                Ok(LongitudeSample {
+                    longitude_degrees: 180.0 + (day - 1.0).powi(2),
+                    longitude_speed_degrees_per_day: 2.0 * (day - 1.0),
+                })
+            }
+        }
+        let a = body("Mars");
+        let b = body("Venus");
+        assert!(exact_aspect_candidates(&TouchOpposition, &a, &b, window(2))
+            .unwrap()
+            .is_empty());
+        let warnings =
+            potential_aspect_tangencies(&TouchOpposition, &a, &b, window(2), 0.001).unwrap();
+        assert_eq!(warnings.len(), 1);
+        assert_eq!(warnings[0].aspect, ExactAspectKind::Opposition);
+        assert_eq!(warnings[0].relative_target_degrees, 180);
+        assert_eq!(warnings[0].residual_degrees, 0.0);
     }
 
     struct DoubleSextile;

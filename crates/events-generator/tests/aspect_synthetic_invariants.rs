@@ -48,6 +48,7 @@ fn aspects_preserve_pair_order_rotation_epoch_and_signed_motion() {
         (60, ExactAspectKind::Sextile),
         (90, ExactAspectKind::Square),
         (120, ExactAspectKind::Trine),
+        (180, ExactAspectKind::Opposition),
         (240, ExactAspectKind::Trine),
         (270, ExactAspectKind::Square),
         (300, ExactAspectKind::Sextile),
