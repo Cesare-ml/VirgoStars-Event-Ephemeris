@@ -1383,6 +1383,27 @@ Added `bindings/event-node`, a Rust N-API transport around the existing P0 reade
 
 Windows x64 validation: offline locked release compilation and Clippy passed; `npm test` covered trusted SHA checks, closed readers, integer bounds, recorded synthetic anchors, phase boundaries, NULL/empty thresholds and source replacement; strict TypeScript compile passed. An assembled local tgz installed into an isolated npm consumer and returned the expected synthetic Moon phase. The package includes the CPAL license, project NOTICE and Rust dependency notices generated for the Windows graph, including a hash-pinned napi-rs upstream license. No Linux/macOS build, real archive parity, scientific coverage certification or npm publication is implied by these local results.
 
+## 2026-11-29 — Python binding for recorded legacy aspects
+
+Added an experimental `LegacyAspectArchive` Python facade over the existing
+Rust reader, with explicit `assume_utc_posix=True`, trusted SHA-256, integer
+microsecond intervals, optional pair/type filters, no silent truncation beyond
+10,000 events, lifecycle methods and unreviewed coverage metadata. The integer
+interface can represent astronomical year 0000 without Python `datetime`.
+No data or new package version is published; the existing PyPI 0.1.0 does not
+include this interface. The installed-wheel gate now requires six additional
+native aspect tests, for **57 mandatory tests** in total.
+
+Windows/Python 3.12: locally built a locked offline abi3 wheel with maturin
+1.9.6, installed it in a clean venv and passed all 57 mandatory tests with no
+skips via `tools/verify_python_wheel.py`. A separate local installation checked
+the real 0001, 2026 and 2200 source files against trusted digests and prior
+inventoried in-year counts. `cargo test --locked --offline --workspace --quiet`
+passed with three optional owner-data tests ignored; `cargo clippy --locked
+--offline --workspace --all-targets -- -D warnings` and the dependency-notice
+collector `--check` passed. These checks validate transport and recorded-source
+parity, not time-scale provenance, scientific completeness or astronomy.
+
 ## 2026-11-29 — Experimental Rust reader for legacy aspect JSON
 
 Added `legacy_aspects::LegacyAspectArchive` to the existing Rust consumer. It

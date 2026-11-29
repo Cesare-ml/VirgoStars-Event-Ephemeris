@@ -13,6 +13,9 @@ use pyo3::prelude::*;
 use serde_json::{json, Map, Value};
 use std::fs;
 use std::path::Path;
+use virgostars_event_ephemeris::legacy_aspects::{
+    LegacyAspectArchive, LegacyAspectError, LegacyAspectKind, LegacyTimeInterpretation,
+};
 use virgostars_events_core::{Event, TimestampMicros, MAX_CONTIGUOUS_MOON_ANCHOR_SPAN_MICROS};
 use virgostars_events_p0::{P0Archive, P0Error};
 
@@ -20,6 +23,121 @@ fn as_py_error(err: P0Error) -> PyErr {
     match err {
         P0Error::Io(io) => PyOSError::new_err(io.to_string()),
         P0Error::Invalid(message) | P0Error::Unsupported(message) => PyValueError::new_err(message),
+    }
+}
+
+fn aspect_error(err: LegacyAspectError) -> PyErr {
+    match err {
+        LegacyAspectError::Io(error) => PyOSError::new_err(error.to_string()),
+        error => PyValueError::new_err(error.to_string()),
+    }
+}
+
+fn aspect_code(kind: LegacyAspectKind) -> &'static str {
+    match kind {
+        LegacyAspectKind::Conjunction => "conjunction",
+        LegacyAspectKind::Sextile => "sextile",
+        LegacyAspectKind::Square => "square",
+        LegacyAspectKind::Trine => "trine",
+        LegacyAspectKind::Opposition => "opposition",
+    }
+}
+
+/// Python transport for one locally supplied, unreviewed legacy aspect file.
+#[pyclass]
+struct NativeAspectReader {
+    archive: LegacyAspectArchive,
+}
+
+#[pymethods]
+impl NativeAspectReader {
+    #[new]
+    fn new(path: &str, expected_sha256: &str, assume_utc_posix: bool) -> PyResult<Self> {
+        if !assume_utc_posix {
+            return Err(PyValueError::new_err(
+                "explicit UTC/POSIX assumption is required",
+            ));
+        }
+        Ok(Self {
+            archive: LegacyAspectArchive::open(
+                path,
+                expected_sha256,
+                LegacyTimeInterpretation::AssumeUtcPosix,
+            )
+            .map_err(aspect_error)?,
+        })
+    }
+
+    #[pyo3(signature = (start_us, end_us, body_a=None, body_b=None, aspect=None))]
+    fn between_us(
+        &self,
+        start_us: i64,
+        end_us: i64,
+        body_a: Option<&str>,
+        body_b: Option<&str>,
+        aspect: Option<&str>,
+    ) -> PyResult<String> {
+        let kind = match aspect {
+            None => None,
+            Some("conjunction") => Some(LegacyAspectKind::Conjunction),
+            Some("sextile") => Some(LegacyAspectKind::Sextile),
+            Some("square") => Some(LegacyAspectKind::Square),
+            Some("trine") => Some(LegacyAspectKind::Trine),
+            Some("opposition") => Some(LegacyAspectKind::Opposition),
+            _ => return Err(PyValueError::new_err("unknown aspect type")),
+        };
+        let records = self
+            .archive
+            .between(start_us, end_us)
+            .map_err(aspect_error)?;
+        let (first, second) = match (body_a, body_b) {
+            (Some(a), Some(b))
+                if a != b
+                    && virgostars_events_core::BodyId::try_from(a).is_ok()
+                    && virgostars_events_core::BodyId::try_from(b).is_ok() =>
+            {
+                if a < b {
+                    (Some(a), Some(b))
+                } else {
+                    (Some(b), Some(a))
+                }
+            }
+            (None, None) => (None, None),
+            _ => {
+                return Err(PyValueError::new_err(
+                    "supply two distinct body identifiers or neither",
+                ))
+            }
+        };
+        let selected: Vec<_> = records
+            .iter()
+            .filter(|r| {
+                first.map_or(true, |a| r.body_a.as_str() == a)
+                    && second.map_or(true, |b| r.body_b.as_str() == b)
+                    && kind.map_or(true, |k| r.kind == k)
+            })
+            .take(10_001)
+            .collect();
+        if selected.len() > 10_000 {
+            return Err(PyValueError::new_err(
+                "result exceeds 10000 records; narrow the interval",
+            ));
+        }
+        let events: Vec<_> = selected
+            .iter()
+            .map(|r| {
+                json!({
+                    "timestamp_us": r.timestamp_us, "body_a": r.body_a.as_str(),
+                    "body_b": r.body_b.as_str(), "aspect": aspect_code(r.kind),
+                    "source_row": r.source_row, "source_occurrence": r.source_occurrence,
+                })
+            })
+            .collect();
+        Ok(
+            json!({"sha256": self.archive.verified_sha256(), "coverage_reviewed": false,
+                  "time_interpretation": "assumed_utc_posix", "events": events})
+            .to_string(),
+        )
     }
 }
 
@@ -167,5 +285,6 @@ impl NativeReader {
 #[pymodule]
 fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<NativeReader>()?;
+    module.add_class::<NativeAspectReader>()?;
     Ok(())
 }

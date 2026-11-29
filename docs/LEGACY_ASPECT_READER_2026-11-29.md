@@ -54,8 +54,37 @@ deduplicates across them. Consumers must supply additional files for boundary
 queries and reconcile duplicates with explicit provenance. This API does not
 assert a year's coverage, and an empty result is not evidence of absence.
 Continuous oppositions such as north/south lunar nodes do not become a series
-of invented discrete events. No file, dataset or Python/Node binding is
-bundled by this Rust interface.
+of invented discrete events. No file or dataset is bundled by this interface.
+
+## Experimental Python source binding
+
+The source tree exposes the same Rust reader as `LegacyAspectArchive` after
+building and installing a compatible wheel. **The already published PyPI
+0.1.0 does not include this new binding.**
+
+```python
+from virgostars_events import LegacyAspectArchive
+
+with LegacyAspectArchive.open(
+    "tabella_aspetti_2026.json",
+    expected_sha256="<independently trusted 64-character SHA-256>",
+    assume_utc_posix=True,
+) as archive:
+    result = archive.between(
+        1_767_225_600_000_000, 1_798_761_600_000_000,
+        body_a="Mars", body_b="Venus", aspect="trine",
+    )
+    print(result["events"], result["coverage_reviewed"])
+```
+
+Bounds and returned timestamps are signed integer microseconds. This also
+supports year 0000, unlike Python's `datetime`. Pair names are optional only
+as a pair; `aspect` may be `conjunction`, `sextile`, `square`, `trine` or
+`opposition`. A query returning more than 10,000 records raises an error
+instead of silently truncating; narrow the interval. The returned SHA and
+`coverage_reviewed: false` apply to the one supplied source file. The binding
+does not combine adjacent files or authenticate a coverage claim. The Node
+binding does not yet expose this aspect reader.
 
 For the observed source files, missing years and the incomplete Chiron ranges,
 see [the source inventory](LEGACY_ASPECT_INVENTORY_0000_2200_2026-11-29.md).
