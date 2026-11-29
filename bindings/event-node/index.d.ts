@@ -75,3 +75,19 @@ export class LegacyAspectCollection {
     aspect: LegacyAspectKind; convention: 'legacy_derived_opposites' }): ClassifiedLegacyAspect;
   close(): void;
 }
+
+export interface CompactRecordedAspect {
+  timestamp_us: string; body_a: string; body_b: string; aspect: LegacyAspectKind;
+  source_sha256: string; source_row: number; source_occurrence: number;
+}
+export interface CompactAspectResult {
+  sha256: string; source_sha256: string[]; coverage_reviewed: false; accuracy_verified: false;
+  orb_windows_included: false; source_generation_metadata_included: false;
+  time_interpretation: 'assumed_utc_posix'; events: CompactRecordedAspect[];
+}
+/** Experimental authenticated VSE-AS01 file; data and coverage are not bundled or certified. */
+export class CompactAspectArchive {
+  constructor(path: string, expectedSha256: string, options: { assumeUtcPosix: true });
+  getAspectsBetweenMicros(start: bigint, end: bigint, options?: LegacyAspectFilter): CompactAspectResult;
+  close(): void;
+}

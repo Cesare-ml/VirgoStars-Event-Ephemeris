@@ -1,5 +1,8 @@
 # Experimental local reader for recorded legacy aspect times
 
+An experimental compact representation and its remaining restrictions are
+documented in [the compact prototype](COMPACT_ASPECT_PROTOTYPE_2026-11-30.md).
+
 `virgostars_event_ephemeris::legacy_aspects` can inspect **one caller-supplied
 legacy annual JSON file** as recorded events. The archive is held in memory,
 is sorted by time and canonical body pair, and supports a half-open `[start,

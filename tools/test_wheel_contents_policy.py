@@ -72,6 +72,7 @@ class WheelContentsPolicyTests(unittest.TestCase):
             "virgostars_events/dataset/records.bin",
             "virgostars_events/owner.VSEPH-P0",
             "virgostars_events/owner.p0",
+            "virgostars_events/owner.vsa",
             "virgostars_events/catalog.sqlite3",
         ):
             with self.subTest(path=path), tempfile.TemporaryDirectory() as folder:
@@ -80,7 +81,7 @@ class WheelContentsPolicyTests(unittest.TestCase):
 
     def test_known_compressed_owner_archive_suffixes_are_rejected(self):
         for name in ("owner.csv.gz", "owner.csv.zst", "owner.p0.gz",
-                     "owner.p0.zst", "owner.vseph-p0.zst", "owner.sqlite3.zst"):
+                     "owner.p0.zst", "owner.vseph-p0.zst", "owner.sqlite3.zst", "owner.vsa.gz", "owner.vsa.zst"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as folder:
                 wheel = self.wheel(Path(folder), [(f"virgostars_events/{name}", b"example")])
                 with self.assertRaisesRegex(ValueError, "scientific data"):
@@ -92,6 +93,12 @@ class WheelContentsPolicyTests(unittest.TestCase):
                 ("virgostars_events/snapshot.bin", b"VSEPH-P0" + b"\x00" * 32)
             ])
             with self.assertRaisesRegex(ValueError, "renamed VSEPH-P0"):
+                inspect_wheel_contents(wheel)
+
+    def test_renamed_compact_magic_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            wheel = self.wheel(Path(folder), [("virgostars_events/snapshot.bin", b"VSE-AS01" + b"\x00" * 32)])
+            with self.assertRaisesRegex(ValueError, "renamed VSE-AS01"):
                 inspect_wheel_contents(wheel)
 
     def test_excessive_member_count_fails_before_reading_zip_members(self):
