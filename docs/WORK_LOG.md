@@ -1830,3 +1830,31 @@ bindings/event-node/Cargo.toml` and `node --test
 bindings/event-node/test/*.test.cjs` passed 9 cases; strict TypeScript
 consumer compilation passed. No independent astronomical comparison or
 coverage review was performed for this transport change.
+
+## 2026-11-29 — Recovered local collection and Chiron source investigation
+
+Combined 347 individually authenticated Chiron candidate files and the
+recovered 0000, 1919 and 2018 files into a local, unreviewed collection.
+The Rust-backed Python reader validated each source and all annual
+occurrences; a Node pass matched all 350 annual results and 67,448 grouped
+records. The manifest, data and ephemeris kernels remain local. The 2,198
+historical files are not part of this collection. Existing selected JPL
+comparisons are exploratory, not independent coverage validation.
+
+Horizons requests using explicit UT Julian dates failed for Chiron at dates
+before 675 and returned a table at 1700. Its reported small-body integration
+limit and the Swiss provider's model warnings are documented in
+`RECOVERED_COLLECTION_AND_CHIRON_SOURCES_2026-11-29.md`; the locally inspected
+Paris Observatory NIMAv16/v18 SPK segments cover TDB 2012–2033 and 2015–2036,
+respectively, not ancient dates.
+A pinned
+20-instant JPL response supplies formal sky-plane uncertainty diagnostics,
+not event-time error estimates or a justification to fill the gap.
+
+Windows local checks: `python tools/test_audit_chiron_formal_uncertainty.py`
+passed 2 tests; `python tools/test_verify_recovered_collection.py` passed 3
+synthetic installed-native integration tests; both actual offline audits ran
+successfully; a separate compiled Node consumer matched all annual counts.
+`python -m py_compile` passed for the four new scripts; `git diff --check`
+passed. `python tools/validate_rust.py` passed locked metadata, fmt, Clippy,
+workspace tests and release build; optional owner-file tests remained ignored.
