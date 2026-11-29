@@ -35,5 +35,10 @@ events automatically, confirm coverage or compare alternative conventions.
 Applications must decide separately how to present continuous states and
 recorded exact-event lists. An empty list of discrete events alone does not
 establish either the presence or absence of the continuous relationship.
-The experimental candidate generator in PR #36 is not integrated with this
-declaration yet and is not approved for dataset generation.
+The experimental candidate generator's `classified_aspect_search` accepts
+an explicit `LegacyDerivedOpposites` convention and returns this declared
+interval without sampling for the matching pairs. With `ProviderDefined`,
+or for other pairs, it invokes the adaptive discrete candidate scanner. The
+choice is the caller's assertion, not an automatic provider verification;
+the interval branch intentionally uses no probes and does not validate
+provider coverage. The generator is not approved for dataset generation.
