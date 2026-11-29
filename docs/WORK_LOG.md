@@ -1,3 +1,13 @@
+## 2026-11-29 — Continuous relationships in the aspect draft
+
+The experimental generator now offers `classified_aspect_search` with an
+explicit point convention. Under the caller-selected legacy convention its
+two opposite-by-definition pairs produce a declared interval without provider
+calls or fabricated discrete crossings. Other pairs use the existing
+adaptive scan. Synthetic tests check opt-in, exact names, both pairs, failure
+propagation and no probes for a declaration. This does not verify provider
+availability, infer coverage or authorize an astronomical dataset.
+
 ## 2026-11-29 — Opposition candidates on existing aspect PR
 
 Extended the experimental pairwise crossing and tangency-warning target table

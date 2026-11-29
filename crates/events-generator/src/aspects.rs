@@ -12,7 +12,10 @@
 //! multiple crossings, even when endpoint speeds look safe. **No coverage is
 //! certified** by an empty result. Independently validate real timestamps.
 
-use virgostars_events_core::BodyId;
+use virgostars_events_core::{
+    point_relationships::{DeclaredContinuousOpposition, LegacyOppositePair},
+    BodyId, TimestampMicros,
+};
 
 use crate::{
     checked_sample, midpoint, needs_refinement, next_time, GenerationError, LongitudeProvider,
@@ -407,6 +410,67 @@ pub struct AdaptiveAspectReport {
     pub midpoint_probes: usize,
     pub refined_segments: usize,
     pub leaf_segments: usize,
+}
+
+/// Explicit choice of the point convention used by an aspect search.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum AspectPointConvention {
+    /// Do not infer a continuous relationship from names.
+    ProviderDefined,
+    /// Caller asserts the historical opposite-by-definition point convention.
+    LegacyDerivedOpposites,
+}
+
+/// A discrete candidate scan or a caller-declared continuous relationship.
+#[derive(Debug)]
+pub enum ClassifiedAspectSearch {
+    DiscreteCandidates(AdaptiveAspectReport),
+    DeclaredContinuousOpposition(DeclaredContinuousOpposition),
+}
+
+/// Search discrete candidates unless the caller explicitly declares the
+/// legacy convention for one of its two derived-opposite point pairs.
+///
+/// The declaration is a model assertion, not a provider or coverage check.
+/// No sample or budget is consumed for a declared continuous relationship.
+/// All other pairs use the adaptive candidate scanner, with its stated
+/// completeness and probe-budget limits. No timestamps are manufactured for
+/// a continuous state and names alone never establish a point convention.
+pub fn classified_aspect_search<P: LongitudeProvider>(
+    provider: &P,
+    body_a: &BodyId,
+    body_b: &BodyId,
+    window: SearchWindow,
+    convention: AspectPointConvention,
+    max_depth: u8,
+    remaining_probes: &mut usize,
+) -> Result<ClassifiedAspectSearch, GenerationError> {
+    window.validate()?;
+    if body_a == body_b {
+        return Err(GenerationError::InvalidBodyPair);
+    }
+    if convention == AspectPointConvention::LegacyDerivedOpposites {
+        if let Some(pair) = LegacyOppositePair::from_legacy_names(body_a, body_b) {
+            let relation = pair
+                .declared_over(
+                    TimestampMicros::new(window.start_us),
+                    TimestampMicros::new(window.end_us),
+                )
+                .map_err(|_| GenerationError::InvalidWindow)?;
+            return Ok(ClassifiedAspectSearch::DeclaredContinuousOpposition(
+                relation,
+            ));
+        }
+    }
+    adaptive_exact_aspect_scan(
+        provider,
+        body_a,
+        body_b,
+        window,
+        max_depth,
+        remaining_probes,
+    )
+    .map(ClassifiedAspectSearch::DiscreteCandidates)
 }
 
 struct AdaptiveAspectScan<'a, P> {
