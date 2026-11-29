@@ -1,3 +1,30 @@
+## 2026-11-29 — Local candidate recovery and reference samples
+
+An isolated guarded legacy calculation and provenance-preserving staging
+produced 2,204 local 1919 candidates including 161 involving Chiron, and
+2,013 partial year-0000 candidates with Chiron excluded. Both local Python
+and Node readers matched on the staged outputs. A separate negative-year
+parser experiment recovered three first-day candidates, including a source
+window beginning in year −0001; staging and the Rust reader now handle signed
+four-digit years. The combined local year-0000 file contains 2,016 candidates.
+Five
+hash-pinned Horizons comparisons are reproducible offline; the January 3
+sample differs by −73.9458 arcseconds under the chosen assumptions. First-day
+coverage, historical Chiron, dataset completeness and scientific review
+remain open. No owner data or ephemeris kernels are included in the repository.
+
+Windows validation: `python tools/validate_rust.py` passed locked metadata,
+fmt, Clippy, workspace tests and release build; three optional owner-data
+tests were ignored. A freshly built local wheel passed all 57 installed
+Python acceptance cases without skips; the local Windows Node binding passed
+three aspect tests. Both bindings returned identical records from the full
+2,016-candidate file and the three-record first-day source. The 15 synthetic
+legacy-audit/staging tests and two reference-audit tests also passed.
+Re-auditing all 2,198 original six-degree files after the timestamp change
+produced the identical report SHA-256
+`4b624d793c1d0d3c036d9b67deabe8d8c1c3b7d54d75b96a9a03b99dc92d3aba`;
+this verifies report parity, not astronomical completeness.
+
 ## 2026-11-29 — Declared continuous point relationships
 
 - The Rust core represents the historical convention's true-node and

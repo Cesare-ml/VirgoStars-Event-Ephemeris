@@ -8,7 +8,9 @@ timestamps for conjunction, sextile, square, trine and opposition. It does not
 perform astronomy, backfill missing years or derive a continuous state.
 
 Files contain offset-free `YYYY-MM-DD HH:MM:SS` strings with astronomical
-year numbering and a proleptic Gregorian calendar, including year 0000.
+year numbering and a proleptic Gregorian calendar, including year 0000. A
+negative astronomical year is supported as `-YYYY-MM-DD HH:MM:SS` (four
+digits after the minus; `-0000` is invalid).
 Their original time scale and historical UTC interpretation are **not
 verified**. The caller must explicitly choose `AssumeUtcPosix`; this is an
 assumption and is particularly consequential before the introduction of UTC.
