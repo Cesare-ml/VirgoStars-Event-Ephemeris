@@ -1,3 +1,23 @@
+## 2026-11-30 — Chiron covariance-axis sensitivity
+
+A pinned MPC covariance was factored into 12 directed ±3-standardized-unit
+Cholesky probes plus the nominal orbit; this is not a Monte Carlo or a joint
+confidence bound. Miriade/DE431 returned all 13 samples at each of the
+preplanned year-0000 and 0674 TT instants, with maximum absolute circular
+longitude differences from nominal of 178.0501° and 7.1780°. A post-hoc
+year-2000 control has only 3/13 probes, maximum 0.01701″ among those three.
+The year-0000 nominal and extreme requests were byte-identical when repeated;
+two post-hoc DE406 controls differed from DE431. One service, finite directed
+samples, differing planetary settings and unmodelled systematics cannot
+establish a historical uncertainty or validate the orbit.
+
+Fourteen synthetic tests passed for plan generation, partial-manifest
+handling, hashing, response validation, repeat checks and model checks;
+eight preceding MPC/Miriade tests passed. The full local report was reproduced
+twice with identical hash. Details and hashes are in
+[the sensitivity report](CHIRON_COVARIANCE_SENSITIVITY_2026-11-30.md).
+No source responses or generated event dataset were committed or published.
+
 ## 2026-11-30 — MPC orbit and Miriade replay
 
 The official MPC Orbits API supplied separately pinned Chiron and Ceres

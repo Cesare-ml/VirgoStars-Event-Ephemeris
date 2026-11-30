@@ -1,5 +1,8 @@
 # MPC orbit and Miriade Chiron diagnostics
 
+For a later exploratory propagation of selected covariance directions,
+see [the sensitivity experiment](CHIRON_COVARIANCE_SENSITIVITY_2026-11-30.md).
+
 This investigation compares one MPC orbit snapshot with Miriade responses
 and a replay through that same service. It is not independent validation of
 an ancient trajectory, a propagated uncertainty estimate, or a dataset
