@@ -22,11 +22,12 @@ from wheel_identity import validate_wheel_identity
 # A compressed archive with an unrelated extension cannot be classified by
 # filename alone; a packaging review is still mandatory before any release.
 DATA_SUFFIXES = (
-    ".csv", ".vseph", ".vseph-p0", ".p0", ".sqlite", ".sqlite3", ".db",
+    ".csv", ".vseph", ".vseph-p0", ".p0", ".vsa", ".sqlite", ".sqlite3", ".db",
     ".csv.gz", ".csv.zst", ".p0.gz", ".p0.zst", ".vseph-p0.gz",
-    ".vseph-p0.zst", ".sqlite.gz", ".sqlite3.zst", ".db.gz",
+    ".vseph-p0.zst", ".vsa.gz", ".vsa.zst", ".sqlite.gz", ".sqlite3.zst", ".db.gz",
 )
 P0_MAGIC = b"VSEPH-P0"
+COMPACT_MAGICS = (b"VSE-AS01", b"VSE-AS02")
 MAX_MEMBERS = 4096
 MAX_EXPANSION_RATIO = 1000
 MAX_UNCOMPRESSED_MEMBER = 64 * 1024 * 1024
@@ -135,8 +136,11 @@ def inspect_wheel_contents(wheel: Path) -> None:
                     # Sniff the exact eight-byte framing magic, never unzip
                     # arbitrary nested archives or infer legal permission.
                     with archive.open(info) as member:
-                        if member.read(len(P0_MAGIC)) == P0_MAGIC:
+                        magic = member.read(len(P0_MAGIC))
+                        if magic == P0_MAGIC:
                             raise ValueError(f"wheel contains renamed VSEPH-P0 data: {name!r}")
+                        if magic in COMPACT_MAGICS:
+                            raise ValueError(f"wheel contains renamed compact aspect data: {name!r}")
 
             dist_info = {name.split("/", 1)[0] for name in names if ".dist-info/" in name}
             if len(dist_info) != 1:

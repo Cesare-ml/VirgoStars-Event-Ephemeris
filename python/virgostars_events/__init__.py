@@ -17,8 +17,9 @@ from ._phase_wire import validate_native_stage, validate_recorded_thresholds
 from ._coverage_wire import validate_native_coverage
 from ._wire import decode_native_json, same_json_value
 from ._aspects import LegacyAspectArchive, LegacyAspectCollection
+from ._compact_aspects import CompactAspectArchive
 
-__all__ = ["VirgoStarsEvents", "LegacyAspectArchive", "LegacyAspectCollection"]
+__all__ = ["VirgoStarsEvents", "LegacyAspectArchive", "LegacyAspectCollection", "CompactAspectArchive"]
 __version__ = "0.1.0"
 
 

@@ -19,6 +19,9 @@ use std::path::Path;
 /// Explicitly unreviewed reader for caller-supplied legacy aspect JSON files.
 pub mod legacy_aspects;
 
+/// Experimental compact recorded-aspect format, without coverage certification.
+pub mod compact_aspects;
+
 pub use virgostars_events_core::{
     BodyId, Event, EventFamily, MotionDirection, SynodStageAssessment, TimestampMicros, ZodiacSign,
 };

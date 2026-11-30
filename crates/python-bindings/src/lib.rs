@@ -16,6 +16,7 @@ use serde_json::{json, Map, Value};
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
+use virgostars_event_ephemeris::compact_aspects::{aspect_from_id, CompactAspectArchive};
 use virgostars_event_ephemeris::legacy_aspects::{
     declared_legacy_opposition, LegacyAspectArchive, LegacyAspectCollection, LegacyAspectError,
     LegacyAspectKind, LegacyTimeInterpretation,
@@ -79,6 +80,63 @@ fn aspect_pair<'a>(
         _ => Err(PyValueError::new_err(
             "supply two distinct body identifiers or neither",
         )),
+    }
+}
+
+/// Experimental compact recorded-aspect transport. Coverage is unreviewed.
+#[pyclass]
+struct NativeCompactAspectReader {
+    archive: CompactAspectArchive,
+}
+
+#[pymethods]
+impl NativeCompactAspectReader {
+    #[new]
+    fn new(path: &str, expected_sha256: &str, assume_utc_posix: bool) -> PyResult<Self> {
+        Ok(Self {
+            archive: CompactAspectArchive::open(path, expected_sha256, assume_utc_posix)
+                .map_err(aspect_error)?,
+        })
+    }
+
+    #[pyo3(signature = (start_us, end_us, body_a=None, body_b=None, aspect=None))]
+    fn between_us(
+        &self,
+        start_us: i64,
+        end_us: i64,
+        body_a: Option<&str>,
+        body_b: Option<&str>,
+        aspect: Option<&str>,
+    ) -> PyResult<String> {
+        let kind = aspect_filter(aspect)?;
+        let (first, second) = aspect_pair(body_a, body_b)?;
+        let selected: Vec<_> = self
+            .archive
+            .between(start_us, end_us)
+            .map_err(aspect_error)?
+            .into_iter()
+            .filter(|r| {
+                first.map_or(true, |a| {
+                    self.archive.bodies()[usize::from(r.body_a_id)] == a
+                }) && second.map_or(true, |b| {
+                    self.archive.bodies()[usize::from(r.body_b_id)] == b
+                }) && kind.map_or(true, |k| aspect_from_id(r.aspect_id) == Some(k))
+            })
+            .take(10_001)
+            .collect();
+        if selected.len() > 10_000 {
+            return Err(PyValueError::new_err(
+                "result exceeds 10000 records; narrow the interval",
+            ));
+        }
+        let events: Vec<_> = selected.iter().map(|r| json!({
+            "timestamp_us":r.timestamp_us,"body_a":self.archive.bodies()[usize::from(r.body_a_id)],
+            "body_b":self.archive.bodies()[usize::from(r.body_b_id)],"aspect":aspect_code(aspect_from_id(r.aspect_id).expect("verified")),
+            "source_sha256":self.archive.source_sha256()[usize::from(r.source_id)],"source_row":r.source_row,"source_occurrence":r.source_occurrence,
+        })).collect();
+        Ok(json!({"sha256":self.archive.verified_sha256(),"source_sha256":self.archive.source_sha256(),
+            "coverage_reviewed":false,"accuracy_verified":false,"orb_windows_included":false,
+            "source_generation_metadata_included":false,"time_interpretation":"assumed_utc_posix","events":events}).to_string())
     }
 }
 
@@ -389,5 +447,6 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<NativeReader>()?;
     module.add_class::<NativeAspectReader>()?;
     module.add_class::<NativeAspectCollectionReader>()?;
+    module.add_class::<NativeCompactAspectReader>()?;
     Ok(())
 }

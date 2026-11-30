@@ -12,8 +12,10 @@ use napi_derive::napi;
 use serde_json::{json, Map, Value};
 use std::collections::BTreeSet;
 use std::fs;
+use virgostars_event_ephemeris::compact_aspects::{aspect_from_id, CompactAspectArchive};
 use virgostars_event_ephemeris::legacy_aspects::{
-    declared_legacy_opposition, LegacyAspectArchive, LegacyAspectCollection, LegacyAspectKind, LegacyTimeInterpretation,
+    declared_legacy_opposition, LegacyAspectArchive, LegacyAspectCollection, LegacyAspectKind,
+    LegacyTimeInterpretation,
 };
 use virgostars_events_core::{Event, TimestampMicros, MAX_CONTIGUOUS_MOON_ANCHOR_SPAN_MICROS};
 use virgostars_events_p0::P0Archive;
@@ -72,6 +74,63 @@ fn aspect_pair<'a>(
         }
         (None, None) => Ok((None, None)),
         _ => Err(error("supply two distinct body identifiers or neither")),
+    }
+}
+
+/// Experimental compact recorded-aspect transport. Coverage is unreviewed.
+#[napi]
+pub struct NativeCompactAspectReader {
+    archive: CompactAspectArchive,
+}
+
+#[napi]
+impl NativeCompactAspectReader {
+    #[napi(constructor)]
+    pub fn new(path: String, expected_sha256: String, assume_utc_posix: bool) -> Result<Self> {
+        Ok(Self {
+            archive: CompactAspectArchive::open(path, &expected_sha256, assume_utc_posix)
+                .map_err(error)?,
+        })
+    }
+
+    #[napi]
+    pub fn between_us(
+        &self,
+        start: String,
+        end: String,
+        body_a: Option<String>,
+        body_b: Option<String>,
+        aspect: Option<String>,
+    ) -> Result<String> {
+        let start_us = parse_microseconds(&start)?;
+        let end_us = parse_microseconds(&end)?;
+        let kind = aspect_filter(aspect.as_deref())?;
+        let (first, second) = aspect_pair(body_a.as_deref(), body_b.as_deref())?;
+        let selected: Vec<_> = self
+            .archive
+            .between(start_us, end_us)
+            .map_err(error)?
+            .into_iter()
+            .filter(|r| {
+                first.map_or(true, |a| {
+                    self.archive.bodies()[usize::from(r.body_a_id)] == a
+                }) && second.map_or(true, |b| {
+                    self.archive.bodies()[usize::from(r.body_b_id)] == b
+                }) && kind.map_or(true, |k| aspect_from_id(r.aspect_id) == Some(k))
+            })
+            .take(10_001)
+            .collect();
+        if selected.len() > 10_000 {
+            return Err(error("result exceeds 10000 records; narrow the interval"));
+        }
+        let events:Vec<_>=selected.iter().map(|r|json!({
+            "timestamp_us":r.timestamp_us.to_string(),"body_a":self.archive.bodies()[usize::from(r.body_a_id)],
+            "body_b":self.archive.bodies()[usize::from(r.body_b_id)],"aspect":aspect_code(aspect_from_id(r.aspect_id).expect("verified")),
+            "source_sha256":self.archive.source_sha256()[usize::from(r.source_id)],"source_row":r.source_row,"source_occurrence":r.source_occurrence,
+        })).collect();
+        Ok(json!({"sha256":self.archive.verified_sha256(),"source_sha256":self.archive.source_sha256(),
+            "coverage_reviewed":false,"accuracy_verified":false,"orb_windows_included":false,
+            "source_generation_metadata_included":false,"time_interpretation":"assumed_utc_posix","events":events}).to_string())
     }
 }
 
@@ -158,9 +217,21 @@ pub struct NativeAspectCollectionReader {
 #[napi]
 impl NativeAspectCollectionReader {
     #[napi]
-    pub fn declared_opposition(&self, a: String, b: String, start: String, end: String) -> Result<bool> {
-        Ok(declared_legacy_opposition(&a, &b, parse_microseconds(&start)?, parse_microseconds(&end)?)
-            .map_err(error)?.is_some())
+    pub fn declared_opposition(
+        &self,
+        a: String,
+        b: String,
+        start: String,
+        end: String,
+    ) -> Result<bool> {
+        Ok(declared_legacy_opposition(
+            &a,
+            &b,
+            parse_microseconds(&start)?,
+            parse_microseconds(&end)?,
+        )
+        .map_err(error)?
+        .is_some())
     }
 
     #[napi(constructor)]
