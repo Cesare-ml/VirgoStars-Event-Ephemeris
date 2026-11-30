@@ -1,3 +1,13 @@
+## 2026-12-01 — Experimental TT candidate reader
+
+Added an explicit opt-in Rust reader for the caller-supplied Uranus–Neptune
+research report, with thin Python and Node transports. It verifies a separately
+supplied whole-file digest, bounds and schema and exposes closed TT brackets
+without interpreting historical UTC or asserting scientific coverage. Local
+synthetic integration and the 660-bracket report passed for all three runtimes;
+the workspace Rust review gate passed. No dataset, wheel, npm package or
+scientifically approved event was released. See [the reader notes](TT_CANDIDATE_READER_2026-12-01.md).
+
 ## 2026-12-01 — TT convention and outer-planet/Chiron experiments
 
 Defined C1 development conventions: TT brackets, explicit DE441 system

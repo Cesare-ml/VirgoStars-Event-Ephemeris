@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: CPAL-1.0
+# Copyright (c) 2026 Cesare-ml. Powered by VirgoStars; see LICENSE and NOTICE.
+"""Synthetic wire and native binding checks; this is not astronomical validation."""
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from virgostars_events import TtCandidateReport
+
+
+def fixture():
+    return {"kind": "UNREVIEWED_URANUS_NEPTUNE_TT_CANDIDATE_BRACKETS",
+        "start_jd_tt": 1721059.5, "end_jd_tt": 2524958.5, "step_days": 1,
+        "frame": "Swiss apparent geocentric true ecliptic of date",
+        "targets": "DE441 Uranus and Neptune system barycenters", "time_scale": "TT",
+        "swiss_version": "test", "kernel_sha256_observed": "a" * 64,
+        "file_use_not_independently_verified": True, "flags": "SEFLG_JPLEPH | SEFLG_SPEED",
+        "candidates": [{"target_degrees": 0, "start_jd_tt": 2449000.0,
+            "end_jd_tt": 2449000.000005, "start_residual_degrees": -0.001,
+            "end_residual_degrees": 0.001}], "exact_zero_samples": 0,
+        "accuracy_verified": False, "coverage_certified": False, "safe_to_import": False,
+        "limitations": "synthetic test"}
+
+
+class TtNativeTests(unittest.TestCase):
+    def test_snapshot_bounds_status_and_consent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "report.json"
+            data = json.dumps(fixture()).encode()
+            path.write_bytes(data)
+            sha = hashlib.sha256(data).hexdigest()
+            with self.assertRaises(ValueError):
+                TtCandidateReport.open(path, expected_sha256=sha, allow_unreviewed=False)
+            with TtCandidateReport.open(path, expected_sha256=sha.upper(), allow_unreviewed=True) as report:
+                path.write_bytes(b"changed")
+                result = report.between_tt_jd(2449000.0, 2449001.0, target_degrees=0)
+                self.assertEqual(len(result["candidates"]), 1)
+                self.assertEqual(result["time_scale"], "TT")
+                self.assertIs(result["coverage_certified"], False)
+                self.assertIs(result["accuracy_verified"], False)
+                self.assertEqual(report.between_tt_jd(2448999.0, 2449000.0)["candidates"], [])
+                self.assertEqual(report.between_tt_jd(2449000.0, 2449001.0, target_degrees=60)["candidates"], [])
+                with self.assertRaises(ValueError):
+                    report.between_tt_jd(float("nan"), 2449001.0)
+            with self.assertRaises(RuntimeError):
+                report.between_tt_jd(2449000.0, 2449001.0)
+            with self.assertRaises(ValueError):
+                TtCandidateReport.open(path, expected_sha256=sha, allow_unreviewed=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

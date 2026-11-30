@@ -6,6 +6,7 @@
  * Powered by VirgoStars — https://www.virgostars.it/
  * Modification (2026-11-29): expose grouped multi-file aspect queries.
  * Modification (2026-11-29): transport declared continuous-pair classification.
+ * Modification (2026-12-01): transport unreviewed TT candidate brackets.
  */
 //! Minimal Python boundary for recorded Rust P0 synods. No scientific
 //! reimplementation exists on the Python side; only time/JSON conversion.
@@ -21,6 +22,7 @@ use virgostars_event_ephemeris::legacy_aspects::{
     declared_legacy_opposition, LegacyAspectArchive, LegacyAspectCollection, LegacyAspectError,
     LegacyAspectKind, LegacyTimeInterpretation,
 };
+use virgostars_event_ephemeris::tt_candidates::TtCandidateReport;
 use virgostars_events_core::{Event, TimestampMicros, MAX_CONTIGUOUS_MOON_ANCHOR_SPAN_MICROS};
 use virgostars_events_p0::{P0Archive, P0Error};
 
@@ -80,6 +82,35 @@ fn aspect_pair<'a>(
         _ => Err(PyValueError::new_err(
             "supply two distinct body identifiers or neither",
         )),
+    }
+}
+
+/// Explicitly unreviewed research scan, in TT only.
+#[pyclass]
+struct NativeTtCandidateReport {
+    report: TtCandidateReport,
+}
+
+#[pymethods]
+impl NativeTtCandidateReport {
+    #[new]
+    fn new(path: &str, expected_sha256: &str, allow_unreviewed: bool) -> PyResult<Self> {
+        Ok(Self {
+            report: TtCandidateReport::open(path, expected_sha256, allow_unreviewed)
+                .map_err(PyValueError::new_err)?,
+        })
+    }
+
+    #[pyo3(signature = (start_jd_tt, end_jd_tt, target_degrees=None))]
+    fn between_tt_jd(
+        &self,
+        start_jd_tt: f64,
+        end_jd_tt: f64,
+        target_degrees: Option<u16>,
+    ) -> PyResult<String> {
+        self.report
+            .query_json(start_jd_tt, end_jd_tt, target_degrees)
+            .map_err(PyValueError::new_err)
     }
 }
 
@@ -448,5 +479,6 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<NativeAspectReader>()?;
     module.add_class::<NativeAspectCollectionReader>()?;
     module.add_class::<NativeCompactAspectReader>()?;
+    module.add_class::<NativeTtCandidateReport>()?;
     Ok(())
 }

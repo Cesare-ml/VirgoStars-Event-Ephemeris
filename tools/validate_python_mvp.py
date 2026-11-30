@@ -119,6 +119,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     if not run_tests("test_native_compact_aspects.py", 3):
         return 1
+    # TT brackets are separate from legacy assumed-UTC recorded events.
+    if not run_tests("test_native_tt_candidates.py", 1):
+        return 1
 
     if args.archive is not None:
         os.environ["VSEPH_P0_PATH"] = str(Path(args.archive).resolve())
