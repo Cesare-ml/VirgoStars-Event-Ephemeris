@@ -1,3 +1,16 @@
+## 2026-11-30 — Chiron adaptive-step and convergence diagnostics
+
+ASSIST selected IAS15 `global` on attachment. Choosing `prs23` afterwards
+avoided the observed short-step stall in a controlled replay without a step
+floor; its underlying cause remains unproven. Two stricter PRS23 settings
+completed selected historical nominal and 13 directed covariance probes, with
+maximum same-sample longitude differences of 1.914e-6° at 0674 and 0.0001513°
+at 0000. The 13-point spreads were 5.588° and 114.332° respectively; they are
+neither confidence intervals nor event-time errors. A light-time-only
+heliocentric comparison with Miriade still differs by +6.201° and +60.000°.
+No orbit or coverage is certified and no event data is imported. See
+[the follow-up](CHIRON_ADAPTIVE_CONVERGENCE_2026-11-30.md).
+
 ## 2026-11-30 — Independent Chiron integration diagnostic
 
 An isolated ASSIST/REBOUND integration of the MPC Cartesian orbit passed two
