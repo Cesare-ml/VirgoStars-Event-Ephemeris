@@ -39,7 +39,9 @@ The [1700 Chiron recovery and model comparison](docs/LEGACY_RECOVERY_CHIRON_1700
 
 An [independent-integrator diagnostic](docs/CHIRON_INDEPENDENT_INTEGRATION_2026-11-30.md)
 compares modern geometric states and explores historical Chiron model differences.
-Stricter-tolerance historical runs remain incomplete; it does not certify events.
+Its first stricter-tolerance historical runs did not finish; it does not certify events.
+The [adaptive-step follow-up](docs/CHIRON_ADAPTIVE_CONVERGENCE_2026-11-30.md)
+completes selected tighter-tolerance experimental runs, without certifying coverage.
 
 The Rust core can represent the [legacy convention's declared continuous oppositions](docs/CONTINUOUS_POINT_RELATIONSHIPS.md) separately from discrete events. A caller must verify its provider and point availability; a declaration does not certify coverage.
 
