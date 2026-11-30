@@ -1,3 +1,20 @@
+## 2026-11-30 — Historical aspect matrix and reference samples
+
+The authenticated local 4,623,698-occurrence compact collection was scanned
+by all 525 pair/aspect combinations and astronomical years 0000–2200. Thirty
+combinations have no recorded exact occurrence; this is not automatically a
+physical gap. An independent JPL sign change brackets an Earth-geocentric
+apparent Uranus–Neptune conjunction on 1993-02-02 between 08:05 and 08:08 UTC,
+whereas the collection has none for that pair. Ninety preselected Moon-pair
+timestamps across 0000, 0900 and 2000 yielded maximum reference angular
+residuals of 79.978″, 119.992″ and 0.387″ respectively under assumed UT and
+partly barycentric target conventions; no threshold or historical source scale
+is established. Current backend code treats the calculation input as UTC but
+also uses local-zone Moment stepping; a separate TZ probe demonstrates a DST
+behavior difference without proving historical generation settings. See
+[the audit](HISTORICAL_ASPECT_MATRIX_AND_REFERENCES_2026-11-30.md).
+No missing event was added or coverage certified.
+
 ## 2026-11-30 — Chiron adaptive-step and convergence diagnostics
 
 ASSIST selected IAS15 `global` on attachment. Choosing `prs23` afterwards
