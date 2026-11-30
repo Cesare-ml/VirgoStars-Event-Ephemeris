@@ -31,6 +31,9 @@ dependencies. A Windows wheel built offline from the prepared source passed the
 
 The [local legacy aspect inventory for years 0000–2200](docs/LEGACY_ASPECT_INVENTORY_0000_2200_2026-11-29.md) identifies existing owner-generated source files, missing file years, Chiron gaps and cross-year duplicates. It is a structural inventory, not a scientific coverage certification.
 
+The [historical pair/aspect matrix and reference checks](docs/HISTORICAL_ASPECT_MATRIX_AND_REFERENCES_2026-11-30.md)
+identify a missing 1993 Uranus–Neptune conjunction and compare selected time-scale and JPL samples; the dataset is not certified.
+
 The [local recovery notes](docs/LEGACY_ASPECT_RECOVERY_2018_2026-11-29.md) describe additional 2018 candidates from other orb directories and a provenance-preserving staging tool. These candidates remain unreviewed and do not establish coverage.
 
 [Local 1919 and year-0000 experiments](docs/LEGACY_RECOVERY_1919_0000_2026-11-29.md) record candidate generation, sample reference comparisons and the remaining gaps; no reconstructed data is bundled or coverage certified.
