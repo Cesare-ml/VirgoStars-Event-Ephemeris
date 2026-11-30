@@ -1,3 +1,16 @@
+## 2026-11-30 — Uranus–Neptune 1993 bounded recovery candidates
+
+Daily JPL center samples revealed three sign-changing conjunction brackets;
+finer samples narrowed them to 2, 3 and 1 seconds on February 2, August 20
+and October 24. Separately requested DE441 system-barycenter brackets differ
+by several to tens of seconds; Swiss/DE441 brackets overlap them, whereas
+Swiss-ephemeris brackets differ by seconds. A small center/barycenter angular
+offset is amplified by the slow relative motion. TDB−UTC and the UT1/UTC
+assumption are documented. The daily scan cannot prove completeness, and
+model intervals do not establish physical uncertainty. A local unreviewed
+candidate report and scripts preserve provenance; no exact event was imported
+or packaged. Details and tests: [the recovery report](OUTER_CONJUNCTION_RECOVERY_1993_2026-11-30.md).
+
 ## 2026-11-30 — Historical aspect matrix and reference samples
 
 The authenticated local 4,623,698-occurrence compact collection was scanned
