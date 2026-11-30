@@ -73,6 +73,8 @@ sources, and Python and Node consumers compared 2,203 time intervals,
 inventory, including after installation of data-bearing prototypes. These are
 byte/representation parity checks, not independent
 astronomical validation or a coverage proof.
+An additional independent full-byte and cross-source overlap audit is
+documented in [the follow-up](COMPACT_INDEPENDENT_AUDIT_2026-11-30.md).
 
 A single local Windows/Node release-build measurement using the same real data
 and one 2026 day (four occurrences) compared the earlier whole-stream AS01

@@ -1,3 +1,19 @@
+## 2026-11-30 — Independent compact source-overlap audit
+
+An offline standard-library Python decoder independently checked all 2,258
+AS02 chunks and source counts against the pinned owner inventory, then
+compared all different-source occurrences within one hour by body pair and
+aspect. It found 187 exact-time historical/historical occurrence pairs and
+three historical/recovered pairs, with no nonzero differences up to one hour.
+This does not infer event completeness, scientific accuracy or deduplicate
+data. Six synthetic tests passed, including rehashed corrupted chunks,
+false index bounds, invalid IDs, overlap counting, comparison limits and
+output preservation. Report and reference
+hashes, reproducible commands and an additional Chiron metadata anomaly
+comparison are in [the audit report](COMPACT_INDEPENDENT_AUDIT_2026-11-30.md).
+No sources were modified, packaged or published. Chiron before 675 and the
+historical time-scale and trajectory discrepancies remain unresolved.
+
 ## 2026-11-30 — Indexed compact aspect experiment
 
 The VSE-AS01 experiment below was replaced by unpublished VSE-AS02, with
