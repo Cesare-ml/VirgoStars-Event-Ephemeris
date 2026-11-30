@@ -1,3 +1,17 @@
+## 2026-11-30 — Independent Chiron integration diagnostic
+
+An isolated ASSIST/REBOUND integration of the MPC Cartesian orbit passed two
+predeclared loose modern centering checks against JPL Horizons. At 1700,
+IAS15 tolerance 1e-9 versus 1e-11 differed by 6.65e-12 au in barycentric
+position. Exploratory comparisons against Miriade's same-fit initial elements
+at TT years 0674 and 0000 differ by +6.20° and +60.00° in heliocentric
+longitude, but compare different force models and geometric vs astrometric
+observables. Tighter-tolerance historical runs were stopped before reaching
+0674 because of severe slowdown; no historical convergence is established.
+The new offline, hash-pinned audit and synthetic tests do not certify accuracy.
+No third-party ephemerides or new events are distributed. See
+[the diagnostic](CHIRON_INDEPENDENT_INTEGRATION_2026-11-30.md).
+
 ## 2026-11-30 — Chiron covariance-axis sensitivity
 
 A pinned MPC covariance was factored into 12 directed ±3-standardized-unit
