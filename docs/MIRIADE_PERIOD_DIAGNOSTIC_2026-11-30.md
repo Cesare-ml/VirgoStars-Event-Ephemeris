@@ -1,5 +1,8 @@
 # Miriade period-metadata diagnostic
 
+For a later comparison with actual MPC orbit snapshots and a custom MPC-element
+replay, see [the MPC/Miriade follow-up](MPC_MIRIADE_CHIRON_COMPARISON_2026-11-30.md).
+
 This local diagnostic investigates a metadata inconsistency in previously
 obtained Chiron responses. It does **not** validate the historical orbit,
 backfill an event, quantify ancient trajectory uncertainty or certify any
