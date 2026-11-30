@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CPAL-1.0
 // Powered by VirgoStars — https://www.virgostars.it/
 'use strict';
-const { NativeReader, NativeAspectReader, NativeAspectCollectionReader, NativeCompactAspectReader } = require('./native/virgostars_events.node');
+const { NativeReader, NativeAspectReader, NativeAspectCollectionReader, NativeCompactAspectReader, NativeTtCandidateReport } = require('./native/virgostars_events.node');
 
 class VirgoStarsEvents {
   #reader;
@@ -208,4 +208,27 @@ class CompactAspectArchive {
   }
   close(){this.#reader=null;}
 }
-module.exports = { VirgoStarsEvents, LegacyAspectArchive, LegacyAspectCollection, CompactAspectArchive };
+/** Experimental caller-supplied TT scan; neither accuracy nor coverage is certified. */
+class TtCandidateReport {
+  #reader;
+  #sha256;
+  constructor(path, expectedSha256, options) {
+    if (typeof path !== 'string' || !path) throw new TypeError('path must be a nonempty string');
+    if (typeof expectedSha256 !== 'string' || !/^[0-9a-fA-F]{64}$/.test(expectedSha256)) throw new TypeError('expectedSha256 must contain 64 hexadecimal characters');
+    if (!options || options.allowUnreviewed !== true) throw new TypeError('explicit allowUnreviewed: true is required');
+    this.#sha256 = expectedSha256.toLowerCase();
+    this.#reader = new NativeTtCandidateReport(path, this.#sha256, true);
+  }
+  betweenTtJd(start, end, targetDegrees) {
+    if (!this.#reader) throw new Error('reader is closed');
+    if (!Number.isFinite(start) || !Number.isFinite(end) || !(1721059.5 <= start && start < end && end <= 2524958.5)) throw new RangeError('invalid Julian Date TT interval');
+    if (targetDegrees !== undefined && ![0,60,90,120,180,240,270,300].includes(targetDegrees)) throw new TypeError('invalid directed target angle');
+    const result = JSON.parse(this.#reader.betweenTtJd(start, end, targetDegrees));
+    if (!result || result.sha256 !== this.#sha256 || result.time_scale !== 'TT' || result.accuracy_verified !== false ||
+        result.coverage_certified !== false || result.safe_to_import !== false || result.file_use_not_independently_verified !== true ||
+        !Array.isArray(result.candidates) || result.candidates.length > 10000) throw new Error('invalid native TT report response');
+    return result;
+  }
+  close() { this.#reader = null; }
+}
+module.exports = { VirgoStarsEvents, LegacyAspectArchive, LegacyAspectCollection, CompactAspectArchive, TtCandidateReport };

@@ -102,7 +102,7 @@ class NativeMvpGatePreflightTests(unittest.TestCase):
                 self.assertEqual(error.exception.code, 2)
                 runner.assert_not_called()
 
-    def test_no_dataset_baseline_retains_all_four_native_acceptance_suites(self):
+    def test_no_dataset_baseline_retains_all_five_native_acceptance_suites(self):
         with patch.dict(sys.modules, fake_native_modules()), patch.object(
             validator, "run_tests", return_value=True
         ) as runner:
@@ -117,6 +117,7 @@ class NativeMvpGatePreflightTests(unittest.TestCase):
                 ("test_native_aspects.py", 6),
                 ("test_native_aspect_collection.py", 5),
                 ("test_native_compact_aspects.py", 3),
+                ("test_native_tt_candidates.py", 1),
             ],
         )
 
@@ -131,6 +132,7 @@ class NativeMvpGatePreflightTests(unittest.TestCase):
             ("test_native_aspects.py", 6, validator.TESTS),
             ("test_native_aspect_collection.py", 5, validator.TESTS),
             ("test_native_compact_aspects.py", 3, validator.TESTS),
+            ("test_native_tt_candidates.py", 1, validator.TESTS),
         )
         with patch.dict(sys.modules, fake_native_modules()), patch.object(
             validator, "run_tests", return_value=True

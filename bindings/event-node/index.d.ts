@@ -91,3 +91,23 @@ export class CompactAspectArchive {
   getAspectsBetweenMicros(start: bigint, end: bigint, options?: LegacyAspectFilter): CompactAspectResult;
   close(): void;
 }
+
+/** Directed aspect angle of Uranus minus Neptune, in degrees. */
+export type TtDirectedAngle = 0 | 60 | 90 | 120 | 180 | 240 | 270 | 300;
+export interface TtCandidate {
+  target_degrees: TtDirectedAngle; start_jd_tt: number; end_jd_tt: number;
+  start_residual_degrees: number; end_residual_degrees: number;
+}
+export interface TtCandidateResult {
+  sha256: string; time_scale: 'TT'; frame: string; targets: string;
+  accuracy_verified: false; coverage_certified: false; safe_to_import: false;
+  file_use_not_independently_verified: true; producer_swiss_version: string;
+  producer_observed_kernel_sha256: string; scan_start_jd_tt: number; scan_end_jd_tt: number;
+  scan_step_days: number; exact_zero_samples: number; limitations: string; candidates: TtCandidate[];
+}
+/** Unreviewed caller-supplied research scan, not a released dataset. */
+export class TtCandidateReport {
+  constructor(path: string, expectedSha256: string, options: { allowUnreviewed: true });
+  betweenTtJd(start: number, end: number, targetDegrees?: TtDirectedAngle): TtCandidateResult;
+  close(): void;
+}

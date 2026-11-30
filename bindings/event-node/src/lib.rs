@@ -5,6 +5,7 @@
  * Powered by VirgoStars — https://www.virgostars.it/
  * Modification (2026-11-29): expose grouped multi-file aspect queries.
  * Modification (2026-11-29): transport declared continuous-pair classification.
+ * Modification (2026-12-01): transport unreviewed TT candidate brackets.
  */
 //! Node transport for the existing experimental Rust archive reader.
 use napi::bindgen_prelude::*;
@@ -17,6 +18,7 @@ use virgostars_event_ephemeris::legacy_aspects::{
     declared_legacy_opposition, LegacyAspectArchive, LegacyAspectCollection, LegacyAspectKind,
     LegacyTimeInterpretation,
 };
+use virgostars_event_ephemeris::tt_candidates::TtCandidateReport;
 use virgostars_events_core::{Event, TimestampMicros, MAX_CONTIGUOUS_MOON_ANCHOR_SPAN_MICROS};
 use virgostars_events_p0::P0Archive;
 
@@ -77,6 +79,31 @@ fn aspect_pair<'a>(
     }
 }
 
+/// Explicitly unreviewed research scan, in TT only.
+#[napi]
+pub struct NativeTtCandidateReport {
+    report: TtCandidateReport,
+}
+
+#[napi]
+impl NativeTtCandidateReport {
+    #[napi(constructor)]
+    pub fn new(path: String, expected_sha256: String, allow_unreviewed: bool) -> Result<Self> {
+        Ok(Self {
+            report: TtCandidateReport::open(path, &expected_sha256, allow_unreviewed)
+                .map_err(error)?,
+        })
+    }
+
+    #[napi]
+    pub fn between_tt_jd(&self, start: f64, end: f64, target: Option<u32>) -> Result<String> {
+        let target = target
+            .map(|v| u16::try_from(v).map_err(error))
+            .transpose()?;
+        self.report.query_json(start, end, target).map_err(error)
+    }
+}
+
 /// Experimental compact recorded-aspect transport. Coverage is unreviewed.
 #[napi]
 pub struct NativeCompactAspectReader {
@@ -112,11 +139,11 @@ impl NativeCompactAspectReader {
             .map_err(error)?
             .into_iter()
             .filter(|r| {
-                first.map_or(true, |a| {
-                    self.archive.bodies()[usize::from(r.body_a_id)] == a
-                }) && second.map_or(true, |b| {
-                    self.archive.bodies()[usize::from(r.body_b_id)] == b
-                }) && kind.map_or(true, |k| aspect_from_id(r.aspect_id) == Some(k))
+                (first.is_none()
+                    || first == Some(self.archive.bodies()[usize::from(r.body_a_id)].as_str()))
+                    && (second.is_none()
+                        || second == Some(self.archive.bodies()[usize::from(r.body_b_id)].as_str()))
+                    && (kind.is_none() || aspect_from_id(r.aspect_id) == kind)
             })
             .take(10_001)
             .collect();
