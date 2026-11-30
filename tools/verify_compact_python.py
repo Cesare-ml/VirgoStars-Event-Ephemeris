@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CPAL-1.0
 # Copyright (c) 2026 Cesare-ml. Powered by VirgoStars; see LICENSE and NOTICE.
-"""Compare a local VSE-AS01 archive with a separately pinned local manifest."""
+"""Compare a local VSE-AS02 archive with a separately pinned local manifest."""
 import argparse
 from itertools import groupby
 from pathlib import Path
