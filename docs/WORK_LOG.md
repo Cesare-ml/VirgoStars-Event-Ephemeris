@@ -1,3 +1,20 @@
+## 2026-11-30 — Miriade orbital-period metadata diagnostic
+
+Locally saved Miriade heliocentric astrometric J2000 state responses for
+Chiron and control Ceres, selecting both ASTORB and MPCORB at two TT epochs,
+were checked against pinned hashes. At JD 2461400.5 TT, rough two-body
+state-derived periods were approximately 18,475.04 days and 1,680.84 days
+for both selections, whereas MPCORB period metadata reported 322.71 and
+29.32 days. The `orbital_params` CSV was byte-identical between requested
+source labels for each body. Explicitly supplying the CSV elements to Miriade
+reproduced the ASTORB-labelled longitude, latitude and distance at three
+TT epochs (0000, 0674 and 2000), while the MPCORB-labelled longitude differed.
+These same-service observations do not identify the reason for the CSV
+behavior, authenticate the MPCORB inputs or validate the ancient orbit.
+Eight synthetic offline tests passed; acquired response inputs remain local.
+Settings, unit caveats, input hashes and reproducible commands are in
+[the diagnostic](MIRIADE_PERIOD_DIAGNOSTIC_2026-11-30.md).
+
 ## 2026-11-30 — Independent compact source-overlap audit
 
 An offline standard-library Python decoder independently checked all 2,258
