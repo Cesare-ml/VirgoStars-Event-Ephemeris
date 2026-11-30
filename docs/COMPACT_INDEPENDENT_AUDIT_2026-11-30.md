@@ -74,3 +74,6 @@ and `a95be89b7c5add46037205d8af59ce7f733afade75a3035b6c44e522080b6cce`.
 Chiron before 675, the first three days of 675, and historical
 time-scale/geometry provenance remain unresolved; no dataset release is
 approved on the basis of this diagnostic.
+
+A later paired-state and Ceres-control investigation is documented in
+[the period metadata diagnostic](MIRIADE_PERIOD_DIAGNOSTIC_2026-11-30.md).
