@@ -1,3 +1,17 @@
+## 2026-11-30 — MPC orbit and Miriade replay
+
+The official MPC Orbits API supplied separately pinned Chiron and Ceres
+snapshots. Their period / saved Miriade MPCORB period ratios agree closely
+with 180/π (relative scaled differences about 1.11e-8 and 1.03e-9), without
+proving an internal service cause. A custom Miriade replay of the current MPC
+Chiron elements differs from Miriade's built-in MPCORB longitude by +27.509°
+at year 0000, −1.094° at 0674, −0.02742″ at 2000 and −0.00554″ at 2026.
+The exact built-in fit is not authenticated; these same-service samples are
+not orbit validation or a historical uncertainty interval. The offline
+period and replay reports reproduced their hashes, eight new tests and twelve
+prior Miriade tests passed. No response or event dataset was committed.
+See [the comparison](MPC_MIRIADE_CHIRON_COMPARISON_2026-11-30.md).
+
 ## 2026-11-30 — Miriade orbital-period metadata diagnostic
 
 Locally saved Miriade heliocentric astrometric J2000 state responses for
