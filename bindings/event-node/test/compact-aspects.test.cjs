@@ -11,10 +11,11 @@ function fixture(){
     const o=i*19;records.writeBigInt64LE(t,o);records.writeUInt16LE(source,o+8);records.writeUInt32LE(row,o+10);
     records.writeUInt16LE(occ,o+14);records[o+16]=0;records[o+17]=1;records[o+18]=0;
   }
-  const head=Buffer.from(JSON.stringify({format:'VSE-AS01',time_interpretation:'assumed_utc_posix',coverage_certified:false,
+  const compressed=gzipSync(records);
+  const head=Buffer.from(JSON.stringify({format:'VSE-AS02',time_interpretation:'assumed_utc_posix',coverage_certified:false,
     accuracy_verified:false,orb_windows_included:false,source_generation_metadata_included:false,bodies:['Moon','Sun'],
-    sources:['a'.repeat(64),'b'.repeat(64)],record_count:3,record_sha256:digest(records)}));
-  const len=Buffer.alloc(4);len.writeUInt32LE(head.length);return Buffer.concat([Buffer.from('VSE-AS01'),len,head,gzipSync(records)]);
+    sources:['a'.repeat(64),'b'.repeat(64)],record_count:3,chunks:[{first_us:0,last_us:1000000,count:3,compressed_len:compressed.length,record_sha256:digest(records)}]}));
+  const len=Buffer.alloc(4);len.writeUInt32LE(head.length);return Buffer.concat([Buffer.from('VSE-AS02'),len,head,compressed]);
 }
 test('reads independently produced compact records and keeps source occurrences',()=>{
   const dir=fs.mkdtempSync(join(tmpdir(),'vseph-compact-'));

@@ -5,7 +5,7 @@
  * Powered by VirgoStars — https://www.virgostars.it/
  * Modification (2026-11-30): offline experimental compact exporter.
  */
-//! Locally create an unreviewed VSE-AS01 archive from a pinned input manifest.
+//! Locally create an unreviewed VSE-AS02 archive from a pinned input manifest.
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::{
@@ -109,7 +109,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         .open(output)?
         .write_all(&archive)?;
     println!(
-        "UNREVIEWED VSE-AS01 sources={} occurrences={} bytes={} sha256={}",
+        "UNREVIEWED VSE-AS02 sources={} occurrences={} bytes={} sha256={}",
         sources.len(),
         total,
         archive.len(),

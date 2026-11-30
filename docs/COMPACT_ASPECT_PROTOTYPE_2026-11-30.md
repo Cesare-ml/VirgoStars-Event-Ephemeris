@@ -1,4 +1,4 @@
-# Experimental compact recorded aspects: VSE-AS01
+# Experimental compact recorded aspects: VSE-AS02
 
 This is a **local research prototype**, not VSEPH v1, a stable data format,
 or an astronomical certification. It stores previously recorded exact aspect
@@ -18,12 +18,15 @@ scientific correctness. The data is not certified complete or accurate.
 
 ## Wire representation
 
-Integers are little-endian. An eight-byte `VSE-AS01` magic is followed by a
-32-bit JSON-header byte count, the UTF-8 JSON header and one gzip member. The
-header identifies the format, the assumed time interpretation, sorted body
-and source-digest catalogs, record count and SHA-256 of the decompressed
-records. Its coverage, accuracy, orb-window and generation-metadata flags must
-all be false. Each fixed-width 19-byte record contains:
+Integers are little-endian. An eight-byte `VSE-AS02` magic is followed by a
+32-bit JSON-header byte count, the UTF-8 JSON header and independently
+compressed gzip chunks. The header identifies the format, the assumed time
+interpretation, sorted body and source-digest catalogs, total record count and
+an ordered index. Each chunk index entry gives the first and last timestamp,
+record count, compressed byte length and SHA-256 of the uncompressed records.
+Chunks have at most 2,048 records and their bytes are contiguous in index order.
+Coverage, accuracy, orb-window and generation-metadata flags must all be false.
+Each fixed-width 19-byte record contains:
 
 | Offset | Type | Meaning |
 | --- | --- | --- |
@@ -36,12 +39,15 @@ all be false. Each fixed-width 19-byte record contains:
 | 18 | u8 | aspect: conjunction 0, sextile 1, square 2, trine 3, opposition 4 |
 
 Records sort by timestamp, body IDs, aspect ID and source locator. The reader
-requires an independently supplied SHA-256 of the entire file, validates
-metadata, gzip boundaries, payload digest, IDs and strict record ordering, and
-rejects malformed inputs. It snapshots and **decompresses the entire file at
-open**. This does **not** meet the repository requirement to decode only
-requested indexed chunks; a chunked/indexed redesign and performance profile
-are required before merge. Current limits are 128 MiB compressed, 6 million
+requires an independently supplied SHA-256 of the entire file and snapshots
+the full compressed bytes at open; it checks metadata and chunk boundaries,
+then uses the time index to decompress only chunks overlapping a query. Each
+accessed chunk is checked for gzip framing, digest, IDs, timestamps and strict
+ordering. Corruption in an untouched chunk is detected when that chunk is
+accessed, not at open. Authentication needs a trusted external digest; neither
+an authenticated index nor byte parity certifies astronomical completeness.
+VSE-AS01 was an unpublished experiment and is intentionally not accepted by
+the VSE-AS02 reader. Current limits are 128 MiB compressed, 6 million
 records, 4,096 sources, 255 bodies and 100,000 records per core time query.
 Bindings impose an additional 10,000-result limit. Queries use half-open time
 intervals and return occurrences, not deduplicated events.
@@ -56,16 +62,26 @@ compact_aspects --manifest <manifest.json> --sha256 <trusted-manifest-sha256> --
 ```
 
 On Windows, an owner-supplied historical and recovered collection of 2,548
-sources produced 4,623,698 recorded occurrences in 37,809,278 bytes. The
+sources produced 4,623,698 recorded occurrences in 39,125,355 bytes. The
 manifest SHA-256 was
 `e7b31889d0eea965df55a60a7c882c86c298b6e437de6e6536acdcce1bb00fcb`;
 the archive SHA-256 was
-`94891ccf380c6200759f2db686f279fe9bb96a7e6238a93686f5bec6a267c7e0`.
+`727161904c2014c00e7d222225535b5fc6d51bc9ffbb797ecf7119d704179fee`.
 An opt-in Rust test compared every occurrence and locator to authenticated
 sources, and Python and Node consumers compared 2,203 time intervals,
 4,623,698 occurrences and 4,623,508 exact-key groups against the same
-inventory. These are byte/representation parity checks, not independent
+inventory, including after installation of data-bearing prototypes. These are
+byte/representation parity checks, not independent
 astronomical validation or a coverage proof.
+
+A single local Windows/Node release-build measurement using the same real data
+and one 2026 day (four occurrences) compared the earlier whole-stream AS01
+prototype and indexed AS02: open 261.6 vs 33.8 ms; first query 4.84 vs 5.04
+ms; ten repeated queries 21.1 vs 21.5 ms total; process RSS after queries
+161.6 vs 118.2 MB. This is an indicative, single-run measurement, not a
+cross-platform benchmark or memory peak. AS02 still reads and hashes the full
+39 MB snapshot at open. Reproduce with `tools/profile_compact_reader.cjs`
+using explicit module, local archive and trusted hash arguments.
 
 Separate temporary Windows wheel and npm tarball prototypes included the
 archive and an explicitly unreviewed manifest. Both were installed offline in
@@ -75,8 +91,8 @@ the existing public wheel policy deliberately rejects included dataset files.
 The regular source distribution does not include this archive. These local
 prototypes do not yet provide a reproducible release packaging pipeline.
 
-Pending work includes indexed block access, scientific review and an
-authenticated, scientifically defensible solution for missing Chiron dates,
+Pending work includes scientific review and an authenticated, scientifically
+defensible solution for missing Chiron dates,
 source time-scale/geometry provenance and historical residuals. Data-bearing
 release policy and reproducible cross-platform packaging must then be
 reviewed before publishing a new dataset.

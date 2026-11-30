@@ -15,12 +15,14 @@ from virgostars_events import CompactAspectArchive
 def fixture():
     records=b''.join(struct.pack('<qHIHBBB',t,s,row,occ,0,1,0) for t,s,row,occ in
                      [(0,0,0,0),(0,1,3,0),(1_000_000,0,0,1)])
-    head={'format':'VSE-AS01','time_interpretation':'assumed_utc_posix','coverage_certified':False,
+    compressed=gzip.compress(records,mtime=0)
+    head={'format':'VSE-AS02','time_interpretation':'assumed_utc_posix','coverage_certified':False,
           'accuracy_verified':False,'orb_windows_included':False,'source_generation_metadata_included':False,
           'bodies':['Moon','Sun'],'sources':['a'*64,'b'*64],
-          'record_count':3,'record_sha256':hashlib.sha256(records).hexdigest()}
+          'record_count':3,'chunks':[{'first_us':0,'last_us':1_000_000,'count':3,
+                       'compressed_len':len(compressed),'record_sha256':hashlib.sha256(records).hexdigest()}]}
     header=json.dumps(head,separators=(',',':')).encode()
-    return b'VSE-AS01'+struct.pack('<I',len(header))+header+gzip.compress(records,mtime=0)
+    return b'VSE-AS02'+struct.pack('<I',len(header))+header+compressed
 
 
 class CompactNativeTests(unittest.TestCase):

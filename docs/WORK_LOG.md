@@ -1,3 +1,20 @@
+## 2026-11-30 — Indexed compact aspect experiment
+
+The VSE-AS01 experiment below was replaced by unpublished VSE-AS02, with
+authenticated indexed gzip blocks of at most 2,048 occurrences and on-demand
+decoding. The whole compressed snapshot is still read and hashed at open;
+individual payloads are verified when queried. Boundary and independently
+corrupted-block tests pass. On Windows, `python tools/validate_rust.py`
+passed offline, the opt-in Rust owner parity test matched all 4,623,698
+occurrences, and both Python and Node comparisons matched all 2,203 intervals
+using locally installed unreviewed data-bearing prototypes. A data-free
+installed wheel passed 65 mandatory tests without skips, the Node suite passed
+12 tests and the strict TypeScript consumer compiled. A limited single-run
+performance measurement and archive hashes are in the
+[prototype report](COMPACT_ASPECT_PROTOTYPE_2026-11-30.md). Scientific
+coverage, timestamps and Chiron before 675 remain unresolved. Neither local
+prototype is an approved dataset release or has been published.
+
 ## 2026-11-30 — Unreviewed compact aspect experiment
 
 An experimental VSE-AS01 encoder, authenticated reader and thin Rust-backed

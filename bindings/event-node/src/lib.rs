@@ -110,7 +110,7 @@ impl NativeCompactAspectReader {
             .archive
             .between(start_us, end_us)
             .map_err(error)?
-            .iter()
+            .into_iter()
             .filter(|r| {
                 first.map_or(true, |a| {
                     self.archive.bodies()[usize::from(r.body_a_id)] == a

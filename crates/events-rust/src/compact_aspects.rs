@@ -5,7 +5,7 @@
  * Powered by VirgoStars — https://www.virgostars.it/
  * Modification (2026-11-30): experimental compact recorded-aspect archive.
  */
-//! VSE-AS01 is an experimental recorded-event format, not VSEPH v1.
+//! VSE-AS02 is an experimental recorded-event format, not VSEPH v1.
 //!
 //! It stores exact occurrences with source digests and row/occurrence indices.
 //! It does not store orb windows, original source files, generation provenance,
@@ -22,8 +22,9 @@ use virgostars_events_core::BodyId;
 
 use crate::legacy_aspects::{LegacyAspectArchive, LegacyAspectError, LegacyAspectKind};
 
-const MAGIC: &[u8; 8] = b"VSE-AS01";
+const MAGIC: &[u8; 8] = b"VSE-AS02";
 const WIDTH: usize = 19;
+const CHUNK_RECORDS: usize = 2048;
 const MAX_HEADER: usize = 1_048_576;
 const MAX_SOURCES: usize = 4096;
 const MAX_BODIES: usize = 255;
@@ -43,7 +44,22 @@ struct Header {
     bodies: Vec<String>,
     sources: Vec<String>,
     record_count: u32,
+    chunks: Vec<ChunkHeader>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ChunkHeader {
+    first_us: i64,
+    last_us: i64,
+    count: u32,
+    compressed_len: u32,
     record_sha256: String,
+}
+
+struct Chunk {
+    header: ChunkHeader,
+    offset: usize,
 }
 
 /// One recorded occurrence. Body and source IDs index this archive's catalog.
@@ -174,12 +190,27 @@ pub fn encode(archives: &[LegacyAspectArchive]) -> Result<Vec<u8>, LegacyAspectE
     if records.windows(2).any(|w| w[0] == w[1]) {
         return Err(LegacyAspectError::Invalid("duplicate compact occurrence"));
     }
-    let mut raw = Vec::with_capacity(count * WIDTH);
-    for record in &records {
-        write_record(record, &mut raw);
+    let mut chunks = Vec::new();
+    let mut payload = Vec::new();
+    for group in records.chunks(CHUNK_RECORDS) {
+        let mut raw = Vec::with_capacity(group.len() * WIDTH);
+        for record in group {
+            write_record(record, &mut raw);
+        }
+        let mut gzip = GzEncoder::new(Vec::new(), Compression::default());
+        gzip.write_all(&raw)?;
+        let compressed = gzip.finish()?;
+        chunks.push(ChunkHeader {
+            first_us: group.first().expect("nonempty chunk").timestamp_us,
+            last_us: group.last().expect("nonempty chunk").timestamp_us,
+            count: group.len() as u32,
+            compressed_len: compressed.len() as u32,
+            record_sha256: hash(&raw),
+        });
+        payload.extend_from_slice(&compressed);
     }
     let header = Header {
-        format: "VSE-AS01".into(),
+        format: "VSE-AS02".into(),
         time_interpretation: "assumed_utc_posix".into(),
         coverage_certified: false,
         accuracy_verified: false,
@@ -191,32 +222,31 @@ pub fn encode(archives: &[LegacyAspectArchive]) -> Result<Vec<u8>, LegacyAspectE
             .map(|a| a.verified_sha256().to_owned())
             .collect(),
         record_count: count as u32,
-        record_sha256: hash(&raw),
+        chunks,
     };
     let header_bytes = serde_json::to_vec(&header)?;
     if header_bytes.len() > MAX_HEADER {
         return Err(LegacyAspectError::Invalid("compact header too large"));
     }
-    let mut gzip = GzEncoder::new(Vec::new(), Compression::default());
-    gzip.write_all(&raw)?;
-    let compressed = gzip.finish()?;
-    let mut result = Vec::with_capacity(12 + header_bytes.len() + compressed.len());
+    let mut result = Vec::with_capacity(12 + header_bytes.len() + payload.len());
     result.extend_from_slice(MAGIC);
     result.extend_from_slice(&(header_bytes.len() as u32).to_le_bytes());
     result.extend_from_slice(&header_bytes);
-    result.extend_from_slice(&compressed);
+    result.extend_from_slice(&payload);
     if result.len() as u64 > MAX_FILE {
         return Err(LegacyAspectError::Invalid("compact archive too large"));
     }
     Ok(result)
 }
 
-/// An immutable verified compact snapshot, held in memory for indexed queries.
+/// A digest-authenticated compressed snapshot with on-demand chunk decoding.
 pub struct CompactAspectArchive {
     sha256: String,
     bodies: Vec<String>,
     sources: Vec<String>,
-    records: Vec<CompactAspectOccurrence>,
+    bytes: Vec<u8>,
+    chunks: Vec<Chunk>,
+    count: usize,
 }
 
 impl CompactAspectArchive {
@@ -245,10 +275,10 @@ impl CompactAspectArchive {
         if hash(&bytes) != expected {
             return Err(LegacyAspectError::DigestMismatch);
         }
-        Self::from_verified_bytes(&bytes, expected.to_owned())
+        Self::from_verified_bytes(bytes, expected.to_owned())
     }
 
-    fn from_verified_bytes(bytes: &[u8], sha256: String) -> Result<Self, LegacyAspectError> {
+    fn from_verified_bytes(bytes: Vec<u8>, sha256: String) -> Result<Self, LegacyAspectError> {
         if bytes.len() < 12 || &bytes[..8] != MAGIC {
             return Err(LegacyAspectError::Invalid("invalid compact magic"));
         }
@@ -256,11 +286,11 @@ impl CompactAspectArchive {
         let end = 12_usize
             .checked_add(header_len)
             .ok_or(LegacyAspectError::Invalid("header overflow"))?;
-        if header_len == 0 || header_len > MAX_HEADER || end >= bytes.len() {
+        if header_len == 0 || header_len > MAX_HEADER || end > bytes.len() {
             return Err(LegacyAspectError::Invalid("invalid compact header length"));
         }
         let header: Header = serde_json::from_slice(&bytes[12..end])?;
-        if header.format != "VSE-AS01"
+        if header.format != "VSE-AS02"
             || header.time_interpretation != "assumed_utc_posix"
             || header.coverage_certified
             || header.accuracy_verified
@@ -270,7 +300,6 @@ impl CompactAspectArchive {
             || header.sources.len() > MAX_SOURCES
             || header.bodies.len() > MAX_BODIES
             || header.record_count as usize > MAX_RECORDS
-            || !valid_hash(&header.record_sha256)
             || header.sources.iter().any(|s| !valid_hash(s))
             || header.sources.windows(2).any(|w| w[0] >= w[1])
             || header.bodies.windows(2).any(|w| w[0] >= w[1])
@@ -281,39 +310,47 @@ impl CompactAspectArchive {
         {
             return Err(LegacyAspectError::Invalid("invalid compact metadata"));
         }
-        let expected_len = (header.record_count as usize)
-            .checked_mul(WIDTH)
-            .ok_or(LegacyAspectError::Invalid("record size overflow"))?;
-        let mut decoder = GzDecoder::new(Cursor::new(&bytes[end..]));
-        let mut raw = Vec::with_capacity(expected_len);
-        decoder
-            .by_ref()
-            .take(expected_len as u64 + 1)
-            .read_to_end(&mut raw)?;
-        if raw.len() != expected_len
-            || decoder.into_inner().position() as usize != bytes.len() - end
-            || hash(&raw) != header.record_sha256
-        {
-            return Err(LegacyAspectError::Invalid(
-                "invalid compact payload or trailing bytes",
-            ));
+        let mut offset = end;
+        let mut total = 0_usize;
+        let mut previous_last = None;
+        let mut chunks = Vec::with_capacity(header.chunks.len());
+        if header.chunks.len() > MAX_RECORDS.div_ceil(CHUNK_RECORDS) {
+            return Err(LegacyAspectError::Invalid("too many compact chunks"));
         }
-        let records: Vec<_> = raw.chunks_exact(WIDTH).map(read_record).collect();
-        if records.windows(2).any(|w| w[0] >= w[1])
-            || records.iter().any(|r| {
-                r.body_a_id >= r.body_b_id
-                    || usize::from(r.body_b_id) >= header.bodies.len()
-                    || usize::from(r.source_id) >= header.sources.len()
-                    || aspect_from_id(r.aspect_id).is_none()
-            })
-        {
-            return Err(LegacyAspectError::Invalid("invalid compact records"));
+        for h in header.chunks {
+            let count = h.count as usize;
+            if count == 0
+                || count > CHUNK_RECORDS
+                || h.compressed_len == 0
+                || h.first_us > h.last_us
+                || !valid_hash(&h.record_sha256)
+                || previous_last.is_some_and(|last| last > h.first_us)
+            {
+                return Err(LegacyAspectError::Invalid("invalid compact chunk index"));
+            }
+            previous_last = Some(h.last_us);
+            total = total
+                .checked_add(count)
+                .ok_or(LegacyAspectError::Invalid("count overflow"))?;
+            let next = offset
+                .checked_add(h.compressed_len as usize)
+                .ok_or(LegacyAspectError::Invalid("chunk offset overflow"))?;
+            if next > bytes.len() {
+                return Err(LegacyAspectError::Invalid("truncated compact chunk"));
+            }
+            chunks.push(Chunk { header: h, offset });
+            offset = next;
+        }
+        if total != header.record_count as usize || offset != bytes.len() {
+            return Err(LegacyAspectError::Invalid("invalid compact chunk lengths"));
         }
         Ok(Self {
             sha256,
             bodies: header.bodies,
             sources: header.sources,
-            records,
+            bytes,
+            chunks,
+            count: total,
         })
     }
 
@@ -327,10 +364,10 @@ impl CompactAspectArchive {
         &self.sources
     }
     pub fn len(&self) -> usize {
-        self.records.len()
+        self.count
     }
     pub fn is_empty(&self) -> bool {
-        self.records.is_empty()
+        self.count == 0
     }
     /// A successful parse never certifies astronomical coverage.
     pub fn coverage_certified(&self) -> bool {
@@ -342,19 +379,59 @@ impl CompactAspectArchive {
         &self,
         start: i64,
         end: i64,
-    ) -> Result<&[CompactAspectOccurrence], LegacyAspectError> {
+    ) -> Result<Vec<CompactAspectOccurrence>, LegacyAspectError> {
         if start >= end {
             return Err(LegacyAspectError::Invalid(
                 "empty or reversed query interval",
             ));
         }
-        let a = self.records.partition_point(|r| r.timestamp_us < start);
-        let b = self.records.partition_point(|r| r.timestamp_us < end);
-        if b - a > MAX_QUERY {
-            return Err(LegacyAspectError::Invalid(
-                "compact query exceeds 100000 occurrences",
-            ));
+        let a = self.chunks.partition_point(|c| c.header.last_us < start);
+        let b = self.chunks.partition_point(|c| c.header.first_us < end);
+        let mut result = Vec::new();
+        let mut previous = None;
+        for chunk in &self.chunks[a..b.max(a)] {
+            let h = &chunk.header;
+            let expected_len = h.count as usize * WIDTH;
+            let compressed = &self.bytes[chunk.offset..chunk.offset + h.compressed_len as usize];
+            let mut decoder = GzDecoder::new(Cursor::new(compressed));
+            let mut raw = Vec::with_capacity(expected_len);
+            decoder
+                .by_ref()
+                .take(expected_len as u64 + 1)
+                .read_to_end(&mut raw)?;
+            if raw.len() != expected_len
+                || decoder.into_inner().position() as usize != compressed.len()
+                || hash(&raw) != h.record_sha256
+            {
+                return Err(LegacyAspectError::Invalid("invalid compact chunk payload"));
+            }
+            let records: Vec<_> = raw.chunks_exact(WIDTH).map(read_record).collect();
+            if records.first().map(|r| r.timestamp_us) != Some(h.first_us)
+                || records.last().map(|r| r.timestamp_us) != Some(h.last_us)
+                || records.windows(2).any(|w| w[0] >= w[1])
+                || previous.is_some_and(|r| r >= records[0])
+                || records.iter().any(|r| {
+                    r.body_a_id >= r.body_b_id
+                        || usize::from(r.body_b_id) >= self.bodies.len()
+                        || usize::from(r.source_id) >= self.sources.len()
+                        || aspect_from_id(r.aspect_id).is_none()
+                })
+            {
+                return Err(LegacyAspectError::Invalid("invalid compact records"));
+            }
+            previous = records.last().copied();
+            for record in records
+                .into_iter()
+                .filter(|r| r.timestamp_us >= start && r.timestamp_us < end)
+            {
+                if result.len() == MAX_QUERY {
+                    return Err(LegacyAspectError::Invalid(
+                        "compact query exceeds 100000 occurrences",
+                    ));
+                }
+                result.push(record);
+            }
         }
-        Ok(&self.records[a..b])
+        Ok(result)
     }
 }

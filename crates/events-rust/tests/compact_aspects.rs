@@ -61,10 +61,11 @@ fn mutate_records(bytes: &[u8], change: impl FnOnce(&mut Vec<u8>)) -> Vec<u8> {
         .read_to_end(&mut raw)
         .unwrap();
     change(&mut raw);
-    header["record_sha256"] = digest(&raw).into();
+    header["chunks"][0]["record_sha256"] = digest(&raw).into();
     let mut gzip = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
     gzip.write_all(&raw).unwrap();
     let compressed = gzip.finish().unwrap();
+    header["chunks"][0]["compressed_len"] = compressed.len().into();
     let h = serde_json::to_vec(&header).unwrap();
     let mut result = Vec::from(&bytes[..8]);
     result.extend_from_slice(&(h.len() as u32).to_le_bytes());
@@ -127,7 +128,7 @@ fn rejects_mutated_metadata_gzip_trailing_bytes_and_truncation() {
     for modified in [
         mutate_header(&data, |h| h["coverage_certified"] = true.into()),
         mutate_header(&data, |h| h["record_count"] = 6_000_001.into()),
-        mutate_header(&data, |h| h["record_sha256"] = "0".repeat(64).into()),
+        mutate_header(&data, |h| h["chunks"][0]["record_sha256"] = "bad".into()),
         mutate_header(&data, |h| {
             h["sources"] = serde_json::json!(["0".repeat(64), "0".repeat(64)])
         }),
@@ -138,7 +139,8 @@ fn rejects_mutated_metadata_gzip_trailing_bytes_and_truncation() {
         },
         data[..data.len() - 1].to_vec(),
     ] {
-        assert!(open(&modified, true).is_err());
+        let opened = open(&modified, true);
+        assert!(opened.is_err() || opened.unwrap().between(i64::MIN, i64::MAX).is_err());
     }
 }
 
@@ -161,6 +163,57 @@ fn rejects_invalid_indices_unsorted_records_and_duplicate_rows_even_when_rehashe
             r[19..38].copy_from_slice(&first);
         }),
     ] {
-        assert!(open(&modified, true).is_err());
+        let opened = open(&modified, true);
+        assert!(opened.is_err() || opened.unwrap().between(i64::MIN, i64::MAX).is_err());
     }
+}
+
+#[test]
+fn decodes_only_requested_chunks_and_validates_corruption_on_access() {
+    let times: Vec<_> = (0..2050)
+        .map(|n| format!("1970-01-01 00:{:02}:{:02}", n / 60, n % 60))
+        .collect();
+    let value = serde_json::json!([{
+        "aspetto":"congiunzione", "elA":"Sun", "elB":"Moon",
+        "dataIngresso":"1969-12-31 23:59:59", "dataUscita":"1970-01-01 01:00:00",
+        "dateEffettive":times
+    }]);
+    let data = encode(&[source(&serde_json::to_string(&value).unwrap())]).unwrap();
+    let archive = open(&data, true).unwrap();
+    assert_eq!(
+        archive.between(2_047_000_000, 2_049_000_000).unwrap().len(),
+        2
+    );
+    let header_len = u32::from_le_bytes(data[8..12].try_into().unwrap()) as usize;
+    let header: serde_json::Value = serde_json::from_slice(&data[12..12 + header_len]).unwrap();
+    assert_eq!(header["chunks"].as_array().unwrap().len(), 2);
+    let first_len = header["chunks"][0]["compressed_len"].as_u64().unwrap() as usize;
+    let mut corrupt = data.clone();
+    let second_end = 12
+        + header_len
+        + first_len
+        + header["chunks"][1]["compressed_len"].as_u64().unwrap() as usize;
+    corrupt[second_end - 1] ^= 0x80;
+    let archive = open(&corrupt, true).unwrap();
+    assert_eq!(archive.between(0, 1).unwrap().len(), 1);
+    assert!(archive.between(2_048_000_000, 2_049_000_000).is_err());
+}
+
+#[test]
+fn equal_timestamps_across_chunk_boundary_are_not_lost() {
+    let value: Vec<_> = (0..65)
+        .flat_map(|a| ((a + 1)..65).map(move |b| (a, b)))
+        .take(2050)
+        .map(|(a, b)| {
+            serde_json::json!({
+                "aspetto":"congiunzione", "elA":format!("Body{a:02}"), "elB":format!("Body{b:02}"),
+                "dataIngresso":"1969-12-31 23:59:59", "dataUscita":"1970-01-01 00:00:01",
+                "dateEffettive":["1970-01-01 00:00:00"]
+            })
+        })
+        .collect();
+    let data = encode(&[source(&serde_json::to_string(&value).unwrap())]).unwrap();
+    let archive = open(&data, true).unwrap();
+    assert_eq!(archive.between(0, 1).unwrap().len(), 2050);
+    assert!(archive.between(1, 2).unwrap().is_empty());
 }

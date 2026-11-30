@@ -96,10 +96,11 @@ class WheelContentsPolicyTests(unittest.TestCase):
                 inspect_wheel_contents(wheel)
 
     def test_renamed_compact_magic_is_rejected(self):
-        with tempfile.TemporaryDirectory() as folder:
-            wheel = self.wheel(Path(folder), [("virgostars_events/snapshot.bin", b"VSE-AS01" + b"\x00" * 32)])
-            with self.assertRaisesRegex(ValueError, "renamed VSE-AS01"):
-                inspect_wheel_contents(wheel)
+        for magic in (b"VSE-AS01", b"VSE-AS02"):
+            with self.subTest(magic=magic), tempfile.TemporaryDirectory() as folder:
+                wheel = self.wheel(Path(folder), [("virgostars_events/snapshot.bin", magic + b"\x00" * 32)])
+                with self.assertRaisesRegex(ValueError, "renamed compact aspect"):
+                    inspect_wheel_contents(wheel)
 
     def test_excessive_member_count_fails_before_reading_zip_members(self):
         with tempfile.TemporaryDirectory() as folder:

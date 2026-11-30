@@ -107,7 +107,7 @@ fn all_owner_occurrences_roundtrip_with_source_provenance() {
         .chain(std::iter::once((start(2201), i64::MAX)))
     {
         let actual = compact.between(lo, hi).unwrap();
-        assert_eq!(actual, &expected_records[offset..offset + actual.len()]);
+        assert_eq!(actual, expected_records[offset..offset + actual.len()]);
         offset += actual.len();
     }
     assert_eq!(offset, expected_records.len());
