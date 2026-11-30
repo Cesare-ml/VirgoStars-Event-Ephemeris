@@ -36,6 +36,11 @@ identify a missing 1993 Uranus–Neptune conjunction and compare selected time-s
 The [1993 recovery experiment](docs/OUTER_CONJUNCTION_RECOVERY_1993_2026-11-30.md)
 records three bounded model-dependent candidates; they are not packaged events.
 
+[C1 development conventions](docs/EVENT_CONVENTIONS_C1_2026-12-01.md) define TT
+brackets and explicit body targets for new candidates. The [Uranus–Neptune TT
+experiment](docs/OUTER_TT_RECOVERY_2026-12-01.md) and [Chiron ensemble](docs/CHIRON_GAUSSIAN_ENSEMBLE_2026-12-01.md)
+remain unreviewed and do not certify or package a dataset.
+
 The [local recovery notes](docs/LEGACY_ASPECT_RECOVERY_2018_2026-11-29.md) describe additional 2018 candidates from other orb directories and a provenance-preserving staging tool. These candidates remain unreviewed and do not establish coverage.
 
 [Local 1919 and year-0000 experiments](docs/LEGACY_RECOVERY_1919_0000_2026-11-29.md) record candidate generation, sample reference comparisons and the remaining gaps; no reconstructed data is bundled or coverage certified.

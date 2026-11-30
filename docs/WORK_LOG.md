@@ -1,3 +1,26 @@
+## 2026-12-01 — TT convention and outer-planet/Chiron experiments
+
+Defined C1 development conventions: TT brackets, explicit DE441 system
+barycenters for Mars through Pluto, Earth-geocentric apparent ecliptic-of-date
+longitudes, target orientation, mathematical lunar points and explicit
+unknown historical UTC/UT1 provenance. C1 is not an implemented or approved
+package-data release. Local daily and half-day TT scans found the same 660
+Uranus–Neptune candidate brackets, including 338 in three aspect categories
+with no exact occurrences in the local archive. A preselected sample of 43
+had maximum 0.00684″ residual against Horizons in TT with the same DE441;
+this is not independent kernel validation or coverage certification. Three
+1993 system-barycenter brackets also overlapped Horizons after explicit
+UTC→TT conversion with the 1993 leap seconds.
+
+Sixty-four reproducibly seeded Gaussian MPC-covariance draws of Chiron were
+integrated with four PRS23 settings. At year 0000, the median absolute
+heliocentric longitude spread from nominal was 47.435°, and a single matched
+draw differed by 0.215° between the two tightest tolerances. The finite,
+assumed Gaussian ensemble is not a physical confidence interval; some
+trajectories have not converged numerically. No pre-675 Chiron event or
+dataset was certified or packaged. See [the TT recovery](OUTER_TT_RECOVERY_2026-12-01.md)
+and [the ensemble](CHIRON_GAUSSIAN_ENSEMBLE_2026-12-01.md).
+
 ## 2026-11-30 — Uranus–Neptune 1993 bounded recovery candidates
 
 Daily JPL center samples revealed three sign-changing conjunction brackets;
