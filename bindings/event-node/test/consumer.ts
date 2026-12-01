@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CPAL-1.0
 // Powered by VirgoStars — https://www.virgostars.it/
-import { VirgoStarsEvents, LegacyAspectArchive, LegacyAspectCollection, CompactAspectArchive, TtCandidateReport, type SynodSnapshot, type TtOuterPair,
+import { VirgoStarsEvents, LegacyAspectArchive, LegacyAspectCollection, CompactAspectArchive, TtCandidateReport, Chiron675Report, type SynodSnapshot, type TtOuterPair,
   type LegacyAspectResult, type LegacyAspectCollectionResult } from '../index';
 const reader = new VirgoStarsEvents('events.p0', '0'.repeat(64));
 const result: SynodSnapshot = reader.getSynodsAtMicros(0n);
@@ -38,3 +38,9 @@ else { const midpoint: 'candidate_midpoint' = screen.scope; const guard: 30 = sc
 // @ts-expect-error only documented directed angles are accepted.
 tt.betweenTtJd(2033492.4, 2033492.5, 45);
 tt.close();
+const chiron = new Chiron675Report('report.json','0'.repeat(64),{allowUnreviewed:true});
+const chironRows = chiron.betweenTtJd(1967598.5,1967601.5,{model:'ASTORB',body:'Moon',targetDegrees:60});
+const unreviewed: false = chironRows.coverage_certified; void unreviewed;
+// @ts-expect-error unsupported Chiron partner is rejected by the contract.
+chiron.betweenTtJd(1967598.5,1967601.5,{body:'Jupiter'});
+chiron.close();

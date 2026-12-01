@@ -33,6 +33,21 @@ embedded for three exact daily scan digests; other scans explicitly return
 `unreviewed_no_solar_flag` does not certify visibility, event accuracy or
 coverage. The full candidate scan is not bundled.
 
+In this source checkout, `Chiron675Report` also reads either of two **caller-supplied**
+research summaries for the first three days of 0675. It requires the exact
+supported SHA-256 and explicit `allow_unreviewed=True`. These are mixed-model
+three-hour candidate brackets in TT; they do not establish event accuracy,
+physical visibility or coverage. The summaries are not bundled or downloaded.
+
+```python
+from virgostars_events import Chiron675Report
+with Chiron675Report.open("local-refined-summary.json",
+        expected_sha256="e8a1951ced2e2d5297ef162be7fd2f64653d057906847fa363a781d974b7c89b",
+        allow_unreviewed=True) as report:
+    result = report.between_tt_jd(1967598.5, 1967601.5, model="MPCORB", body="Moon")
+    print(result["candidates"], result["coverage_certified"])
+```
+
 ```python
 from virgostars_events import TtCandidateReport
 with TtCandidateReport.open("local-report.json", expected_sha256="<64 hex digits>",

@@ -2,6 +2,8 @@
 
 For a subsequent saved-MPC-fit and more comparable two-integrator test, see
 [the MPC fit comparison](CHIRON_675_MPC_FIT_COMPARISON_2026-12-01.md).
+The source checkout additionally offers an explicitly unreviewed, caller-supplied
+[research report reader](CHIRON_675_REPORT_READER_2026-12-01.md).
 
 This is a research comparison, **not** a verified ephemeris or a stable event
 dataset. It investigates the first three days missing from the

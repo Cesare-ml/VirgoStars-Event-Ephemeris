@@ -2303,3 +2303,27 @@ audited; the derived report reproduced the same SHA-256. Windows
 tests and release build. Scientific event timing, fit uncertainty, pre-675
 coverage and historical source time scales remain open; no package or event
 dataset was published.
+
+## 2026-12-01 — Explicit reader for unreviewed 675 Chiron research reports
+
+From main `f92bdff9ab1d3bced58a515447be557ea206c28e`, added a Rust reader
+and thin Python and Node interfaces for two existing caller-supplied research
+summaries, pinned to their documented SHA-256 values. Explicit consent is
+required; queries use JD TT and return closed three-hour sign-change brackets
+intersecting a half-open interval. Output retains model and mixed-provider
+Earth-geocentric apparent ecliptic-of-date provenance, and explicitly denies
+certification of event accuracy and coverage. The summaries contain four and
+one model-specific candidates, respectively, and no dataset is bundled.
+Model disagreement, the untraced native file use, Chiron before 675 and
+historical source time scales remain unresolved; these are not validated events.
+See [CHIRON_675_REPORT_READER_2026-12-01.md](CHIRON_675_REPORT_READER_2026-12-01.md).
+
+Windows offline checks: `python tools/validate_rust.py` passed formatting,
+Clippy, workspace tests and release build; the ignored Chiron report test was
+also run explicitly against both pinned files. Node addon Clippy and release
+build passed, as did `node --test test/*.test.cjs` (18/18) and two tests of an
+offline-installed local npm tarball. Strict TypeScript consumer compilation
+passed. A wheel built from the source distribution and installed in a fresh
+virtual environment passed `python tools/validate_python_mvp.py` (71/71,
+no skips); validator tests passed 14/14. These checks do not certify scientific
+accuracy or completeness. No package or dataset was published.
