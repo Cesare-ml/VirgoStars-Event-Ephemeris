@@ -69,6 +69,25 @@ not physical illuminated bodies, and their correction pipeline need not be
 identical to a planet's. Never manufacture a discrete root for the continuous
 node-pair or apsis-pair opposition.
 
+## Provisional solar-disk quarantine
+
+For a physical target, a midpoint whose apparent center projects inside the
+nominal solar disk, within a 30″ heuristic band of its limb, or whose foreground/
+background relationship is indeterminate is **not eligible for approval from
+an angular residual threshold alone**. Mark the candidate for model and
+visibility review; do not silently substitute a different deflection formula.
+The guard band is a conservative screening choice, not a measured uncertainty.
+The [three-implementation comparison](OUTER_TT_PLANETARY_CROSSCHECK_2026-12-01.md)
+shows why: a 0.853″ residual at an occulted midpoint can still correspond to
+a numerical root more than six minutes from the original bracket.
+
+A midpoint outside the guard does not establish that the full root interval
+stays clear, nor does it certify an event. Review needs a provider-specific
+whole-bracket geometry check, applicable corrections, and a justified
+event-time tolerance before a dataset is promoted. Mathematical lunar points
+require their own convention; this physical-target screening cannot simply be
+applied to them.
+
 ## Aspect identity and provenance
 
 For each unordered pair of distinct bodies, compare both orientations of
