@@ -2276,3 +2276,30 @@ audit suites passed 7/7 and Node probes 2/2; Windows offline
 build. Only small project-generated summaries were committed; external raw
 responses, ephemeris data and third-party libraries remain local. No package
 or event dataset was published.
+
+## 2026-12-01 — Custom MPC fit and matched-observable 0675 comparison
+
+From main merge `c4a8bbd75d43142731ad98ad4bab5664df7a55b9`, replayed a
+SHA-checked saved MPC Chiron KEP fit in Miriade at the nine existing 0675 TT
+epochs and a 3-hour refinement, checking shared-epoch values and metadata.
+The saved MPC CAR state was also integrated with the separately installed
+ASSIST/REBOUND environment at `1e-21` and `1e-25`, using heliocentric
+light-time and four JD TT epochs. Comparing the same custom MPC fit in Miriade
+and ASSIST at the 0675 boundary gives +5.670350° in heliocentric astrometric
+J2000 longitude; the two local numerical settings differ by 0.000004055°.
+The services use different DE431/DE441 inputs, forces, CAR/KEP representations
+and possibly corrections. Agreement of two local settings is not convergence
+or a physical uncertainty bound, and the difference has no unique attributed
+cause. The custom and named MPCORB Miriade 675 longitudes differ by about 1°;
+their respective Moon-sextile candidate windows touch at a common endpoint.
+No source or event timestamp was modified. See
+[CHIRON_675_MPC_FIT_COMPARISON_2026-12-01.md](CHIRON_675_MPC_FIT_COMPARISON_2026-12-01.md).
+
+Actual checks: two local integration runs, three explicit IMCCE requests,
+four pinned heliocentric controls and all local provenance/position grids
+audited; the derived report reproduced the same SHA-256. Windows
+`python -m unittest discover -s tools -p 'test_*chiron_675*.py' -v` passed
+12/12, and offline `python tools/validate_rust.py` passed fmt, Clippy, workspace
+tests and release build. Scientific event timing, fit uncertainty, pre-675
+coverage and historical source time scales remain open; no package or event
+dataset was published.

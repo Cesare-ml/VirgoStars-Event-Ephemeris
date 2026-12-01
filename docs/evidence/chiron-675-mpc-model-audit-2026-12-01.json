@@ -1,0 +1,141 @@
+{
+  "accuracy_verified": false,
+  "coverage_certified": false,
+  "custom_coarse_brackets": [
+    {
+      "body": "Moon",
+      "directed_target_deg": 60,
+      "end_jd_tt": 1967599.5,
+      "end_residual_deg": -3.343723925885598,
+      "start_jd_tt": 1967599.0,
+      "start_residual_deg": 3.3291616508216464
+    }
+  ],
+  "custom_exact_grid_zeros": [],
+  "custom_refined_candidates": [
+    {
+      "body": "Moon",
+      "coarse_end_jd_tt": 1967599.5,
+      "coarse_start_jd_tt": 1967599.0,
+      "directed_target_deg": 60,
+      "exact_grid_zeros_jd_tt": [],
+      "refined_brackets": [
+        {
+          "end_jd_tt": 1967599.25,
+          "end_residual_deg": -0.012316441170383996,
+          "start_jd_tt": 1967599.125,
+          "start_residual_deg": 1.6571798794205677
+        }
+      ]
+    }
+  ],
+  "geocentric": "apparent ecliptic of date, as reported; model/frame conventions not fully reconciled",
+  "geocentric_comparisons": [
+    {
+      "custom_minus_astorb_deg": -10.704884036111082,
+      "custom_minus_mpcorb_deg": -1.008194786111062,
+      "jd_tt": 1967598.5,
+      "local_chiron_status": "provider_out_of_range"
+    },
+    {
+      "custom_minus_astorb_deg": -10.698813205555552,
+      "custom_minus_mpcorb_deg": -1.007654041666683,
+      "jd_tt": 1967599.0,
+      "local_chiron_status": "provider_out_of_range"
+    },
+    {
+      "custom_minus_astorb_deg": -10.692777380555526,
+      "custom_minus_mpcorb_deg": -1.0071169472221868,
+      "jd_tt": 1967599.5,
+      "local_chiron_status": "provider_out_of_range"
+    },
+    {
+      "custom_minus_astorb_deg": -10.686776775000055,
+      "custom_minus_mpcorb_deg": -1.006583522222229,
+      "jd_tt": 1967600.0,
+      "local_chiron_status": "provider_out_of_range"
+    },
+    {
+      "custom_minus_astorb_deg": -10.680811597222203,
+      "custom_minus_mpcorb_deg": -1.0060537888888916,
+      "jd_tt": 1967600.5,
+      "local_chiron_status": "provider_out_of_range"
+    },
+    {
+      "custom_minus_astorb_deg": -10.674882058333367,
+      "custom_minus_mpcorb_deg": -1.0055277583333577,
+      "jd_tt": 1967601.0,
+      "local_chiron_status": "provider_out_of_range"
+    },
+    {
+      "custom_minus_astorb_deg": -10.66898836666661,
+      "custom_minus_mpcorb_deg": -1.005005452777766,
+      "custom_minus_swiss_deg": 0.19333749436140124,
+      "jd_tt": 1967601.5,
+      "local_chiron_status": "returned"
+    },
+    {
+      "custom_minus_astorb_deg": -10.663130716666672,
+      "custom_minus_mpcorb_deg": -1.0044868833332998,
+      "custom_minus_swiss_deg": 0.19323924404579884,
+      "jd_tt": 1967602.0,
+      "local_chiron_status": "returned"
+    },
+    {
+      "custom_minus_astorb_deg": -10.657309313888845,
+      "custom_minus_mpcorb_deg": -1.003972069444444,
+      "custom_minus_swiss_deg": 0.19314172045233136,
+      "jd_tt": 1967602.5,
+      "local_chiron_status": "returned"
+    }
+  ],
+  "heliocentric": "astrometric ecliptic J2000 longitude",
+  "heliocentric_comparisons": [
+    {
+      "assist_e21_minus_e25_deg": 0.0,
+      "assist_e25_minus_miriade_deg": 4.748560513689881e-07,
+      "jd_tt": 2461200.5,
+      "year": "2026"
+    },
+    {
+      "assist_e21_minus_e25_deg": 0.0,
+      "assist_e25_minus_miriade_deg": 8.282747353405284e-05,
+      "jd_tt": 2451544.5,
+      "year": "2000"
+    },
+    {
+      "assist_e21_minus_e25_deg": -3.419131644477602e-11,
+      "assist_e25_minus_miriade_deg": -0.0015083278628367225,
+      "jd_tt": 2341972.5,
+      "year": "1700"
+    },
+    {
+      "assist_e21_minus_e25_deg": 4.054642317896651e-06,
+      "assist_e25_minus_miriade_deg": 5.670350023411288,
+      "jd_tt": 1967601.5,
+      "year": "0675"
+    }
+  ],
+  "input_sha256": {
+    "astorb": "ca52508dde3d64618cf5d659459eb751fece32656c09d52537a4d9ed575f3bd4",
+    "custom_fine": "26c889197dd336d8e9fb33833ba52eb68259c2ad9479879a6358251b6914a35e",
+    "custom_geo": "b2dfa4f224b832ae2120508fbcd7b391d52fc99b7cda4979a4aeda635ee11cbe",
+    "custom_helio": "bfc103721291a7f38fee43a88fb14705d1e74ffc0ce81611d5ca7a16e9a50faf",
+    "helio_1700": "176599d0f03f56f5407ba4339b49e3e1e98254deb062fe96fe1612090e6d3f3a",
+    "helio_2000": "cc2bbe001cdd9670d7dd6b7e8c3d424f051824b99bb38b008df1178846b6531a",
+    "helio_2026": "4e3116741870e9fc8aca3d97ddebbb91eb94be7e1bf018cb95524823ba1c80d3",
+    "light_e21": "21120707ab8cae9b92c369872c0c2516addf92c7949676af6061deab2b7831d0",
+    "light_e25": "e76aaa6848351e2fba12656300c2e3d2cf2a96620f68719afaadfb84d2935554",
+    "mpc": "44ec8cf24ce859f812929843790b889ce1524c5189b1dbc3b54c75e29a95eed1",
+    "mpcorb": "d4b51c0ead6dc9ebecc4ec80adc9f52455cb1ce8794041d48f4ac4a1c7342108",
+    "partners": "d94b3e78bff822d9fd994dd3c560c87cdf3163a754347747adab579e554fdab9",
+    "partners_fine": "c78e2bae429d69fab6859263512e558a535ccb2ad2c67436ab0875438d12b55e",
+    "swiss": "71046a8a0e54aa1b6f9682dccf2485501d50d927e903d642bd1eb2d3a17a9928",
+    "target": "95dca6805afc4a4b80fba92a1c12eea55b65a3e3685c7153418f6bdcbd22d95b"
+  },
+  "kind": "CHIRON_675_MPC_FIT_AND_PROPAGATOR_DIAGNOSTIC_NOT_VALIDATION",
+  "limitations": "Same-service fit comparison and different-integrator same-fit comparison; DE431/DE441, forces, initial representations and corrections differ. No exact event-time, coverage or physical uncertainty validation.",
+  "mpc_fit_epoch_jd_tt": 2461200.5,
+  "safe_to_import": false,
+  "time_scale": "TT"
+}
