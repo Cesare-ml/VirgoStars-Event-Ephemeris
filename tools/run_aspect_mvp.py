@@ -17,7 +17,7 @@ import sys
 import tempfile
 import time
 
-from verify_aspect_mvp_dataset import Dataset, STATUS, TICKS
+from verify_aspect_mvp_dataset import FULL_RANGES, Dataset, STATUS, TICKS
 
 TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parent
@@ -330,21 +330,8 @@ def checkout_identity():
             "runner_sha256": digest(Path(__file__))}
 
 
-def run(args, work, runner):
-    primary = scan(args, args.root, "tt-3h", "3", runner)
-    fine = scan(args, args.root, "tt-90min", "1.5", runner)
-    reference_native = args.reference_module.parent / "native" / "virgostars_ephemeris.node"
-    if not args.reference_module.is_file() or not reference_native.is_file():
-        raise ValueError(f"Build the existing VirgoStars-Ephemeris reference addon at {reference_native}")
-    python, packages = prepare_python(work, args.review_python, runner)
-    partial_args = [] if (args.start_year, args.end_year) == (0, 2200) else ["--allow-partial"]
-    reference_hashes = {"reference_module_sha256": digest(args.reference_module),
-                        "reference_native_sha256": digest(reference_native)}
-    identity = {"primary": primary.digest, "fine": fine.digest, "python": str(python),
-                "review_versions": packages, **reference_hashes, **checkout_identity()}
-    job = work / hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:20]
-    job.mkdir(exist_ok=True)
-
+def review_aspects(args, job, runner, primary, fine, python, reference_hashes):
+    partial_args = [] if (args.start_year, args.end_year) in FULL_RANGES else ["--allow-partial"]
     audit_expected = {"kind": "VSE-TT01_STRUCTURAL_AUDIT", "manifest_sha256": primary.digest,
                       "kernel_sha256": args.kernel_sha256, "time_scale": "TT"}
     def audit_findings(report):
@@ -372,42 +359,60 @@ def run(args, work, runner):
 
     def reference_step(attempt):
         path = attempt / "reference.json"
+        matched_frame = args.end_year > 2200 or getattr(args, "extended", False)
+        frame_args = ["--direct-obliquity"] if matched_frame else []
         code = runner.command("independent reference samples", python, TOOLS / "check_aspect_mvp_reference.py",
                               "--audit", audit_path, "--audit-sha256", reference_expected["audit_sha256"],
                               "--reference-module", args.reference_module, "--kernel", args.kernel,
-                              "--kernel-sha256", args.kernel_sha256, "--report", path, allowed=(0, 1))
+                              "--kernel-sha256", args.kernel_sha256, "--report", path, *frame_args, allowed=(0, 1))
         verify_report(path, reference_expected, reference_findings, code)
         return {"report": path}
 
     reference_path = checkpoint(job, "reference-checkpoint", reference_step, runner)["report"]
     reference = verify_report(reference_path, reference_expected, reference_findings)
-    bundles = checkpoint(job, "bundles-checkpoint",
-                         lambda attempt: make_bundles(attempt, primary, python, work / "cargo-target",
-                                                      bool(partial_args), runner),
-                         runner)
     findings = {"grid_differences": audit_findings(audit)[0],
                 "independent_reference_differences": reference["outside_limits"],
                 "independent_solar_reviews": reference["solar_review"],
                 "recorded_solar_reviews": audit["solar_review"], "near_tangencies": audit["near_tangency"]}
-    pending = any(findings.values())
+    return {"records": audit["records"], "reference_samples": reference["sample_count"], "findings": findings,
+            "audit_report": str(audit_path), "reference_report": str(reference_path)}
+
+
+def run(args, work, runner):
+    primary = scan(args, args.root, "tt-3h", "3", runner)
+    fine = scan(args, args.root, "tt-90min", "1.5", runner)
+    reference_native = args.reference_module.parent / "native" / "virgostars_ephemeris.node"
+    if not args.reference_module.is_file() or not reference_native.is_file():
+        raise ValueError(f"Build the existing VirgoStars-Ephemeris reference addon at {reference_native}")
+    python, packages = prepare_python(work, args.review_python, runner)
+    reference_hashes = {"reference_module_sha256": digest(args.reference_module),
+                        "reference_native_sha256": digest(reference_native)}
+    identity = {"primary": primary.digest, "fine": fine.digest, "python": str(python),
+                "review_versions": packages, **reference_hashes, **checkout_identity()}
+    job = work / hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:20]
+    job.mkdir(exist_ok=True)
+
+    review = review_aspects(args, job, runner, primary, fine, python, reference_hashes)
+    bundles = checkpoint(job, "bundles-checkpoint",
+                         lambda attempt: make_bundles(attempt, primary, python, work / "cargo-target",
+                                                      (args.start_year, args.end_year) not in FULL_RANGES, runner),
+                         runner)
+    pending = any(review["findings"].values())
     result = {
         "state": "review_required" if pending else "checks_passed", **STATUS,
-        "start_year": args.start_year, "end_year": args.end_year, "records": audit["records"],
-        "reference_samples": reference["sample_count"], "findings": findings,
-        "inputs": identity, "audit_report": str(audit_path), "reference_report": str(reference_path),
+        "start_year": args.start_year, "end_year": args.end_year, **review, "inputs": identity,
         "local_bundles": {key: str(path) for key, path in bundles.items()},
     }
     summary = job / "summary.json"
     write_json(summary, result)
-    runner.log(f"Finished {args.end_year - args.start_year + 1} years with {audit['records']} records. {result['state']}")
+    runner.log(f"Finished {args.end_year - args.start_year + 1} years with {review['records']} records. {result['state']}")
     runner.log(f"Summary and artifact paths: {summary}")
     return 2 if pending else 0
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    root = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "VirgoStars" / "AspectMVP"
-    parser.add_argument("--root", type=Path, default=root, help="directory containing tt-3h and tt-90min")
+    parser.add_argument("--root", type=Path, help="directory containing tt-3h and tt-90min")
     parser.add_argument("--backend", type=Path, default=DEFAULT_BACKEND)
     parser.add_argument("--kernel", type=Path, default=DEFAULT_KERNEL)
     parser.add_argument("--kernel-sha256", default=DEFAULT_KERNEL_SHA)
@@ -418,8 +423,11 @@ def main(argv=None):
     parser.add_argument("--end-year", type=int, default=2200)
     parser.add_argument("--status", action="store_true", help="read checkpoint progress only")
     args = parser.parse_args(argv)
-    if not 0 <= args.start_year <= args.end_year <= 2200 or not 1 <= args.jobs <= 16:
+    if not 0 <= args.start_year <= args.end_year <= 5000 or not 1 <= args.jobs <= 16:
         parser.error("invalid year range or worker count")
+    if args.root is None:
+        name = "AspectMVP5000" if args.end_year > 2200 else "AspectMVP"
+        args.root = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "VirgoStars" / name
     args.root = args.root.resolve()
     if args.status:
         status(args.root, args.start_year, args.end_year)

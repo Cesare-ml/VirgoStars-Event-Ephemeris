@@ -119,3 +119,68 @@ fn rejects_a_tampered_shard_and_inconsistent_series() {
         .between(january1(0), january1(1), None, None)
         .is_err());
 }
+
+#[test]
+fn filters_motion_families_in_astronomical_year_5000() {
+    let dir = tempfile::tempdir().unwrap();
+    let hash = fixture(dir.path(), 2);
+    let mut manifest: Value =
+        serde_json::from_slice(&std::fs::read(dir.path().join("manifest.json")).unwrap()).unwrap();
+    let tick = 512_510_161;
+    let anchor = ((january1(5000) - january1(0)) as i64) * 8_640_000 + tick;
+    let shard = year(
+        dir.path(),
+        5000,
+        json!([
+            [tick, 50, 5, 6, 0, anchor],
+            [tick + 100, 50, 5, 5, 1, -22_500_000],
+            [tick + 200, 50, 5, 6, 1, anchor],
+            [tick + 300, 50, 5, 6, 2, anchor],
+            [tick + 400, 50, 5, 6, 3, anchor],
+        ]),
+    );
+    manifest["format"] = "VSE-TE02".into();
+    manifest["start_year"] = 5000.into();
+    manifest["end_year"] = 5000.into();
+    manifest["years"] = json!([shard]);
+    let bytes = serde_json::to_vec(&manifest).unwrap();
+    std::fs::write(dir.path().join("manifest.json"), &bytes).unwrap();
+    assert!(TtEventDataset::open(dir.path(), &hash, true).is_err());
+    let reader = TtEventDataset::open(dir.path(), &sha(&bytes), true).unwrap();
+    let peaks = reader
+        .between(
+            january1(5000),
+            january1(5001),
+            Some("Jupiter"),
+            Some(TtEventFamily::SpeedPeak),
+        )
+        .unwrap();
+    assert_eq!(peaks.len(), 1);
+    assert!(matches!(peaks[0].details, TtEventDetails::SpeedPeak {
+        direction: "retrograde",
+        speed_degrees_per_day,
+    } if speed_degrees_per_day == -0.0225));
+    let phases = reader
+        .between(
+            january1(5000),
+            january1(5001),
+            None,
+            Some(TtEventFamily::LatitudeSynodPhase),
+        )
+        .unwrap();
+    assert_eq!(phases.len(), 4);
+    for (row, expected) in phases.iter().zip(["D1", "R2", "R3", "D4"]) {
+        assert!(matches!(row.details, TtEventDetails::LatitudeSynodPhase {
+            phase,
+            cycle_start_jd_tt,
+        } if phase == expected && cycle_start_jd_tt == phases[0].start_jd_tt));
+    }
+    let report: Value = serde_json::from_str(&reader.verify_all_json().unwrap()).unwrap();
+    assert_eq!(report["families"]["speed_peak"], 1);
+    assert_eq!(report["families"]["latitude_synod_phase"], 4);
+
+    manifest["format"] = "VSE-TE01".into();
+    let legacy_bytes = serde_json::to_vec(&manifest).unwrap();
+    std::fs::write(dir.path().join("manifest.json"), &legacy_bytes).unwrap();
+    assert!(TtEventDataset::open(dir.path(), &sha(&legacy_bytes), true).is_err());
+}

@@ -17,6 +17,8 @@ const { BODIES, TARGETS, OPPOSITIONS, DAY, january1, scanYear, swissProvider } =
 const FORMAT = 'VSE-TT01';
 const MAX_ROWS = 50_000;
 const MAX_SHARD = 512 * 1024;
+const MAX_MANIFEST = 1024 * 1024;
+const LAST_YEAR = 5000;
 const HEADER = 44;
 const RECORD = 8;
 const SHA = /^[a-f0-9]{64}$/;
@@ -143,8 +145,8 @@ function argumentsFor(args) {
   if (!SHA.test(values['kernel-sha256'] ?? '') || path.basename(values.kernel).toLowerCase() !== 'de441.eph') {
     throw new Error('provide the SHA-256 of the classic de441.eph file');
   }
-  const first = integer(values['start-year'], 0, 2200, 'start year');
-  const last = integer(values['end-year'], first, 2200, 'end year');
+  const first = integer(values['start-year'], 0, LAST_YEAR, 'start year');
+  const last = integer(values['end-year'], first, LAST_YEAR, 'end year');
   if (!['3', '1.5'].includes(values['step-hours'])) throw new Error('--step-hours must be 3 or 1.5');
   return { ...values, first, last, step: DAY * Number(values['step-hours']) / 24,
     jobs: integer(values.jobs, 1, 16, 'jobs') };
@@ -195,7 +197,7 @@ async function runWorkers(task, years, jobs, progress) {
 async function main(args) {
   const cli = argumentsFor(args);
   if (cli === null) {
-    console.log('node tools/generate_aspect_mvp.cjs --backend ABS_PACKAGE_JSON --kernel ABS_DE441_EPH --kernel-sha256 HEX --output-dir ABS_DIRECTORY [--jobs 4] [--start-year 0] [--end-year 2200] [--step-hours 3|1.5]');
+    console.log('node tools/generate_aspect_mvp.cjs --backend ABS_PACKAGE_JSON --kernel ABS_DE441_EPH --kernel-sha256 HEX --output-dir ABS_DIRECTORY [--jobs 4] [--start-year 0] [--end-year 2200 (maximum 5000)] [--step-hours 3|1.5]');
     return;
   }
   const backend = fs.realpathSync(cli.backend);
@@ -244,7 +246,7 @@ async function main(args) {
     years: years.map(year => inspectShard(path.join(output, shardName(year)), year, runSha)),
   };
   const bytes = json(manifest);
-  retainOrWrite(path.join(output, 'manifest.json'), bytes, 512 * 1024);
+  retainOrWrite(path.join(output, 'manifest.json'), bytes, MAX_MANIFEST);
   console.log(`Saved ${manifest.years.reduce((total, entry) => total + entry.count, 0)} records. Manifest SHA-256: ${sha(bytes)}`);
 }
 

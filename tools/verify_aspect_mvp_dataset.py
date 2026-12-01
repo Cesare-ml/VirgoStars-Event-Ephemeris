@@ -30,6 +30,8 @@ SHA = re.compile(r"[a-f0-9]{64}\Z")
 HEADER = struct.Struct("<8s32sHH")
 RECORD = struct.Struct("<IBBBB")
 MAX_SHARD = 512 * 1024
+MAX_MANIFEST = 1024 * 1024
+FULL_RANGES = {(0, 2200), (0, 5000)}
 MAX_COUNT = 50_000
 
 
@@ -54,13 +56,13 @@ class Dataset:
 
     @classmethod
     def open(cls, directory, digest, allow_partial=False):
-        manifest = parsed(pinned(directory / "manifest.json", digest, 512 * 1024))
+        manifest = parsed(pinned(directory / "manifest.json", digest, MAX_MANIFEST))
         if set(manifest) != {"format", "run_sha256", "years"} or manifest["format"] != FORMAT:
             raise ValueError("invalid manifest")
         run = parsed(pinned(directory / "run.json", manifest["run_sha256"], 16 * 1024))
         first, last = run["start_year"], run["end_year"]
-        if (type(first) is not int or type(last) is not int or not 0 <= first <= last <= 2200
-                or not allow_partial and (first, last) != (0, 2200)
+        if (type(first) is not int or type(last) is not int or not 0 <= first <= last <= 5000
+                or not allow_partial and (first, last) not in FULL_RANGES
                 or run["format"] != FORMAT or run["time_scale"] != "TT"
                 or run["bodies"] != list(BODIES) or run["targets_degrees"] != list(TARGETS)
                 or run["continuous_oppositions"] != [list(pair) for pair in CONTINUOUS]
@@ -222,7 +224,7 @@ def verify(dataset, fine=None):
             # First unobscured crossing for each directed pair/angle in each
             # chronological fifth. Select before evaluating the reference.
             if not code & 8:
-                key = min(year // 440, 4), a, b, angle
+                key = min((year - first) * 5 // max(1, last - first), 4), a, b, angle
                 if key not in samples:
                     samples[key] = {"year": year, **event(year, row)}
         if fine:
@@ -262,7 +264,7 @@ def stage(dataset, output):
     output.parent.mkdir(parents=True, exist_ok=True)
     output.mkdir()
     for name, digest, limit in (
-        ("manifest.json", dataset.digest, 512 * 1024),
+        ("manifest.json", dataset.digest, MAX_MANIFEST),
         ("run.json", dataset.manifest["run_sha256"], 16 * 1024),
     ):
         with (output / name).open("xb") as file:

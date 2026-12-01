@@ -17,6 +17,7 @@ const HEADER: usize = 44;
 const WIDTH: usize = 8;
 const DAY: u32 = 8_640_000;
 const MAX_SHARD: usize = 512 * 1024;
+const MAX_MANIFEST: usize = 1024 * 1024;
 const MAX_ROWS: usize = 50_000;
 const MAX_QUERY: usize = 10_000;
 const TARGETS: [u16; 8] = [0, 60, 90, 120, 180, 240, 270, 300];
@@ -154,7 +155,7 @@ fn check_run(run: &Run, manifest: &Manifest) -> Result<(), String> {
         || run.format != FORMAT
         || run.time_scale != "TT"
         || run.start_year > run.end_year
-        || run.end_year > 2200
+        || run.end_year > 5000
         || ![DAY / 8, DAY / 16].contains(&run.step_centiseconds)
         || run.bodies.iter().map(String::as_str).ne(BODIES)
         || run.targets_degrees != TARGETS
@@ -252,7 +253,7 @@ impl TtAspectDataset {
             return Err("explicit consent to unreviewed candidate data is required".into());
         }
         let dir = dir.as_ref().canonicalize().map_err(|e| e.to_string())?;
-        let bytes = read_pinned(&dir.join("manifest.json"), expected_sha256, 512 * 1024)?;
+        let bytes = read_pinned(&dir.join("manifest.json"), expected_sha256, MAX_MANIFEST)?;
         let manifest: Manifest = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
         let bytes = read_pinned(&dir.join("run.json"), &manifest.run_sha256, 16 * 1024)?;
         let run = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;

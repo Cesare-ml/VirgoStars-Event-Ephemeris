@@ -1,6 +1,6 @@
 # Catalogo TT degli eventi MVP
 
-Il catalogo copre gli anni astronomici **0000–2200 inclusi** nel calendario
+La release 1.0.0 copre gli anni astronomici **0000–2200 inclusi** nel calendario
 gregoriano prolettico. Le date sono intervalli in giorno giuliano **TT**.
 Si usano longitudini geocentriche apparenti sull'eclittica di data per
 i corpi fisici e punti lunari osculanti per nodi e apsidi. Ogni intervallo
@@ -22,6 +22,37 @@ backend/routines/correggi-tabella-aspetti.js del backend VirgoStars.
 Il catalogo conserva anche le inversioni fuori dalla retrogradazione
 principale nella famiglia delle stazioni. Chirone è fuori dal perimetro MVP.
 
+## Catalogo esteso 0000–5000
+
+Il formato VSE-TE02 copre gli anni astronomici **0000–5000 inclusi**.
+Usa lo stesso lettore Rust del formato VSE-TE01 della release 1.0.0.
+Il kernel DE441 alimenta il calcolo locale ed è esterno ai pacchetti.
+
+| Famiglia | Convenzione |
+| --- | --- |
+| `speed_peak` | Massimo locale positivo del moto diretto o minimo locale negativo del moto retrogrado. La velocità è la derivata della longitudine eclittica geocentrica apparente in gradi per giorno TT. Include Sole, Luna e i pianeti da Mercurio a Plutone. Ogni riga riporta `direction` e `speed_degrees_per_day` con segno. |
+| `latitude_synod_phase` | Fasi della Luna e dei pianeti da Mercurio a Plutone rispetto al Sole. D1 è l'attraversamento crescente di latitudine del corpo meno latitudine del Sole. R3 è l'attraversamento decrescente. R2 e D4 sono rispettivamente il primo massimo della latitudine del corpo fra D1 e R3 e il primo minimo fra R3 e il D1 seguente. Le quattro fasi espongono l'inizio del D1 associato in `cycle_start_jd_tt`. |
+
+I picchi usano velocità e accelerazione da cinque campioni di longitudine
+geocentrica apparente in eclittica di data, spaziati di 12 ore. Il segno
+dell'accelerazione deve confermare il picco anche 12 ore prima e dopo.
+Questa finestra limita i falsi massimi su tratti quasi piatti. Le inversioni
+di latitudine usano la derivata centrata a cinque punti con passo di 90
+minuti. La validazione confronta i risultati di quattro cadenze di
+ricerca. I margini del campione indipendente sono ±30 minuti e
+0,0002 gradi al giorno per i picchi, ±120 secondi e 1 arcosecondo per D1
+e R3, e conferma del segno del moto ai lati a ±1 ora per R2 e D4.
+Il controllo in latitudine usa l'obliquità della serie diretta di
+Vondrák, in accordo con la convenzione eclittica della generazione.
+Nell'assemblaggio, due inversioni ravvicinate entro tre ore vengono
+escluse insieme se il secondo motore conferma che il corpo rimane
+dietro al disco solare e mantiene la stessa direzione nei cinque
+campioni attorno alle inversioni. Si escludono anche le coppie i cui
+intervalli si toccano o si sovrappongono alla risoluzione disponibile.
+Il rapporto conserva gli intervalli originali, i valori indipendenti e
+le fasi senza un estremo identificato. La larghezza del bracket e la quantizzazione della velocità
+descrivono il calcolo e il formato.
+
 ## Generazione e ripresa
 
 Il comando si esegue dalla radice del repository su Windows x64.
@@ -38,6 +69,17 @@ radici angolari degli aspetti. Tre anni di contesto sui due bordi
 permettono di assegnare soglie sinodiche e serie che attraversano i
 confini. I pacchetti comprendono gli anni richiesti.
 
+Per il catalogo esteso usa il comando seguente. La cartella predefinita è
+`%LOCALAPPDATA%\VirgoStars\AspectMVP5000`. La procedura controlla anche
+la griglia di 90 minuti e il riferimento indipendente degli aspetti.
+Usa fino a 300 anni di contesto ai due bordi per le sole fasi
+latitudinali, così anche i cicli dei pianeti esterni possono agganciarsi
+al proprio D1.
+
+~~~powershell
+py -3.12 tools/run_event_mvp.py --end-year 5000 --jobs 8
+~~~
+
 Rilancia lo stesso comando dopo un'interruzione. I checkpoint annuali
 vengono pubblicati come file completi. I rapporti e i pacchetti conclusi
 si riusano quando gli hash dei sorgenti e degli input coincidono. Aggiungi
@@ -52,8 +94,9 @@ quando termina con codice 2.
 
 ## Lettura e formato
 
-TtEventDataset apre il manifesto SHA-256 VSE-TE01, consente filtri per
-famiglia e corpo e seleziona gli inizi degli intervalli in [start, end).
+`TtEventDataset` apre i manifesti SHA-256 VSE-TE01 e VSE-TE02. Consente
+filtri per famiglia e corpo e seleziona gli inizi degli intervalli in
+`[start, end)`.
 Il manifesto contiene il digest VSE-TT01 degli aspetti. Il metodo
 open_aspects in Python o openAspects in Node usa quel digest.
 Il lettore Rust è condiviso dai due binding e legge offline.
@@ -76,12 +119,21 @@ Ogni riga contiene in ordine l'inizio relativo al 1 gennaio in centesimi
 di secondo, la larghezza nella stessa unità, l'indice del corpo VSE-TT01,
 l'indice della famiglia e un codice di dettaglio. Le apsidi aggiungono
 l'inizio della serie in centesimi dal 1 gennaio dell'anno 0000, l'indice
-del membro e il conteggio dei membri. Il manifesto conserva i digest
+del membro e il conteggio dei membri. VSE-TE02 usa l'indice 5 per i
+picchi con un intero con segno in miliardesimi di grado per giorno e
+l'indice 6 per le fasi latitudinali con l'inizio del D1 in centesimi di
+secondo dall'anno 0000. Il manifesto conserva i digest
 delle griglie e i dati sul provider. I flag accuracy_verified,
 coverage_certified e safe_to_import restano false per questo catalogo
 candidato.
 
 ## Verifiche numeriche
+
+Il calendario è gregoriano prolettico. L'anno astronomico 0000
+corrisponde all'1 a.C. Le date del catalogo sono in TT. La differenza fra
+TT e il tempo civile storico o futuro richiede un modello separato.
+L'incertezza del modello lunare cresce allontanandosi dall'epoca delle
+osservazioni. [JPL DE440 e DE441](https://ssd.jpl.nasa.gov/doc/de440_de441.html)
 
 Il confronto a campione usa VirgoStars-Ephemeris con lo stesso DE441 e
 una costruzione ERFA dei punti lunari. Le verifiche angolari usano finestre

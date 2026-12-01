@@ -116,6 +116,18 @@ events = astro.events.between("2030-05-01T00:00:00Z", "2030-06-01T00:00:00Z")
 
 Rust is authoritative; Python uses snake_case and JS uses camelCase. Async only for dataset loading where required; after open, indexed in-memory/file-backed reads are synchronous where supported. WASM packaging, streaming/file access and browser memory limits require dedicated tests.
 
+## Offline TT event catalog
+
+The shared Rust reader opens a pinned VSE-TE01 or VSE-TE02 manifest. Node
+and TypeScript expose `TtEventDataset.betweenTtJd(start, end, { body, family })`.
+Python exposes `between_tt_jd(start, end, body=..., family=...)`.
+Inputs and output bounds are Julian Dates in TT. The half-open query
+selects bracket starts and both endpoints describe the model interval.
+
+VSE-TE02 adds `speed_peak` with `direction` and signed
+`speed_degrees_per_day`, plus `latitude_synod_phase` with `phase` and
+`cycle_start_jd_tt`. See [event definitions and validation](TT_EVENT_MVP.md).
+
 ## API stability
 
 Freeze naming, inclusivity, errors, time representation, phase schemas and ordering **before v1.0**. Changes that affect these semantics require versioned contracts, fixtures, migration notes and explicit maintainer approval.

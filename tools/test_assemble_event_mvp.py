@@ -5,8 +5,9 @@
 import unittest
 
 from assemble_event_mvp import (
-    APSIS, INGRESS, STATION, SYNOD, attach_planetary_stations, compare, four_month_cutoff,
-    groups, label_series, validate_rows, year_tick,
+    APSIS, INGRESS, LATITUDE_SYNOD, SPEED_PEAK, STATION, SYNOD, attach_latitude_synods,
+    attach_planetary_stations, compare, four_month_cutoff,
+    groups, label_series, one_direction, short_motion_pairs, validate_rows, year_tick,
 )
 from verify_aspect_mvp_dataset import TICKS
 
@@ -33,6 +34,62 @@ class EventAssemblyTests(unittest.TestCase):
         findings, _ = attach_planetary_stations(rows, {2: [(0, event) for event in rows[0]]}, 0, 0)
         self.assertEqual(len(findings), 1)
         self.assertEqual(len(rows[0]), 3)
+
+    def test_latitude_half_cycles_share_d1_across_the_year_boundary(self):
+        def event(year, tick, code):
+            return year, [tick, 10, 9, LATITUDE_SYNOD, code]
+
+        d1 = event(0, 365 * TICKS, 0)
+        first_max = event(0, 365 * TICKS + 100, 1)
+        extra_max = event(0, 365 * TICKS + 300, 1)
+        r3 = event(1, 100, 2)
+        d4 = event(1, 200, 3)
+        stream = [d1, first_max, event(0, 365 * TICKS + 200, 3), extra_max,
+                  r3, d4, event(2, 100, 0)]
+        result = {0: [], 1: []}
+        findings = attach_latitude_synods(result, {9: stream}, 0, 1)
+        self.assertEqual(findings, [])
+        anchor = 365 * TICKS
+        self.assertEqual(result[0], [[*d1[1], anchor], [*first_max[1], anchor]])
+        self.assertEqual(result[1], [[*r3[1], anchor], [*d4[1], anchor]])
+        for year, rows in result.items():
+            validate_rows(year, rows, raw=False, extended=True)
+
+    def test_missing_latitude_turn_is_reported_without_inserting_it(self):
+        rows = {0: []}
+        stream = [(0, [100, 10, 2, LATITUDE_SYNOD, 0]),
+                  (0, [200, 10, 2, LATITUDE_SYNOD, 2]), (1, [100, 10, 2, LATITUDE_SYNOD, 0])]
+        findings = attach_latitude_synods(rows, {2: stream}, 0, 0)
+        self.assertEqual([item["reason"] for item in findings], ["absent_latitude_turn"] * 2)
+        self.assertEqual([row[4] for row in rows[0]], [0, 2])
+
+    def test_rejects_unsigned_or_wrong_version_speed_peaks(self):
+        direct = [100, 10, 2, SPEED_PEAK, 0, 1000000000]
+        validate_rows(5000, [direct], raw=True, extended=True)
+        for row, extended in ((direct, False), ([*direct[:5], 0], True), ([*direct[:5], -10], True)):
+            with self.assertRaises(ValueError):
+                validate_rows(5000, [row], raw=False, extended=extended)
+
+    def test_occultation_review_only_considers_isolated_pairs(self):
+        def turn(tick, code):
+            return 5000, [tick, 10, 9, LATITUDE_SYNOD, code]
+
+        first, second = turn(100, 1), turn(200, 3)
+        following = [turn(2 * TICKS, 1), turn(2 * TICKS + 100, 3), turn(2 * TICKS + 200, 1)]
+        with_crossing = [first, turn(150, 2), second, *following]
+        self.assertEqual(list(short_motion_pairs({}, {9: with_crossing})), [(first, second, LATITUDE_SYNOD)])
+        self.assertTrue(one_direction([0.001] * 5))
+        self.assertTrue(one_direction([-0.001] * 5))
+        self.assertFalse(one_direction([0.001, -0.001, 0.001, 0.001, 0.001]))
+        self.assertFalse(one_direction([0.001, 0.001, 0.0, 0.001, 0.001]))
+
+    def test_isolates_touching_brackets_from_a_later_reversal(self):
+        first = 4205, [100, 66, 12, STATION, 0]
+        second = 4205, [166, 65, 12, STATION, 1]
+        later = 4205, [136_000, 66, 12, STATION, 0]
+        streams = {12: [first, second, later]}
+        self.assertEqual(list(short_motion_pairs(streams, {})), [])
+        self.assertEqual(list(short_motion_pairs(streams, {}, 100)), [(first, second, STATION)])
 
     def test_apsis_series_on_both_sides_of_leap_year_boundary(self):
         item = [365 * TICKS, 10, 12, APSIS, 0]

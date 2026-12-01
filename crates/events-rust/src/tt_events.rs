@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: CPAL-1.0
  * Copyright (c) 2026 Cesare-ml. Powered by VirgoStars; see LICENSE and NOTICE.
  */
-//! Offline VSE-TE01 TT event reader. Positions and events are computed by
+//! Offline VSE-TE01 and VSE-TE02 TT event reader. Positions and events are computed by
 //! development tools. Runtime access authenticates the manifest and shards.
 
 use crate::tt_aspects::{is_sha, january1, read_pinned, TtAspectDataset, BODIES};
@@ -14,9 +14,14 @@ use std::path::{Path, PathBuf};
 use std::str::FromStr;
 
 const FORMAT: &str = "VSE-TE01";
+const EXTENDED_FORMAT: &str = "VSE-TE02";
 const DAY: i64 = 8_640_000;
 const ORIGIN: f64 = 1_721_059.5;
 const MAX_BYTES: usize = 512 * 1024;
+const MAX_MANIFEST: usize = 1024 * 1024;
+const EARLIEST_LATITUDE_ANCHOR: i64 = -109_572 * DAY; // Jan 1 of astronomical year -300.
+const SPEED_SCALE: i64 = 1_000_000_000;
+const MAX_SPEED: i64 = 360 * SPEED_SCALE;
 const MAX_ROWS: usize = 10_000;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
@@ -28,6 +33,8 @@ pub enum TtEventFamily {
     LunarPhase,
     SynodPhase,
     ApsisConjunction,
+    SpeedPeak,
+    LatitudeSynodPhase,
 }
 
 impl FromStr for TtEventFamily {
@@ -40,6 +47,8 @@ impl FromStr for TtEventFamily {
             "lunar_phase" => Ok(Self::LunarPhase),
             "synod_phase" => Ok(Self::SynodPhase),
             "apsis_conjunction" => Ok(Self::ApsisConjunction),
+            "speed_peak" => Ok(Self::SpeedPeak),
+            "latitude_synod_phase" => Ok(Self::LatitudeSynodPhase),
             _ => Err("unknown TT event family".into()),
         }
     }
@@ -67,6 +76,14 @@ pub enum TtEventDetails {
         series_start_jd_tt: f64,
         series_index: u8,
         series_size: u8,
+    },
+    SpeedPeak {
+        direction: &'static str,
+        speed_degrees_per_day: f64,
+    },
+    LatitudeSynodPhase {
+        phase: &'static str,
+        cycle_start_jd_tt: f64,
     },
 }
 
@@ -117,6 +134,14 @@ struct SeriesMember {
     size: u8,
 }
 
+#[derive(Debug, Clone, Copy)]
+enum Metadata {
+    None,
+    Apsis(SeriesMember),
+    Speed(i64),
+    LatitudeAnchor(i64),
+}
+
 #[derive(Debug)]
 struct Row {
     start: u32,
@@ -124,12 +149,20 @@ struct Row {
     body: u8,
     family: TtEventFamily,
     code: u8,
-    series: Option<SeriesMember>,
+    metadata: Metadata,
+}
+
+fn absolute_tick(origin: f64, offset: i64) -> i64 {
+    ((origin - ORIGIN) as i64) * DAY + offset
+}
+
+fn jd_from_tick(tick: i64) -> f64 {
+    ORIGIN + tick as f64 / DAY as f64
 }
 
 impl Row {
-    fn parse(raw: &[i64], origin: f64, next: f64) -> Result<Self, String> {
-        let [start, width, body, family, code, series @ ..] = raw else {
+    fn parse(raw: &[i64], origin: f64, next: f64, extended: bool) -> Result<Self, String> {
+        let [start, width, body, family, code, extra @ ..] = raw else {
             return Err("short TT event row".into());
         };
         let limit = ((next - origin) as i64) * DAY;
@@ -146,24 +179,42 @@ impl Row {
             (2, 1, 0..=3) => TtEventFamily::LunarPhase,
             (3, 2..=9, 0..=3) | (3, 10..=11, 0) => TtEventFamily::SynodPhase,
             (4, 12..=13, 0) => TtEventFamily::ApsisConjunction,
+            (5, 0..=9, 0..=1) if extended => TtEventFamily::SpeedPeak,
+            (6, 1..=9, 0..=3) if extended => TtEventFamily::LatitudeSynodPhase,
             _ => return Err("invalid TT event family or code".into()),
         };
-        let absolute = ((origin - ORIGIN) as i64) * DAY + start;
-        let series = match (family, series) {
+        let absolute = absolute_tick(origin, *start);
+        let metadata = match (family, extra) {
             (TtEventFamily::ApsisConjunction, [first, index, size])
                 if (-1096 * DAY..=absolute).contains(first)
                     && (1..=100).contains(size)
                     && (1..=*size).contains(index)
                     && (*index == 1) == (*first == absolute) =>
             {
-                Some(SeriesMember {
+                Metadata::Apsis(SeriesMember {
                     first: *first,
                     index: *index as u8,
                     size: *size as u8,
                 })
             }
             (TtEventFamily::ApsisConjunction, _) => return Err("invalid TT apsis series".into()),
-            (_, []) => None,
+            (TtEventFamily::SpeedPeak, [speed])
+                if (-MAX_SPEED..=MAX_SPEED).contains(speed)
+                    && *speed != 0
+                    && (*speed < 0) == (*code == 1) =>
+            {
+                Metadata::Speed(*speed)
+            }
+            (TtEventFamily::LatitudeSynodPhase, [anchor])
+                if (EARLIEST_LATITUDE_ANCHOR..=absolute).contains(anchor)
+                    && (*anchor == absolute) == (*code == 0) =>
+            {
+                Metadata::LatitudeAnchor(*anchor)
+            }
+            (TtEventFamily::SpeedPeak | TtEventFamily::LatitudeSynodPhase, _) => {
+                return Err("invalid TT motion event metadata".into());
+            }
+            (_, []) => Metadata::None,
             _ => return Err("unexpected TT event row metadata".into()),
         };
         Ok(Self {
@@ -172,7 +223,7 @@ impl Row {
             body: *body as u8,
             family,
             code: *code as u8,
-            series,
+            metadata,
         })
     }
 
@@ -186,44 +237,64 @@ impl Row {
         )
     }
 
+    fn jd(&self, origin: f64, offset: u32) -> f64 {
+        // Use the same conversion for D1 and its cycle anchor in later rows.
+        if self.family == TtEventFamily::LatitudeSynodPhase {
+            jd_from_tick(absolute_tick(origin, i64::from(offset)))
+        } else {
+            origin + f64::from(offset) / DAY as f64
+        }
+    }
+
     fn event(&self, origin: f64) -> TtEvent {
         const DIRECTION: [&str; 2] = ["direct", "retrograde"];
         let code = usize::from(self.code);
-        let details = match self.family {
-            TtEventFamily::Ingress => TtEventDetails::Ingress {
+        const PHASE: [&str; 4] = ["D1", "R2", "R3", "D4"];
+        let details = match (self.family, self.metadata) {
+            (TtEventFamily::Ingress, Metadata::None) => TtEventDetails::Ingress {
                 sign_index: self.code % 12,
                 motion_after: DIRECTION[code / 12],
             },
-            TtEventFamily::Station => TtEventDetails::Station {
+            (TtEventFamily::Station, Metadata::None) => TtEventDetails::Station {
                 motion_after: DIRECTION[code],
             },
-            TtEventFamily::LunarPhase => TtEventDetails::LunarPhase {
+            (TtEventFamily::LunarPhase, Metadata::None) => TtEventDetails::LunarPhase {
                 phase: ["new_moon", "first_quarter", "full_moon", "last_quarter"][code],
                 elongation_degrees: [0, 90, 180, 270][code],
                 cycle_stage: ["CRESC1", "CRESC2", "CAL1", "CAL2"][code],
             },
-            TtEventFamily::SynodPhase => TtEventDetails::SynodPhase {
-                phase: ["D1", "R2", "R3", "D4"][code],
-            },
-            TtEventFamily::ApsisConjunction => {
-                let series = self.series.expect("validated apsis series");
+            (TtEventFamily::SynodPhase, Metadata::None) => {
+                TtEventDetails::SynodPhase { phase: PHASE[code] }
+            }
+            (TtEventFamily::ApsisConjunction, Metadata::Apsis(series)) => {
                 TtEventDetails::ApsisConjunction {
                     series_start_jd_tt: ORIGIN + series.first as f64 / DAY as f64,
                     series_index: series.index,
                     series_size: series.size,
                 }
             }
+            (TtEventFamily::SpeedPeak, Metadata::Speed(speed)) => TtEventDetails::SpeedPeak {
+                direction: DIRECTION[code],
+                speed_degrees_per_day: speed as f64 / SPEED_SCALE as f64,
+            },
+            (TtEventFamily::LatitudeSynodPhase, Metadata::LatitudeAnchor(anchor)) => {
+                TtEventDetails::LatitudeSynodPhase {
+                    phase: PHASE[code],
+                    cycle_start_jd_tt: jd_from_tick(anchor),
+                }
+            }
+            _ => unreachable!("validated TT event family and metadata"),
         };
         TtEvent {
             body: BODIES[usize::from(self.body)],
-            start_jd_tt: origin + f64::from(self.start) / DAY as f64,
-            end_jd_tt: origin + (f64::from(self.start) + f64::from(self.width)) / DAY as f64,
+            start_jd_tt: self.jd(origin, self.start),
+            end_jd_tt: self.jd(origin, self.start + u32::from(self.width)),
             details,
         }
     }
 }
 
-/// A pinned VSE-TE01 event catalog with a reference to its VSE-TT01 aspects.
+/// A pinned TT event catalog with a reference to its VSE-TT01 aspects.
 pub struct TtEventDataset {
     directory: PathBuf,
     sha256: String,
@@ -243,14 +314,19 @@ impl TtEventDataset {
             .as_ref()
             .canonicalize()
             .map_err(|error| error.to_string())?;
-        let bytes = read_pinned(&directory.join("manifest.json"), expected_sha256, MAX_BYTES)?;
+        let bytes = read_pinned(
+            &directory.join("manifest.json"),
+            expected_sha256,
+            MAX_MANIFEST,
+        )?;
         let manifest: Manifest =
             serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
         let provider = &manifest.provider;
-        if manifest.format != FORMAT
+        let extended = manifest.format == EXTENDED_FORMAT;
+        if (!extended && manifest.format != FORMAT)
             || manifest.time_scale != "TT"
             || manifest.start_year > manifest.end_year
-            || manifest.end_year > 2200
+            || manifest.end_year > if extended { 5000 } else { 2200 }
             || manifest.accuracy_verified
             || manifest.coverage_certified
             || manifest.safe_to_import
@@ -304,7 +380,7 @@ impl TtEventDataset {
         let rows: Vec<Row> = year
             .rows
             .iter()
-            .map(|row| Row::parse(row, origin, next))
+            .map(|row| Row::parse(row, origin, next, self.manifest.format == EXTENDED_FORMAT))
             .collect::<Result<_, _>>()?;
         if rows.windows(2).any(|pair| pair[0].key() >= pair[1].key()) {
             return Err("unsorted or duplicate TT event rows".into());
@@ -313,12 +389,13 @@ impl TtEventDataset {
     }
 
     pub fn verify_all_json(&self) -> Result<String, String> {
-        let mut counts = [0; 5];
+        let mut counts = [0; 7];
+        let mut latitude_cycles: [Option<(i64, u8)>; 9] = [None; 9];
         let mut series: [Option<SeriesMember>; 2] = [None; 2];
         for part in &self.manifest.years {
             for row in self.rows(part)? {
                 counts[row.family as usize] += 1;
-                if let Some(member) = row.series {
+                if let Metadata::Apsis(member) = row.metadata {
                     let last = &mut series[usize::from(row.body - 12)];
                     if let Some(previous) = last {
                         let continuing = member.first == previous.first
@@ -333,15 +410,33 @@ impl TtEventDataset {
                     }
                     *last = Some(member);
                 }
+                if let Metadata::LatitudeAnchor(anchor) = row.metadata {
+                    let last = &mut latitude_cycles[usize::from(row.body - 1)];
+                    if let Some((previous, phase)) = *last {
+                        let continuing = anchor == previous && row.code > phase;
+                        let next = anchor > previous && row.code == 0;
+                        if !(continuing || next) {
+                            return Err("reordered TT latitude synod phase or anchor".into());
+                        }
+                    }
+                    *last = Some((anchor, row.code));
+                }
             }
+        }
+        let mut families = serde_json::json!({
+            "ingress": counts[0], "station": counts[1], "lunar_phase": counts[2],
+            "synod_phase": counts[3], "apsis_conjunction": counts[4],
+        });
+        if self.manifest.format == EXTENDED_FORMAT {
+            families["speed_peak"] = counts[5].into();
+            families["latitude_synod_phase"] = counts[6].into();
         }
         Ok(serde_json::json!({
             "manifest_sha256": self.sha256, "aspects_sha256": self.aspects_sha256(),
             "time_scale": "TT", "years": self.manifest.years.len(), "records": counts.iter().sum::<usize>(),
             "start_year": self.manifest.start_year, "end_year": self.manifest.end_year,
             "accuracy_verified": false, "coverage_certified": false, "safe_to_import": false,
-            "families": {"ingress": counts[0], "station": counts[1], "lunar_phase": counts[2],
-                         "synod_phase": counts[3], "apsis_conjunction": counts[4]},
+            "families": families,
         }).to_string())
     }
 
@@ -374,7 +469,7 @@ impl TtEventDataset {
                 continue;
             }
             for row in self.rows(part)? {
-                let jd = origin + f64::from(row.start) / DAY as f64;
+                let jd = row.jd(origin, row.start);
                 if !(start <= jd && jd < end)
                     || body.is_some_and(|id| id != usize::from(row.body))
                     || family.is_some_and(|selected| selected != row.family)

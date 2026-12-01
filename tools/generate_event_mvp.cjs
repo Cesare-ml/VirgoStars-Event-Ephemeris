@@ -12,10 +12,12 @@ const path = require('node:path');
 const { parseArgs } = require('node:util');
 const { gunzipSync, gzipSync } = require('node:zlib');
 const { DAY, swissProvider } = require('./aspect_mvp_scan.cjs');
-const { PAD_YEARS, scanYear } = require('./event_mvp_scan.cjs');
+const { PAD_YEARS, LATITUDE_PAD_YEARS, scanYear } = require('./event_mvp_scan.cjs');
 
 const FORMAT = 'VSE-TE01-raw';
+const EXTENDED = 'VSE-TE02-raw';
 const MAX_BYTES = 512 * 1024;
+const MAX_MANIFEST = 1024 * 1024;
 const SHA = /^[a-f0-9]{64}$/;
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => Buffer.from(JSON.stringify(value) + '\n');
@@ -33,14 +35,14 @@ function bounded(file, limit) {
   }
 }
 
-function writeOnce(file, bytes) {
+function writeOnce(file, bytes, limit = MAX_BYTES) {
   const partial = file + '.' + randomUUID() + '.tmp';
   fs.writeFileSync(partial, bytes, { flag: 'wx', flush: true });
   try {
     fs.linkSync(partial, file);
   } catch (error) {
     if (error.code !== 'EEXIST') throw error;
-    if (!bounded(file, MAX_BYTES).equals(bytes)) throw new Error('existing file differs: ' + file);
+    if (!bounded(file, limit).equals(bytes)) throw new Error('existing file differs: ' + file);
   } finally {
     fs.unlinkSync(partial);
   }
@@ -74,10 +76,10 @@ function shardName(year) {
   return (year < 0 ? '-' : '') + String(Math.abs(year)).padStart(4, '0') + '.json.gz';
 }
 
-function inspectShard(file, year, runSha) {
+function inspectShard(file, year, runSha, format) {
   const bytes = bounded(file, MAX_BYTES);
   const part = JSON.parse(gunzipSync(bytes, { maxOutputLength: MAX_BYTES }));
-  if (part.format !== FORMAT || part.year !== year || part.run_sha256 !== runSha
+  if (part.format !== format || part.year !== year || part.run_sha256 !== runSha
       || !Array.isArray(part.rows) || part.rows.length < 1 || part.rows.length > 10_000) {
     throw new Error('invalid annual checkpoint: ' + file);
   }
@@ -95,8 +97,10 @@ function generate(task, progress) {
   swiss.swe_set_jpl_file(path.basename(task.kernel));
   const position = swissProvider(swiss);
   for (const year of task.years) {
-    const rows = scanYear(position, year, task.step);
-    const part = { format: FORMAT, year, run_sha256: task.runSha, rows };
+    const extended = task.format === EXTENDED;
+    const latitudeOnly = year < task.first - PAD_YEARS || year > task.last + PAD_YEARS;
+    const rows = scanYear(position, year, task.step, { extended, latitudeOnly });
+    const part = { format: task.format, year, run_sha256: task.runSha, rows };
     writeOnce(path.join(task.output, shardName(year)), gzipSync(json(part)));
     progress(year);
   }
@@ -129,6 +133,7 @@ function options(args) {
     backend: { type: 'string' }, kernel: { type: 'string' },
     'kernel-sha256': { type: 'string' }, 'output-dir': { type: 'string' },
     'start-year': { type: 'string', default: '0' }, 'end-year': { type: 'string', default: '2200' },
+    'extended': { type: 'boolean' },
     'step-hours': { type: 'string', default: '1.5' }, jobs: { type: 'string', default: '4' },
   } });
   for (const name of ['backend', 'kernel', 'output-dir']) {
@@ -141,7 +146,7 @@ function options(args) {
   const [first, last, jobs] = integers;
   const step = { '3': DAY / 8, '1.5': DAY / 16, '0.75': DAY / 32, '0.375': DAY / 64 }[values['step-hours']];
   if (!SHA.test(values['kernel-sha256'] || '') || path.basename(values.kernel).toLowerCase() !== 'de441.eph'
-      || !(0 <= first && first <= last && last <= 2200 && 1 <= jobs && jobs <= 16) || !step) {
+      || !(0 <= first && first <= last && last <= 5000 && 1 <= jobs && jobs <= 16) || !step) {
     throw new Error('invalid kernel identity, range, grid or job count');
   }
   return { ...values, first, last, step, jobs };
@@ -154,9 +159,12 @@ async function main(args) {
   const kernelHash = await fileDigest(kernel);
   if (kernelHash !== cli['kernel-sha256']) throw new Error('ephemeris file SHA-256 mismatch');
   const { provider } = openSwiss(backend);
+  const extended = cli.extended || cli.last > 2200;
+  const format = extended ? EXTENDED : FORMAT;
+  const pad = extended ? LATITUDE_PAD_YEARS : PAD_YEARS;
   const run = {
-    format: FORMAT, time_scale: 'TT', start_year: cli.first, end_year: cli.last,
-    pad_years: PAD_YEARS, step_centiseconds: cli.step,
+    format, time_scale: 'TT', start_year: cli.first, end_year: cli.last,
+    pad_years: pad, step_centiseconds: cli.step,
     provider: { ...provider, kernel_sha256: kernelHash },
     runtime: { node: process.version, zlib: process.versions.zlib, platform: process.platform, arch: process.arch },
     generator_sha256: Object.fromEntries(
@@ -168,28 +176,28 @@ async function main(args) {
   const runBytes = json(run);
   const runSha = sha(runBytes);
   writeOnce(path.join(output, 'run.json'), runBytes);
-  const years = Array.from({ length: cli.last - cli.first + 1 + 2 * PAD_YEARS },
-    (_, index) => cli.first - PAD_YEARS + index);
+  const years = Array.from({ length: cli.last - cli.first + 1 + 2 * pad },
+    (_, index) => cli.first - pad + index);
   const missing = years.filter(year => {
     const file = path.join(output, shardName(year));
     if (!fs.existsSync(file)) return true;
-    inspectShard(file, year, runSha);
+    inspectShard(file, year, runSha, format);
     return false;
   });
   let done = years.length - missing.length;
   console.log('TT event scan, ' + done + '/' + years.length + ' checkpoint years already present.');
   if (missing.length) {
-    await runWorkers({ backend, kernel, output, provider, runSha, step: cli.step }, missing, cli.jobs, year => {
+    await runWorkers({ backend, kernel, output, provider, runSha, format, step: cli.step, first: cli.first, last: cli.last }, missing, cli.jobs, year => {
       done++;
       if (done === years.length || done % 100 === 0) console.log(done + '/' + years.length + ' saved, latest year ' + year);
     });
   }
   const manifest = {
-    format: FORMAT, run_sha256: runSha,
-    years: years.map(year => inspectShard(path.join(output, shardName(year)), year, runSha)),
+    format, run_sha256: runSha,
+    years: years.map(year => inspectShard(path.join(output, shardName(year)), year, runSha, format)),
   };
   const bytes = json(manifest);
-  writeOnce(path.join(output, 'manifest.json'), bytes);
+  writeOnce(path.join(output, 'manifest.json'), bytes, MAX_MANIFEST);
   console.log('Manifest SHA-256: ' + sha(bytes));
 }
 

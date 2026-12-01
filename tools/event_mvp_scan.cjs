@@ -10,7 +10,11 @@ const {
 
 const BODY_IDS = BODIES.flatMap((_, id) => id === 11 || id === 13 ? [] : [id]);
 const INGRESS = 0, STATION = 1, LUNAR = 2, SYNOD = 3, APSIS = 4;
-const PAD_YEARS = 3;
+const SPEED_PEAK = 5, LATITUDE_SYNOD = 6;
+const PAD_YEARS = 3, LATITUDE_PAD_YEARS = 300;
+const LATITUDE_STEP = DAY / 16; // 90 minutes.
+const SPEED_STEP = DAY / 2; // 12 hours for the much smaller longitudinal acceleration.
+const SPEED_SCALE = 1e9;
 
 function opposite(a, b) {
   return (a < 0 && b > 0) || (a > 0 && b < 0);
@@ -31,11 +35,11 @@ function bisect(lo, hi, left, at) {
   return [lo, hi];
 }
 
-function station(lo, hi, a, b, sample) {
+function zeroCrossing(lo, hi, a, b, at) {
   if (opposite(a, b)) {
-    return [...bisect(lo, hi, a, tick => sample(tick).speed), Number(b < 0)];
+    return [...bisect(lo, hi, a, at), Number(b < 0)];
   }
-  if (a === 0 && b !== 0 && opposite(sample(lo - ROOT_WIDTH).speed, b)) {
+  if (a === 0 && b !== 0 && opposite(at(lo - ROOT_WIDTH), b)) {
     return [lo, lo, Number(b < 0)];
   }
   return null;
@@ -61,7 +65,7 @@ function ingress(lo, hi, a, b, sample, emit, allowStart) {
 }
 
 function scanMotion(lo, hi, a, b, sample, emit) {
-  const found = station(lo, hi, a.speed, b.speed, sample);
+  const found = zeroCrossing(lo, hi, a.speed, b.speed, tick => sample(tick).speed);
   const recordIngress = (start, end, sign, direct) => emit(start, end, INGRESS, sign + (direct ? 0 : 12));
   if (found) {
     const [start, end, direction] = found;
@@ -101,36 +105,135 @@ function scanSolar(lo, hi, a, b, sample, body, emit) {
     });
 }
 
+// Five-point centered derivatives of apparent ecliptic position. A fixed
+// stencil gives grid-independent motion definitions and avoids locating peaks
+// by comparing nearly equal floating-point speeds.
+function motion(tick, at, longitude) {
+  const latitudeSpeed = (8 * (at(tick + LATITUDE_STEP).latitude_deg - at(tick - LATITUDE_STEP).latitude_deg)
+    - (at(tick + 2 * LATITUDE_STEP).latitude_deg - at(tick - 2 * LATITUDE_STEP).latitude_deg))
+    / (12 * LATITUDE_STEP / DAY);
+  if (!longitude) return { latitudeSpeed };
+  const centre = at(tick).longitude_deg;
+  const x = signedAngle(at(tick - 2 * SPEED_STEP).longitude_deg - centre);
+  const y = signedAngle(at(tick - SPEED_STEP).longitude_deg - centre);
+  const z = signedAngle(at(tick + SPEED_STEP).longitude_deg - centre);
+  const w = signedAngle(at(tick + 2 * SPEED_STEP).longitude_deg - centre);
+  const divisor = 12 * SPEED_STEP / DAY;
+  return {
+    latitudeSpeed,
+    speed: (8 * (z - y) - (w - x)) / divisor,
+    // A positive divisor would convert this to degrees/day² without
+    // changing the zero or its sign.
+    acceleration: 16 * (y + z) - (x + w),
+  };
+}
+
+function scanSpeedPeak(lo, hi, a, b, at, emit) {
+  const root = zeroCrossing(lo, hi, a.acceleration, b.acceleration, tick => at(tick).acceleration);
+  if (!root) return;
+  const [start, end, falling] = root;
+  const mid = midpoint(start, end);
+  const before = at(mid - SPEED_STEP).acceleration;
+  const after = at(mid + SPEED_STEP).acceleration;
+  if (falling ? !(before > 0 && after < 0) : !(before < 0 && after > 0)) return;
+  const speed = Math.round(at(mid).speed * SPEED_SCALE);
+  if ((falling && speed > 0) || (!falling && speed < 0)) {
+    emit(start, end, SPEED_PEAK, Number(speed < 0), speed);
+  }
+}
+
+function midpoint(start, end) {
+  return start + Math.floor((end - start) / 2);
+}
+
+function scanLatitude(lo, hi, a, b, at, relative, relativeSpeed, emit) {
+  const turn = zeroCrossing(lo, hi, a.latitudeSpeed, b.latitudeSpeed, tick => at(tick).latitudeSpeed);
+  if (turn) emit(turn[0], turn[1], LATITUDE_SYNOD, turn[2] ? 1 : 3);
+
+  const crossing = (start, end, first, last) => {
+    const found = zeroCrossing(start, end, first, last, relative);
+    if (found) emit(found[0], found[1], LATITUDE_SYNOD, found[2] ? 2 : 0);
+  };
+  const left = relative(lo), right = relative(hi);
+  const relA = relativeSpeed(lo), relB = relativeSpeed(hi);
+  if (opposite(relA, relB)) {
+    // When the relative latitude turns inside the cell, test both sides
+    // for a close pair of crossings.
+    const mid = midpoint(...bisect(lo, hi, relA, relativeSpeed));
+    if (lo < mid && mid < hi) {
+      const centre = relative(mid);
+      crossing(lo, mid, left, centre);
+      crossing(mid, hi, centre, right);
+      return;
+    }
+  }
+  crossing(lo, hi, left, right);
+}
+
 function compareRows(a, b) {
   return a[0] - b[0] || a[2] - b[2] || a[3] - b[3] || a[4] - b[4] || a[1] - b[1];
 }
 
-function scanYear(provider, year, step) {
+function scanYear(provider, year, step, { extended = false, latitudeOnly = false } = {}) {
   const origin = january1(year);
   const limit = (january1(year + 1) - origin) * DAY;
+  const ids = latitudeOnly ? BODY_IDS.filter(id => id <= 9) : BODY_IDS;
   const sample = (tick, id) => provider(origin + tick / DAY, id);
+  const cache = new Map();
   const grid = tick => {
+    if (!cache.has(tick)) {
+      const result = [];
+      for (const id of ids) result[id] = sample(tick, id);
+      cache.set(tick, result);
+    }
+    return cache.get(tick);
+  };
+  const position = (tick, id) => tick % step === 0 ? grid(tick)[id] : sample(tick, id);
+  const at = (tick, id) => motion(tick, point => position(point, id), !latitudeOnly);
+  const motionGrid = tick => {
     const result = [];
-    for (const id of BODY_IDS) result[id] = sample(tick, id);
+    if (extended) for (const id of ids) if (id <= 9) result[id] = at(tick, id);
     return result;
   };
   const rows = [];
-  const emit = (start, end, id, kind, value) => rows.push([start, end - start, id, kind, value]);
+  const emit = (start, end, id, kind, value, ...extra) => {
+    rows.push([start, end - start, id, kind, value, ...extra]);
+  };
+  const cacheLookback = extended ? 2 * (latitudeOnly ? LATITUDE_STEP : SPEED_STEP) : 0;
   let a = grid(0);
+  let am = motionGrid(0);
   for (let lo = 0; lo < limit;) {
     const hi = Math.min(lo + step, limit);
     const b = grid(hi);
-    for (const body of BODY_IDS) {
-      scanMotion(lo, hi, a[body], b[body], tick => sample(tick, body), (start, end, kind, code) => {
-        emit(start, end, body, kind, code);
-        if (body >= 10) {
-          const antipodal = kind === INGRESS ? (code + 6) % 12 + 12 * Number(code >= 12) : code;
-          emit(start, end, body + 1, kind, antipodal);
-        }
-      });
-      if (body !== 0) scanSolar(lo, hi, a, b, sample, body, emit);
+    const bm = motionGrid(hi);
+    for (const body of ids) {
+      const record = (start, end, kind, code, ...extra) => emit(start, end, body, kind, code, ...extra);
+      if (!latitudeOnly) {
+        scanMotion(lo, hi, a[body], b[body], tick => sample(tick, body), (start, end, kind, code) => {
+          record(start, end, kind, code);
+          if (body >= 10) {
+            const antipodal = kind === INGRESS ? (code + 6) % 12 + 12 * Number(code >= 12) : code;
+            emit(start, end, body + 1, kind, antipodal);
+          }
+        });
+        if (body !== 0) scanSolar(lo, hi, a, b, sample, body, emit);
+      }
+      if (!extended || body > 9) continue;
+      const bodyMotion = tick => at(tick, body);
+      if (!latitudeOnly) scanSpeedPeak(lo, hi, am[body], bm[body], bodyMotion, record);
+      if (body !== 0) {
+        const relative = tick => position(tick, body).latitude_deg - position(tick, 0).latitude_deg;
+        const relativeSpeed = tick => {
+          if (tick === lo) return am[body].latitudeSpeed - am[0].latitudeSpeed;
+          if (tick === hi) return bm[body].latitudeSpeed - bm[0].latitudeSpeed;
+          return bodyMotion(tick).latitudeSpeed - at(tick, 0).latitudeSpeed;
+        };
+        scanLatitude(lo, hi, am[body], bm[body], bodyMotion, relative, relativeSpeed, record);
+      }
     }
+    cache.delete(lo - cacheLookback);
     a = b;
+    am = bm;
     lo = hi;
   }
   rows.sort(compareRows);
@@ -141,5 +244,6 @@ function scanYear(provider, year, step) {
 }
 
 module.exports = {
-  INGRESS, STATION, LUNAR, SYNOD, APSIS, PAD_YEARS, compareRows, scanMotion, scanYear,
+  INGRESS, STATION, LUNAR, SYNOD, APSIS, SPEED_PEAK, LATITUDE_SYNOD,
+  PAD_YEARS, LATITUDE_PAD_YEARS, compareRows, motion, scanMotion, scanYear,
 };
