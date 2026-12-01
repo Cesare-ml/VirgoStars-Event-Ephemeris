@@ -1,0 +1,4047 @@
+{
+  "above_triage": 1,
+  "accuracy_verified": false,
+  "coverage_certified": false,
+  "kind": "ALL_TT_CANDIDATE_MIDPOINTS_HORIZONS_TRIAGE_NOT_EVENT_CERTIFICATION",
+  "limitations": "Midpoints only; shared DE441; differing of-date conventions; no time uncertainty or missing-root coverage.",
+  "max_absolute_residual_arcsec": 3.9794399998982044,
+  "reference_response_sha256": [
+    {
+      "neptune": "8f2220b6bdf067ec4d6216aed72efee1cf51f9b896fb2ac4d33553df0c89a3ac",
+      "uranus": "f6dd4ce7d415ea1f49010bada951fcc04d08a509080435acccbf0fc36d6971ae"
+    },
+    {
+      "neptune": "374c873006f0933ef19dc267bb783f49bf3864416647e1761f6bb6203fad065b",
+      "uranus": "bf9e1e9e1229fe8eb38954e50ae4f95c0ff283c923a0fa22c5f495349821f216"
+    },
+    {
+      "neptune": "018bef86364d654ab2b29c67f3d3d84e4c18f97fa92b56fb51af063663c32518",
+      "uranus": "b98c04eaac21387be1c7dfeb0a3219b7b503cc0f5d935b4b95fda9fafe0c0aa7"
+    },
+    {
+      "neptune": "bda2a6f22e83c8d1332311e583a4d881871ef89734d6578fec9192d7bc8c05ac",
+      "uranus": "9e210b9b790622001f293ac7286a2b6e66535e54407a4c5f089664f4db2c14d3"
+    },
+    {
+      "neptune": "877f161768b1037511a0bfe6e2f7a1561a0fe18f589ddfd7b954c5b94f30e5fe",
+      "uranus": "60cd409e6016eb73184fdc5479c5b9b9a64cc2ca672809a0b34c4eda0946c3be"
+    },
+    {
+      "neptune": "5474a3ffb29abb4fb16079e6f14c4b1db4f04c7f693703e9d812597789856457",
+      "uranus": "e289dabb08625c57b4069dc430b71e3089806766d4f37220d44cfe76831cdb85"
+    },
+    {
+      "neptune": "8f27680b6fd5716cd98b9711e9e0249ce7b3988332e5ebe95bd33d6b1403a3ca",
+      "uranus": "1c0ab9bb67f402fb51d52d2f8ee094a56693a8c57a7c0f2afae33a128ee83c12"
+    },
+    {
+      "neptune": "71c15fc6f2046020dbd98df09eb8d9e77768065d1105265ea442891d83ac5abd",
+      "uranus": "e96d0b8e59939c9931bf042c6f2af0c9e03e5fb0844b98b20e8b73aa3c3269f7"
+    },
+    {
+      "neptune": "7a03b0883cdc5c798f4bc2ace703fd95f23c57b3520176c490d9af8af5f51367",
+      "uranus": "bf624cdeceb3b1a0261ccab72179a21653121f2cdd11dc530e647217814c90de"
+    },
+    {
+      "neptune": "9357a0ea4c2666e2657ef7e90c7ef2dd9d022f6f35713978e302817bdc73105c",
+      "uranus": "4f1fa1f6be473834300412958809847c8133ebef02958928256aeb89917af977"
+    },
+    {
+      "neptune": "d96e19dfb252d2ca86a3b3d0a3a4b1b292148f9e03ed4affe6cdcf6ccd7ae7bd",
+      "uranus": "573a66104e4123e3cd4eed56b04cdcfe79e115e7609f2825974204a0cf0987c7"
+    },
+    {
+      "neptune": "1e6e6331a1a05d1cf65a41dfb1dfc012b3bf2e8d2dffea342bf4474a5a2f03e1",
+      "uranus": "500dd00b4efe1c084e32a76045b5e26691ec1539d6f82ca1a060c6b827646cb5"
+    },
+    {
+      "neptune": "03d13ee9de1b6028fe561dc02323514d91f527d5f9194cf7482e3479a578f979",
+      "uranus": "786ef3377139a0a5fcb75d14e2175e1955f7cdf30f41f567ea2e36d061c112b7"
+    },
+    {
+      "neptune": "cc7bcc2aa1306c1e36d6c4b8c71a82deb672535ca4eb726b9c980ed65b50b56c",
+      "uranus": "ad22290bba86989a863ef6ea82bba70c22c27518778aaa0aa51746e845e5c89c"
+    },
+    {
+      "neptune": "f31ff5f286a1842bf1674b8238cfc7cd6cbcd8860f4347a6eb2e7d0e29f37c5a",
+      "uranus": "fc7057fd0e9b5c07d32a763e44ea2b7227f3e14e8fc6a37f7f2471df4f7d0ff0"
+    },
+    {
+      "neptune": "a0ebdedd5d5334cef40170b6fe1ba87f879bb59153572e41f0692ef47ab2e608",
+      "uranus": "b1fe87d7c117531e627f1f80d4b76599de46a22ede2f84e95fd7910c81b8a39e"
+    },
+    {
+      "neptune": "00b332f8401e196bf27534d6ec79f59e35977a6363ce04c47a9537a3b06b2081",
+      "uranus": "2bd5d7fbb55aa3ebef3e0186a3641566201a93121675c8aed2a191bf74877252"
+    }
+  ],
+  "safe_to_import": false,
+  "sample_count": 660,
+  "samples": [
+    {
+      "candidate_index": 0,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1729336.21488571,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 1,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1729401.1685524,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 2,
+      "horizons_residual_arcsec": 0.0017999999954554369,
+      "jd_tt": 1729668.00255966,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 3,
+      "horizons_residual_arcsec": 0.0017999999954554369,
+      "jd_tt": 1729807.43922043,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 4,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 1730008.83738327,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 5,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 1730206.51133347,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 6,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 1730349.57845688,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 7,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 1730613.14952469,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 8,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1730681.07800674,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 9,
+      "horizons_residual_arcsec": -0.003240000114601571,
+      "jd_tt": 1738541.50668716,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 10,
+      "horizons_residual_arcsec": -0.0035999999909108737,
+      "jd_tt": 1738648.51036453,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 11,
+      "horizons_residual_arcsec": -0.0046800000291113975,
+      "jd_tt": 1738877.68336105,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 12,
+      "horizons_residual_arcsec": -0.004320000152802095,
+      "jd_tt": 1739052.59962082,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 13,
+      "horizons_residual_arcsec": -0.004319999948165787,
+      "jd_tt": 1739217.66015244,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 14,
+      "horizons_residual_arcsec": -0.004320000152802095,
+      "jd_tt": 1739457.26372147,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 15,
+      "horizons_residual_arcsec": -0.003960000071856484,
+      "jd_tt": 1739553.3309288,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 16,
+      "horizons_residual_arcsec": -0.006840000105512445,
+      "jd_tt": 1744064.1084938,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 17,
+      "horizons_residual_arcsec": -0.0054000001910026185,
+      "jd_tt": 1744191.99322891,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 18,
+      "horizons_residual_arcsec": -0.006480000229203142,
+      "jd_tt": 1744401.63853836,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 19,
+      "horizons_residual_arcsec": -0.005760000067311921,
+      "jd_tt": 1744595.39274979,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 20,
+      "horizons_residual_arcsec": -0.006839999696239829,
+      "jd_tt": 1744741.10331345,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 21,
+      "horizons_residual_arcsec": -0.006119999943621224,
+      "jd_tt": 1745004.01316452,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 22,
+      "horizons_residual_arcsec": -0.0054000001910026185,
+      "jd_tt": 1745072.4705925,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 23,
+      "horizons_residual_arcsec": -0.0014400003237824421,
+      "jd_tt": 1750357.86069107,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 24,
+      "horizons_residual_arcsec": -0.0010800000382005237,
+      "jd_tt": 1750442.32930374,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 25,
+      "horizons_residual_arcsec": -0.001799999790819129,
+      "jd_tt": 1750680.76099014,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 26,
+      "horizons_residual_arcsec": -0.00036000028558191843,
+      "jd_tt": 1750860.79157639,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 27,
+      "horizons_residual_arcsec": -0.0010800000382005237,
+      "jd_tt": 1751012.44903946,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 28,
+      "horizons_residual_arcsec": -0.0007199997526186053,
+      "jd_tt": 1751284.75278854,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 29,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 1751329.67829514,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 30,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 1761466.31899643,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 31,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1761635.49039078,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 32,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1761728.69794083,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 33,
+      "horizons_residual_arcsec": -0.004320000152802095,
+      "jd_tt": 1770375.38975906,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 34,
+      "horizons_residual_arcsec": -0.003959999867220176,
+      "jd_tt": 1770528.60811996,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 35,
+      "horizons_residual_arcsec": -0.0050399999054207,
+      "jd_tt": 1770699.08514786,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 36,
+      "horizons_residual_arcsec": -0.004320000152802095,
+      "jd_tt": 1775556.93314743,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 37,
+      "horizons_residual_arcsec": -0.0050399999054207,
+      "jd_tt": 1775676.35467911,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 38,
+      "horizons_residual_arcsec": -0.0054000001910026185,
+      "jd_tt": 1775893.57928848,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 39,
+      "horizons_residual_arcsec": -0.0046800000291113975,
+      "jd_tt": 1776080.41645432,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 40,
+      "horizons_residual_arcsec": -0.004320000152802095,
+      "jd_tt": 1776231.97685623,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 41,
+      "horizons_residual_arcsec": -0.003959999867220176,
+      "jd_tt": 1776490.34817123,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 42,
+      "horizons_residual_arcsec": -0.003959999867220176,
+      "jd_tt": 1776561.29510117,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 43,
+      "horizons_residual_arcsec": -0.0007199997526186053,
+      "jd_tt": 1781467.35303116,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 44,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1781562.47481918,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 45,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 1781806.92884445,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 46,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 1781960.68435287,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 47,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 1782150.69128799,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 48,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 1782356.22717667,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 49,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1782493.59756088,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 50,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 1782758.78771591,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 51,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 1782828.27083206,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 52,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 1791816.0735817,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 53,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1791866.40385818,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 54,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1792144.25455856,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 55,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1792276.36474991,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 56,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1792484.61130142,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 57,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1792675.90294266,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 58,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 1792825.42844772,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 59,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 1793081.38401413,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 60,
+      "horizons_residual_arcsec": 0.0010799998335642158,
+      "jd_tt": 1793158.40530014,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 61,
+      "horizons_residual_arcsec": -0.003959999867220176,
+      "jd_tt": 1801033.12733078,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 62,
+      "horizons_residual_arcsec": -0.0035999999909108737,
+      "jd_tt": 1801100.04542923,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 63,
+      "horizons_residual_arcsec": -0.0046800000291113975,
+      "jd_tt": 1801363.91743088,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 64,
+      "horizons_residual_arcsec": -0.003960000071856484,
+      "jd_tt": 1801508.60614395,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 65,
+      "horizons_residual_arcsec": -0.004319999948165787,
+      "jd_tt": 1801704.51602554,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 66,
+      "horizons_residual_arcsec": -0.0046800000291113975,
+      "jd_tt": 1801909.30589676,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 67,
+      "horizons_residual_arcsec": -0.004320000152802095,
+      "jd_tt": 1802045.15969467,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 68,
+      "horizons_residual_arcsec": -0.003959999867220176,
+      "jd_tt": 1802319.01914597,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 69,
+      "horizons_residual_arcsec": -0.004320000152802095,
+      "jd_tt": 1802374.96839523,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 70,
+      "horizons_residual_arcsec": -0.003240000114601571,
+      "jd_tt": 1806912.3502388,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 71,
+      "horizons_residual_arcsec": -0.0028799998290196527,
+      "jd_tt": 1807023.07484818,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 72,
+      "horizons_residual_arcsec": -0.0035999999909108737,
+      "jd_tt": 1807249.20190811,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 73,
+      "horizons_residual_arcsec": -0.0021600000764010474,
+      "jd_tt": 1807426.26014328,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 74,
+      "horizons_residual_arcsec": -0.003240000114601571,
+      "jd_tt": 1807589.89047623,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 75,
+      "horizons_residual_arcsec": -0.001799999790819129,
+      "jd_tt": 1807829.38003922,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 76,
+      "horizons_residual_arcsec": -0.0028799998290196527,
+      "jd_tt": 1807926.96344376,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 77,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 1813534.77339554,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 78,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 1813686.8279686,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 79,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 1813864.50651932,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 80,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 1814104.54447556,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 81,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 1814189.4800148,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 82,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 1823942.87216568,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 83,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 1824102.40181351,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 84,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 1824206.21661758,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 85,
+      "horizons_residual_arcsec": -0.004320000152802095,
+      "jd_tt": 1832868.87377548,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 86,
+      "horizons_residual_arcsec": -0.003959999867220176,
+      "jd_tt": 1832976.19987869,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 87,
+      "horizons_residual_arcsec": -0.003240000114601571,
+      "jd_tt": 1833191.1697731,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 88,
+      "horizons_residual_arcsec": -0.003959999867220176,
+      "jd_tt": 1833402.70460892,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 89,
+      "horizons_residual_arcsec": -0.0035999999909108737,
+      "jd_tt": 1833512.55971146,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 90,
+      "horizons_residual_arcsec": -0.0021600000764010474,
+      "jd_tt": 1838398.50026321,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 91,
+      "horizons_residual_arcsec": -0.001799999790819129,
+      "jd_tt": 1838515.06962967,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 92,
+      "horizons_residual_arcsec": -0.0010800000382005237,
+      "jd_tt": 1838735.56406021,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 93,
+      "horizons_residual_arcsec": -0.0007199997526186053,
+      "jd_tt": 1838918.06708145,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 94,
+      "horizons_residual_arcsec": -0.001799999790819129,
+      "jd_tt": 1839074.64886093,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 95,
+      "horizons_residual_arcsec": -0.0010800000382005237,
+      "jd_tt": 1839325.12300491,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 96,
+      "horizons_residual_arcsec": -0.0014399999145098263,
+      "jd_tt": 1839406.47419357,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 97,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1844310.26257706,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 98,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 1844399.98776627,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 99,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1844648.43427658,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 100,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1844799.57665634,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 101,
+      "horizons_residual_arcsec": 0.0017999999954554369,
+      "jd_tt": 1844991.3241539,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 102,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 1845196.10699844,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 103,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 1845333.26718521,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 104,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1845600.72192001,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 105,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 1845665.81412125,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 106,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 1854291.8027916,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 107,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 1854336.16445541,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 108,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1854617.89605331,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 109,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 1854748.47403336,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 110,
+      "horizons_residual_arcsec": -0.0007200001618912211,
+      "jd_tt": 1854957.78802109,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 111,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 1855148.78979874,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 112,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 1855298.25652695,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 113,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 1855555.26142502,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 114,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1855630.57144547,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 115,
+      "horizons_residual_arcsec": -0.0035999999909108737,
+      "jd_tt": 1863857.78640366,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 116,
+      "horizons_residual_arcsec": -0.00251999995271035,
+      "jd_tt": 1863956.96011734,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 117,
+      "horizons_residual_arcsec": -0.003240000114601571,
+      "jd_tt": 1864195.31739426,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 118,
+      "horizons_residual_arcsec": -0.0035999999909108737,
+      "jd_tt": 1864359.09846115,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 119,
+      "horizons_residual_arcsec": -0.003959999867220176,
+      "jd_tt": 1864537.55037308,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 120,
+      "horizons_residual_arcsec": -0.0021600000764010474,
+      "jd_tt": 1864758.92954636,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 121,
+      "horizons_residual_arcsec": -0.0035999999909108737,
+      "jd_tt": 1864878.16301346,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 122,
+      "horizons_residual_arcsec": -0.0028799998290196527,
+      "jd_tt": 1865180.11671829,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 123,
+      "horizons_residual_arcsec": -0.003240000114601571,
+      "jd_tt": 1865196.20411301,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 124,
+      "horizons_residual_arcsec": -0.0014399999145098263,
+      "jd_tt": 1869768.82288742,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 125,
+      "horizons_residual_arcsec": -0.0007200001618912211,
+      "jd_tt": 1869845.98666,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 126,
+      "horizons_residual_arcsec": -0.0010800000382005237,
+      "jd_tt": 1870100.60368729,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 127,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 1870253.54518509,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 128,
+      "horizons_residual_arcsec": -0.0007200001618912211,
+      "jd_tt": 1870440.98480606,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 129,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1870654.60828781,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 130,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 1870780.95469284,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 131,
+      "horizons_residual_arcsec": -0.00036000028558191843,
+      "jd_tt": 1871069.06624985,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 132,
+      "horizons_residual_arcsec": -0.00036000028558191843,
+      "jd_tt": 1871105.71971512,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 133,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1876382.03552628,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 134,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 1876521.7299614,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 135,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1876709.61436081,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 136,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1876940.28129959,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 137,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 1877034.63474655,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 138,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 1886405.48827744,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 139,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1886595.57687759,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 140,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1886661.20107651,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 141,
+      "horizons_residual_arcsec": -0.00251999995271035,
+      "jd_tt": 1895391.82986069,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 142,
+      "horizons_residual_arcsec": -0.0021600000764010474,
+      "jd_tt": 1895395.73386765,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 143,
+      "horizons_residual_arcsec": -0.001799999790819129,
+      "jd_tt": 1895685.77798843,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 144,
+      "horizons_residual_arcsec": -0.001799999790819129,
+      "jd_tt": 1895844.91662979,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 145,
+      "horizons_residual_arcsec": -0.0021600000764010474,
+      "jd_tt": 1896012.15590286,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 146,
+      "horizons_residual_arcsec": -0.0021600000764010474,
+      "jd_tt": 1896283.98509598,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 147,
+      "horizons_residual_arcsec": -0.0021600000764010474,
+      "jd_tt": 1896315.95795822,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 148,
+      "horizons_residual_arcsec": -0.0007199997526186053,
+      "jd_tt": 1901242.62810898,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 149,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1901351.27441025,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 150,
+      "horizons_residual_arcsec": -0.00036000028558191843,
+      "jd_tt": 1901579.04281235,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 151,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 1901754.23003769,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 152,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1901918.40681839,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 153,
+      "horizons_residual_arcsec": -0.00036000028558191843,
+      "jd_tt": 1902158.92850113,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 154,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 1902252.38628769,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 155,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 1907147.83234787,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 156,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 1907243.12321854,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 157,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 1907486.10524368,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 158,
+      "horizons_residual_arcsec": 0.0017999999954554369,
+      "jd_tt": 1907642.66598129,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 159,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 1907828.49777603,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 160,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 1908040.15687943,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 161,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 1908169.24200821,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 162,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1908450.65983963,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 163,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1908495.73431778,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 164,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 1916762.18138504,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 165,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 1916811.42515182,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 166,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 1917089.72984695,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 167,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 1917222.50596237,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 168,
+      "horizons_residual_arcsec": -0.0010800000382005237,
+      "jd_tt": 1917429.90238571,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 169,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 1917622.80836868,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 170,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1917770.51439285,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 171,
+      "horizons_residual_arcsec": -0.0007200001618912211,
+      "jd_tt": 1918029.68071365,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 172,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 1918102.63886642,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 173,
+      "horizons_residual_arcsec": -0.0021600000764010474,
+      "jd_tt": 1926689.56054306,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 174,
+      "horizons_residual_arcsec": -0.001799999790819129,
+      "jd_tt": 1926806.47371292,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 175,
+      "horizons_residual_arcsec": -0.0021600000764010474,
+      "jd_tt": 1927030.33619308,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 176,
+      "horizons_residual_arcsec": -0.0021600000764010474,
+      "jd_tt": 1927205.36595535,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 177,
+      "horizons_residual_arcsec": -0.0014399999145098263,
+      "jd_tt": 1927374.01063156,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 178,
+      "horizons_residual_arcsec": -0.001799999790819129,
+      "jd_tt": 1927603.81519699,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 179,
+      "horizons_residual_arcsec": -0.0021600000764010474,
+      "jd_tt": 1927715.4684639,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 180,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1932954.52048874,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 181,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 1933078.87722397,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 182,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 1933293.20264053,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 183,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1933480.21960068,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 184,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 1933634.29110336,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 185,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1933883.66119003,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 186,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1933970.42809677,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 187,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1939221.49253464,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 188,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 1939365.7471199,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 189,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1939547.50259018,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 190,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1939788.24390793,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 191,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 1939868.20616531,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 192,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 1948869.00516129,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 193,
+      "horizons_residual_arcsec": -0.0007199997526186053,
+      "jd_tt": 1958189.1483345,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 194,
+      "horizons_residual_arcsec": -0.0010800000382005237,
+      "jd_tt": 1958281.74102402,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 195,
+      "horizons_residual_arcsec": -0.0007200001618912211,
+      "jd_tt": 1958511.79568863,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 196,
+      "horizons_residual_arcsec": -0.0010800000382005237,
+      "jd_tt": 1958703.5547142,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 197,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 1958838.47553635,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 198,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 1964088.81740189,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 199,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 1964185.02407455,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 200,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1964424.12147903,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 201,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1964588.44178391,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 202,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1964763.73514175,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 203,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1964991.0950737,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 204,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 1965099.70762253,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 205,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 1969983.40054703,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 206,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 1970088.58136368,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 207,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 1970322.00259781,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 208,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1970488.24350357,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 209,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 1970663.46767807,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 210,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 1970888.10344315,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 211,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 1971001.61132431,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 212,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1979240.92239761,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 213,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 1979277.97713852,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 214,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 1979565.1619072,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 215,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 1979692.53958511,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 216,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 1979905.21409988,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 217,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 1980092.99452591,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 218,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 1980246.16415787,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 219,
+      "horizons_residual_arcsec": -0.0010800000382005237,
+      "jd_tt": 1980498.48604202,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 220,
+      "horizons_residual_arcsec": -0.0014400001191461342,
+      "jd_tt": 1980579.99940872,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 221,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 1989530.72497177,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 222,
+      "horizons_residual_arcsec": -0.0007200001618912211,
+      "jd_tt": 1989645.72829056,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 223,
+      "horizons_residual_arcsec": -0.0007200001618912211,
+      "jd_tt": 1989872.2052803,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 224,
+      "horizons_residual_arcsec": -0.0007200001618912211,
+      "jd_tt": 1990043.65179825,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 225,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 1990216.64825058,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 226,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1990440.60633469,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 227,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1990559.47712326,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 228,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1990850.75972366,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 229,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 1990888.12096786,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 230,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 1995810.46656418,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 231,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1995903.15037918,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 232,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 1996144.47904587,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 233,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1996308.47069168,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 234,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 1996484.73872757,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 235,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 1996710.27259445,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 236,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1996823.25191116,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 237,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2001746.39037704,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 238,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2001785.13632584,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 239,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2002049.95895004,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 240,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2002222.49550247,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 241,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2002375.21526718,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 242,
+      "horizons_residual_arcsec": -0.00036000028558191843,
+      "jd_tt": 2011339.07108688,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 243,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2021023.28197861,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 244,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2021129.32991409,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 245,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2021348.71123123,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 246,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2021548.33032608,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 247,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2021675.64870834,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 248,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2026936.64497757,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 249,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2027017.49106979,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 250,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2027269.13057327,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 251,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2027423.31103897,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 252,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2027608.06721878,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 253,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2027825.67736435,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 254,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2027944.49345779,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 255,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2032487.25924301,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 256,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2032528.86755753,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 257,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2032812.74283981,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 258,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2032940.96827316,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 259,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2033152.35010147,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 260,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2033340.61750412,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 261,
+      "horizons_residual_arcsec": 3.9794399998982044,
+      "jd_tt": 2033492.45911026,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 262,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2033746.19009018,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 263,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2033824.49332047,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 264,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2041723.19034958,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 265,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2041741.02338028,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 266,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2042040.61813736,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 267,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2042162.50539017,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 268,
+      "horizons_residual_arcsec": -0.0014399999145098263,
+      "jd_tt": 2042380.58782578,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 269,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2042562.90185165,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 270,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2042722.15959549,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 271,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2042966.37989426,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 272,
+      "horizons_residual_arcsec": -0.0007200001618912211,
+      "jd_tt": 2043058.33426285,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 273,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2052377.41749191,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 274,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 2052479.02927017,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 275,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2052717.92277908,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 276,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2052877.49487686,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 277,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2053062.75533676,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 278,
+      "horizons_residual_arcsec": -0.00036000028558191843,
+      "jd_tt": 2053272.98492813,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 279,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2053407.2468071,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 280,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 2053673.92058182,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 281,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2053745.12885666,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 282,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2058666.58140182,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 283,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2058728.18090439,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 284,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2058993.54593277,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 285,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2059140.07074356,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 286,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2059332.39176559,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 287,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2059542.22055435,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 288,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2059671.21669388,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 289,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2059958.05791855,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 290,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2059994.19459915,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 291,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2064547.91650009,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 292,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2064668.75262833,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 293,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2064868.36001968,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 294,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2065095.12781906,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 295,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2065187.43051529,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 296,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2073805.36361313,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 297,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2083864.03734207,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 298,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2083969.4071312,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 299,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 2084190.23269272,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 300,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2084386.40582657,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 301,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2084518.45359421,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 302,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2089782.0111351,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 303,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2089852.36883163,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 304,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2090112.22925949,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 305,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2090260.18477249,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 306,
+      "horizons_residual_arcsec": 0.0010799998335642158,
+      "jd_tt": 2090450.6036644,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 307,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2090662.75820541,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 308,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2090786.89487076,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 309,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2095302.61462021,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 310,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2095395.26903152,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 311,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2095638.20481491,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 312,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2095798.25836563,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 313,
+      "horizons_residual_arcsec": -0.0007200001618912211,
+      "jd_tt": 2095978.02911758,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 314,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2096200.53931808,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 315,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2096314.32433701,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 316,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2104515.18520737,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 317,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2104633.31554031,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 318,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 2104855.62831497,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 319,
+      "horizons_residual_arcsec": -0.0010800000382005237,
+      "jd_tt": 2105033.08381271,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 320,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2105198.09608841,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 321,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 2105434.50902939,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 322,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2105536.4996376,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 323,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2115228.90222549,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 324,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2115307.43481827,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 325,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2115566.3787117,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 326,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2115708.54274368,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 327,
+      "horizons_residual_arcsec": -0.00036000028558191843,
+      "jd_tt": 2115910.78692245,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 328,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2116103.67210007,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 329,
+      "horizons_residual_arcsec": -0.0007199997526186053,
+      "jd_tt": 2116256.04302597,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 330,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2116500.80015945,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 331,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2116597.79346848,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 332,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2121516.04556656,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 333,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2121560.7034874,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 334,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2121836.61323166,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 335,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2121978.91162491,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 336,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2122173.77291489,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 337,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2122382.86158371,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 338,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2122511.14912033,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 339,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2122805.12802505,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 340,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2122827.70325089,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 341,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2127041.46110153,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 342,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2127121.29005814,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 343,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2127353.24773788,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 344,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2127552.93541336,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 345,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2127673.69555283,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 346,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2136271.69851303,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 347,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2146709.62830734,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 348,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2146804.12898636,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 349,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2147034.99614334,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 350,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 2147220.58744431,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 351,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2147364.41173935,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 352,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2152623.4008522,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 353,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2152691.74920273,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 354,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2152952.21951675,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 355,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2153101.09875107,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 356,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2153289.53827286,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 357,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2153505.39441299,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 358,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2153624.07967758,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 359,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2157794.34204483,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 360,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2157848.29474258,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 361,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2158121.57950211,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 362,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2158259.38024521,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 363,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2158460.00988388,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 364,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2158661.85430527,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 365,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2158797.36566544,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 366,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2159082.7130928,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 367,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2159114.38645554,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 368,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2166993.20570755,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 369,
+      "horizons_residual_arcsec": -0.00036000028558191843,
+      "jd_tt": 2167100.40526962,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 370,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2167333.0371666,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 371,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2167500.54806137,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 372,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2167676.00016403,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 373,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2167900.26156998,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 374,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2168016.47802353,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 375,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2178083.68951797,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 376,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2178132.96136093,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 377,
+      "horizons_residual_arcsec": -0.00036000028558191843,
+      "jd_tt": 2178414.33918381,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 378,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2178540.59769058,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 379,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2178757.58736038,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 380,
+      "horizons_residual_arcsec": -0.00036000028558191843,
+      "jd_tt": 2178936.34184647,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 381,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2179102.93302536,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 382,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2179331.9201088,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 383,
+      "horizons_residual_arcsec": -0.0007200001618912211,
+      "jd_tt": 2179446.4224205,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 384,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2179741.11420822,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 385,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2179775.4264183,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 386,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2184347.85460281,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 387,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2184411.46876907,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 388,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2184672.45222092,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 389,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2184825.74386215,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 390,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2185009.08928299,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 391,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2185231.30902481,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 392,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2185344.17480087,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 393,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2189535.56282425,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 394,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2189573.41934586,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 395,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2189834.19812393,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 396,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2190016.67811203,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 397,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2190154.39747238,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 398,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2198749.34335709,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 399,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2209558.29994583,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 400,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2209635.76934433,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 401,
+      "horizons_residual_arcsec": -0.00036000028558191843,
+      "jd_tt": 2209880.85208511,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 402,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2210053.74331284,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 403,
+      "horizons_residual_arcsec": -0.0007199997526186053,
+      "jd_tt": 2210210.85709,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 404,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2210482.07644272,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 405,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2210521.53239059,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 406,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2215455.95885086,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 407,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2215540.09218979,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 408,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2215787.03820419,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 409,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2215947.63476944,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 410,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2216123.76263809,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 411,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2216354.63582993,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 412,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2216455.13954544,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 413,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2220602.88372421,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 414,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2220722.76209641,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 415,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2220939.94268417,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 416,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2221126.0410347,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 417,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2221277.84822464,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 418,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2221537.64664841,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 419,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 2221604.72806168,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 420,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2229475.5234108,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 421,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2229562.55606461,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 422,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2229813.54533005,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 423,
+      "horizons_residual_arcsec": -0.0007199997526186053,
+      "jd_tt": 2229964.01327896,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 424,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 2230157.0967598,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 425,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2230361.58565903,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 426,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2230500.21147537,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 427,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2230765.94591141,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 428,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2230835.25472641,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 429,
+      "horizons_residual_arcsec": -0.0007199997526186053,
+      "jd_tt": 2241262.91828537,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 430,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2241372.33819962,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 431,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2241604.28168869,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 432,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2241769.62615585,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 433,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2241949.03945541,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 434,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2242165.07012558,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 435,
+      "horizons_residual_arcsec": -0.0010800000382005237,
+      "jd_tt": 2242292.85606766,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 436,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2242568.22276688,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 437,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2242627.88074112,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 438,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2247169.60874557,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 439,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2247272.96362686,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 440,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2247500.16373825,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 441,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2247682.29059219,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 442,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2247835.61435318,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 443,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2248095.28336716,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 444,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2248162.07886124,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 445,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2252012.92274094,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 446,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2252042.40522385,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 447,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2252307.33873367,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 448,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2252490.15846634,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 449,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2252626.20926285,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 450,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2261236.68581772,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 451,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2261438.44605637,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 452,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2261494.23632431,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 453,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2272411.11455917,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 454,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2272463.031147,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 455,
+      "horizons_residual_arcsec": -0.0007200001618912211,
+      "jd_tt": 2272727.53108597,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 456,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2272886.26508713,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 457,
+      "horizons_residual_arcsec": -0.0010800000382005237,
+      "jd_tt": 2273057.34204483,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 458,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2273307.23484421,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 459,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2273375.62952805,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 460,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2278281.81645584,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 461,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2278395.99051285,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 462,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2278615.45436478,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 463,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2278802.66685867,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 464,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2278950.07316971,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 465,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2279223.90013504,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 466,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2279266.59769058,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 467,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2283079.87785721,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 468,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2283191.26014328,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 469,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2283415.61624527,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 470,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2283596.08646774,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 471,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2283753.04753494,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 472,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 2284007.82087326,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 473,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2284080.33507156,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 474,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2291963.2779274,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 475,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2292018.98295975,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 476,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2292296.18986893,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 477,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2292425.15206528,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 478,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2292639.57596207,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 479,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2292821.88096237,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 480,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 2292984.27116013,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 481,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2293220.12039566,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 482,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2293325.69578934,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 483,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2304106.53516769,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 484,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2304209.80894852,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 485,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2304446.21934891,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 486,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2304608.67276382,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 487,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2304790.09223557,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 488,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2305004.94045639,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 489,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2305133.18349838,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 490,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2305409.26510239,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 491,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2305466.99579239,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 492,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2309664.04144669,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 493,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2309724.13485336,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 494,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2309984.5979805,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 495,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2310142.57418442,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 496,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2310318.54010391,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 497,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2310552.87442398,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 498,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2310648.74682236,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 499,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2314463.74386215,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 500,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2314538.19235611,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 501,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2314771.50896835,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 502,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2314975.18008041,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 503,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2315088.02226639,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 504,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2323727.68673325,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 505,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2323873.9326973,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 506,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 2323998.67533493,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 507,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2335259.13618851,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 508,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2335295.63486862,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 509,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2335570.00107193,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 510,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2335724.13225174,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 511,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2335898.90610886,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 512,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2336145.47023392,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 513,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2336216.835186,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 514,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2340775.08851242,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 515,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2340846.77608871,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 516,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2341101.86394119,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 517,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2341259.18093491,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 518,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2341436.38486099,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 519,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2341670.39748001,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 520,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2341764.15343857,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 521,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2345551.96139145,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 522,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2345665.02970505,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 523,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2345887.53203964,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 524,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2346070.48151016,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 525,
+      "horizons_residual_arcsec": -0.00036000028558191843,
+      "jd_tt": 2346224.62469864,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 526,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2346484.17639542,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 527,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2346550.25546646,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 528,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2354779.35393143,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 529,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2354885.96559525,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 530,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2355121.46615982,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 531,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2355283.26656723,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 532,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2355466.8711586,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 533,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2355678.77299118,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 534,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2355811.4090538,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 535,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2356080.9786644,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 536,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2356148.24396896,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 537,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2366944.59809494,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 538,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2367053.22327805,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 539,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2367284.16165543,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 540,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2367452.2602272,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 541,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2367627.33012772,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 542,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2367849.78722,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 543,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2367968.85932541,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 544,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2368262.76736832,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 545,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2368293.77583694,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 546,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2372465.40575027,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 547,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2372607.16543198,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 548,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2372797.38258743,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 549,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2373018.16637802,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 550,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2373127.84233475,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 551,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2376920.73902512,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 552,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2377027.73107529,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 553,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2377234.47678757,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 554,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2377463.69212723,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 555,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2377546.09363174,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 556,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2386246.71009445,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 557,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2386288.84935379,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 558,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2386503.19514084,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 559,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2398094.78893661,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 560,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2398140.51589584,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 561,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2398408.04568863,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 562,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2398566.92393875,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 563,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2398736.09797287,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 564,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2398993.40761948,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 565,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2399048.48820114,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 566,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 2403586.48556137,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 567,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2403718.507267,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 568,
+      "horizons_residual_arcsec": 0.001799999790819129,
+      "jd_tt": 2403919.56101608,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 569,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2404128.65146255,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 570,
+      "horizons_residual_arcsec": 0.0021600000764010474,
+      "jd_tt": 2404250.06509781,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 571,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2408024.44431686,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 572,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2408138.18251419,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 573,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2408360.13524246,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 574,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2408543.91924667,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 575,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2408697.20351791,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 576,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2408958.64532852,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 577,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2409022.11332321,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 578,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 2417270.63238144,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 579,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2417338.03131485,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 580,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2417607.78486252,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 581,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2417739.65998459,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 582,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2417952.90354538,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 583,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2418134.09484482,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 584,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2418299.30619431,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 585,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2418529.22542953,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 586,
+      "horizons_residual_arcsec": -0.0007199997526186053,
+      "jd_tt": 2418643.46970749,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 587,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2418938.46753311,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 588,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2418972.82081985,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 589,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2429451.76211166,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 590,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2429490.30952072,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 591,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2429775.41892624,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 592,
+      "horizons_residual_arcsec": 0.00036000008094561053,
+      "jd_tt": 2429904.62398911,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 593,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2430115.59889603,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 594,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2430303.62442398,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 595,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2430457.49508286,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 596,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2430704.9858284,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 597,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2430794.67950821,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 598,
+      "horizons_residual_arcsec": 0.0017999999954554369,
+      "jd_tt": 2434939.23330307,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 599,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2435079.2967186,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 600,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2435269.96366501,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 601,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2435492.00897598,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 602,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2435598.99423599,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 603,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2439378.68605423,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 604,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2439516.45391464,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 605,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2439695.5164299,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 606,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2439967.0782814,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 607,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2439988.99298477,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 608,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2449020.83832169,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 609,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2449219.83005905,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 610,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2449285.33948898,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 611,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2460916.51085281,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 612,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2461000.10754776,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 613,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2461237.35893631,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 614,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2461420.89419174,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 615,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2461562.92590714,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 616,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2466064.56151962,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 617,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2466185.54201126,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 618,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2466396.05192947,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 619,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2466597.08767319,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 620,
+      "horizons_residual_arcsec": 0.001799999790819129,
+      "jd_tt": 2466726.42963791,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 621,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2470493.68989182,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 622,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2470615.24394608,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 623,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2470829.85448837,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 624,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 2471021.24391556,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 625,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 2471166.4630394,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 626,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2471441.21671677,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 627,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2471486.30418015,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 628,
+      "horizons_residual_arcsec": -0.00036000028558191843,
+      "jd_tt": 2480099.35290909,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 629,
+      "horizons_residual_arcsec": -0.0007200001618912211,
+      "jd_tt": 2480190.95139694,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 630,
+      "horizons_residual_arcsec": -0.0010800000382005237,
+      "jd_tt": 2480440.98134232,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 631,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2480588.1003685,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 632,
+      "horizons_residual_arcsec": -0.0007199997526186053,
+      "jd_tt": 2480787.2311821,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 633,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2480981.51517868,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 634,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2481133.85258865,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 635,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2481377.02936172,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 636,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2481477.19674301,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 637,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2492263.5078392,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 638,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2492361.14466476,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 639,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2492599.41355515,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 640,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2492763.75139236,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 641,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2492940.37178421,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 642,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2493163.91910172,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 643,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2493279.38920975,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 644,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2497096.19124222,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 645,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2497129.89957047,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 646,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2497405.4297905,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 647,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2497559.68172836,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 648,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2497736.23633194,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 649,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 2497975.08167648,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 650,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2498061.69165421,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 651,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2501832.49590683,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 652,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2502011.04010391,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 653,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2502150.41785812,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 654,
+      "horizons_residual_arcsec": 0.00036000028558191843,
+      "jd_tt": 2511826.68053055,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 655,
+      "horizons_residual_arcsec": 0.00035999987630930264,
+      "jd_tt": 2523732.44692612,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 656,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2523866.59689713,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 657,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2524057.52576065,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 658,
+      "horizons_residual_arcsec": 0.0007200001618912211,
+      "jd_tt": 2524291.16792679,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 659,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2524373.65082932,
+      "target_degrees": 60
+    }
+  ],
+  "scan_sha256": {
+    "daily": "40d6437132c5f3559c528d101ac7a045f7c9fb27993055d7b8bdb6f398f67494",
+    "halfday": "1701b51aeb97ba3d12fa2d2c4c0da4cafbcbbe4050d42973357b747b45b3ca15"
+  },
+  "triage_arcsec": 1.0
+}

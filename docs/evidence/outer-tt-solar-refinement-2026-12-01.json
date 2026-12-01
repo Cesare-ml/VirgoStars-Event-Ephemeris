@@ -1,0 +1,273 @@
+{
+  "accuracy_verified": false,
+  "center": "Earth geocenter",
+  "coarse_samples": [
+    {
+      "jd_tt": 2033492.41744359,
+      "residual_arcsec": -6.45120000008319
+    },
+    {
+      "jd_tt": 2033492.418601,
+      "residual_arcsec": -6.16139999999632
+    },
+    {
+      "jd_tt": 2033492.4197584,
+      "residual_arcsec": -5.871599999909449
+    },
+    {
+      "jd_tt": 2033492.42091581,
+      "residual_arcsec": -5.582159999903524
+    },
+    {
+      "jd_tt": 2033492.42207322,
+      "residual_arcsec": -5.29236000002129
+    },
+    {
+      "jd_tt": 2033492.42323063,
+      "residual_arcsec": -5.002560000139056
+    },
+    {
+      "jd_tt": 2033492.42438803,
+      "residual_arcsec": -4.7131199999284945
+    },
+    {
+      "jd_tt": 2033492.42554544,
+      "residual_arcsec": -4.423319999841624
+    },
+    {
+      "jd_tt": 2033492.42670285,
+      "residual_arcsec": -4.13351999995939
+    },
+    {
+      "jd_tt": 2033492.42786026,
+      "residual_arcsec": -3.8437200000771554
+    },
+    {
+      "jd_tt": 2033492.42901766,
+      "residual_arcsec": -3.554279999866594
+    },
+    {
+      "jd_tt": 2033492.43017507,
+      "residual_arcsec": -3.264480000188996
+    },
+    {
+      "jd_tt": 2033492.43133248,
+      "residual_arcsec": -2.9746799998974893
+    },
+    {
+      "jd_tt": 2033492.43248989,
+      "residual_arcsec": -2.684880000015255
+    },
+    {
+      "jd_tt": 2033492.43364729,
+      "residual_arcsec": -2.395080000133021
+    },
+    {
+      "jd_tt": 2033492.4348047,
+      "residual_arcsec": -2.1052800000461502
+    },
+    {
+      "jd_tt": 2033492.43596211,
+      "residual_arcsec": -1.815839999835589
+    },
+    {
+      "jd_tt": 2033492.43711952,
+      "residual_arcsec": -1.5260399999533547
+    },
+    {
+      "jd_tt": 2033492.43827692,
+      "residual_arcsec": -1.2362400000711204
+    },
+    {
+      "jd_tt": 2033492.43943433,
+      "residual_arcsec": -0.9464399999842499
+    },
+    {
+      "jd_tt": 2033492.44059174,
+      "residual_arcsec": -0.6566399998973793
+    },
+    {
+      "jd_tt": 2033492.44174915,
+      "residual_arcsec": -0.36684000001514505
+    },
+    {
+      "jd_tt": 2033492.44290655,
+      "residual_arcsec": -0.07703999992827448
+    },
+    {
+      "jd_tt": 2033492.44406396,
+      "residual_arcsec": 0.21239999987301417
+    },
+    {
+      "jd_tt": 2033492.44522137,
+      "residual_arcsec": 0.5021999999598847
+    },
+    {
+      "jd_tt": 2033492.44637878,
+      "residual_arcsec": 0.7923599999230646
+    },
+    {
+      "jd_tt": 2033492.44753618,
+      "residual_arcsec": 1.0817999999289896
+    },
+    {
+      "jd_tt": 2033492.44869359,
+      "residual_arcsec": 1.3716000000158601
+    },
+    {
+      "jd_tt": 2033492.449851,
+      "residual_arcsec": 1.6613999998980944
+    },
+    {
+      "jd_tt": 2033492.4510084,
+      "residual_arcsec": 1.9508399999040194
+    },
+    {
+      "jd_tt": 2033492.45216581,
+      "residual_arcsec": 2.240999999867199
+    },
+    {
+      "jd_tt": 2033492.45332322,
+      "residual_arcsec": 2.53079999995407
+    },
+    {
+      "jd_tt": 2033492.45448063,
+      "residual_arcsec": 2.8206000000409404
+    },
+    {
+      "jd_tt": 2033492.45563803,
+      "residual_arcsec": 3.1100400000468653
+    },
+    {
+      "jd_tt": 2033492.45679544,
+      "residual_arcsec": 3.400200000010045
+    },
+    {
+      "jd_tt": 2033492.45795285,
+      "residual_arcsec": 3.6900000000969158
+    },
+    {
+      "jd_tt": 2033492.45911026,
+      "residual_arcsec": 3.9794399998982044
+    }
+  ],
+  "coverage_certified": false,
+  "fine_samples": [
+    {
+      "jd_tt": 2033492.44290655,
+      "residual_arcsec": -0.07703999992827448
+    },
+    {
+      "jd_tt": 2033492.44296442,
+      "residual_arcsec": -0.06263999996463099
+    },
+    {
+      "jd_tt": 2033492.44302229,
+      "residual_arcsec": -0.04824000000098749
+    },
+    {
+      "jd_tt": 2033492.44308016,
+      "residual_arcsec": -0.03347999995639839
+    },
+    {
+      "jd_tt": 2033492.44313803,
+      "residual_arcsec": -0.019440000073700503
+    },
+    {
+      "jd_tt": 2033492.4431959,
+      "residual_arcsec": -0.0046800000291113975
+    },
+    {
+      "jd_tt": 2033492.44325377,
+      "residual_arcsec": 0.009720000139168405
+    },
+    {
+      "jd_tt": 2033492.44331164,
+      "residual_arcsec": 0.024119999898175593
+    },
+    {
+      "jd_tt": 2033492.44336951,
+      "residual_arcsec": 0.0388799999427647
+    },
+    {
+      "jd_tt": 2033492.44342738,
+      "residual_arcsec": 0.0532800001110445
+    },
+    {
+      "jd_tt": 2033492.44348525,
+      "residual_arcsec": 0.067680000074688
+    },
+    {
+      "jd_tt": 2033492.44354313,
+      "residual_arcsec": 0.08208000003833149
+    },
+    {
+      "jd_tt": 2033492.443601,
+      "residual_arcsec": 0.09648000000197499
+    },
+    {
+      "jd_tt": 2033492.44365887,
+      "residual_arcsec": 0.11123999984192778
+    },
+    {
+      "jd_tt": 2033492.44371674,
+      "residual_arcsec": 0.1256400000102076
+    },
+    {
+      "jd_tt": 2033492.44377461,
+      "residual_arcsec": 0.1400400001784874
+    },
+    {
+      "jd_tt": 2033492.44383248,
+      "residual_arcsec": 0.1548000000184402
+    },
+    {
+      "jd_tt": 2033492.44389035,
+      "residual_arcsec": 0.16919999998208368
+    },
+    {
+      "jd_tt": 2033492.44394822,
+      "residual_arcsec": 0.18359999994572718
+    },
+    {
+      "jd_tt": 2033492.44400609,
+      "residual_arcsec": 0.19800000011400698
+    },
+    {
+      "jd_tt": 2033492.44406396,
+      "residual_arcsec": 0.21239999987301417
+    }
+  ],
+  "frame": "apparent IAU76/80 ecliptic of date",
+  "horizons_bracket": [
+    {
+      "jd_tt": 2033492.4431959,
+      "residual_arcsec": -0.0046800000291113975
+    },
+    {
+      "jd_tt": 2033492.44325377,
+      "residual_arcsec": 0.009720000139168405
+    }
+  ],
+  "input_sha256": {
+    "coarse_neptune": "b22282c3452fab78856b8178a14e9d92775cfe0ec99e704a6ed9e8140a491646",
+    "coarse_uranus": "2cb638614675a9f5f5693cdf802e661a78de8a38b658717a99d32474ebcbc8c4",
+    "daily": "40d6437132c5f3559c528d101ac7a045f7c9fb27993055d7b8bdb6f398f67494",
+    "fine_neptune": "c662335e89165a8503f2ef038939bdcab0e82c330ffc61ea0de09e4e5710bb19",
+    "fine_uranus": "525060e1ad9e48e47922516c1fba0d21f4e32d224e4b601e21b1525a137fabe1"
+  },
+  "kind": "UNREVIEWED_HORIZONS_SOLAR_CASE_SIGN_BRACKETS",
+  "limitations": "Post-hoc sampled sign brackets inside the apparent solar disk; shared DE441; no physical uncertainty or completeness.",
+  "safe_to_import": false,
+  "swiss_bracket_jd_tt": [
+    2033492.4591064453,
+    2033492.4591140747
+  ],
+  "swiss_minus_horizons_minutes_range": [
+    22.827852442860603,
+    22.922171652317047
+  ],
+  "target_degrees": 120,
+  "targets": "DE441 Uranus and Neptune system barycenters",
+  "time_scale": "TT"
+}
