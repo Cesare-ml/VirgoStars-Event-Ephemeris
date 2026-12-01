@@ -1,5 +1,8 @@
 # Chiron in the first days of 0675: model-dependent candidate intervals
 
+For a subsequent saved-MPC-fit and more comparable two-integrator test, see
+[the MPC fit comparison](CHIRON_675_MPC_FIT_COMPARISON_2026-12-01.md).
+
 This is a research comparison, **not** a verified ephemeris or a stable event
 dataset. It investigates the first three days missing from the
 [local Swiss scan](CHIRON_0675_PARTIAL_2026-11-29.md). The returned intervals
