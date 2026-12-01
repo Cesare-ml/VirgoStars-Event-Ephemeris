@@ -1,3 +1,13 @@
+## 2026-12-01 — Planetary engine cross-check and solar quarantine
+
+Locally rebuilt the Node planetary binding and compared all 660 TT candidates
+with the Rust long-range v1 interface and existing Horizons evidence. Only
+candidate 261 projected within the solar disk at its midpoint. Its VirgoStars
+and Swiss brackets differ by 6.65–6.67 minutes even though the VirgoStars
+midpoint residual is below 1″. Added a provisional C1 solar-disk/limb review
+guard; no root or time-accuracy claim was certified. Details and build/input
+hashes: [planetary cross-check](OUTER_TT_PLANETARY_CROSSCHECK_2026-12-01.md).
+
 ## 2026-12-01 — All outer TT midpoints and solar-disk discrepancy
 
 Compared all 660 preselected Uranus–Neptune candidate midpoints against

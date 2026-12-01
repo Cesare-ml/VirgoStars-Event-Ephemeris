@@ -15,6 +15,20 @@ FILES = {
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_planetary_crosscheck_hash_and_explicit_quarantine(self):
+        raw = (ROOT / 'outer-tt-planetary-crosscheck-2026-12-01.json').read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         'b81eda7567187fe165beff980eda289956955e5a48610f406f431b8c2c85c4fd')
+        data = json.loads(raw)
+        self.assertEqual(data['sample_count'], 660)
+        self.assertEqual(data['solar_projection_not_outside_indices'], [261])
+        self.assertEqual(data['virgostars_above_one_arcsec'], 0)
+        self.assertEqual(data['horizons_above_one_arcsec'], 1)
+        self.assertEqual(data['samples'][261]['review_status'], 'solar_projection_needs_review')
+        self.assertEqual(data['samples'][0]['review_status'], 'unreviewed_no_solar_flag')
+        for key in ('accuracy_verified', 'coverage_certified', 'safe_to_import'):
+            self.assertIs(data[key], False)
+
     def test_hashes_and_cross_report_outlier(self):
         reports = []
         for name, digest in FILES.items():
