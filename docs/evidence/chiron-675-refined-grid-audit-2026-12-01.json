@@ -1,0 +1,83 @@
+{
+  "accuracy_verified": false,
+  "coverage_certified": false,
+  "input_sha256": {
+    "astorb": "ca52508dde3d64618cf5d659459eb751fece32656c09d52537a4d9ed575f3bd4",
+    "astorb_refined": "92b38c48d1443fd473eea73cee16aea82e964c64785fa0b85986dfbacea2fb5c",
+    "coarse_audit": "f77c4d6407488ceaa34cf1a1edaec9cdcc4ca7f1fdbeee161385cca5fb92ec09",
+    "mpcorb": "d4b51c0ead6dc9ebecc4ec80adc9f52455cb1ce8794041d48f4ac4a1c7342108",
+    "mpcorb_refined": "c0d33887beb7a315a0463861d63cb7a917fd14dddb5987412bcc3150ab995312",
+    "partners": "d94b3e78bff822d9fd994dd3c560c87cdf3163a754347747adab579e554fdab9",
+    "partners_refined": "c78e2bae429d69fab6859263512e558a535ccb2ad2c67436ab0875438d12b55e"
+  },
+  "kind": "CHIRON_675_REFINED_GRID_CANDIDATES_NOT_VALIDATION",
+  "limitations": "Same-provider three-hour refinement of selected mixed-model 12-hour intervals; not independent root validation, completeness, time accuracy or physical Chiron uncertainty.",
+  "models": {
+    "ASTORB": [
+      {
+        "body": "Moon",
+        "coarse_end_jd_tt": 1967600.5,
+        "coarse_start_jd_tt": 1967600.0,
+        "directed_target_deg": 60,
+        "exact_grid_zeros_jd_tt": [],
+        "refined_brackets": [
+          {
+            "end_jd_tt": 1967600.125,
+            "end_residual_deg": -0.9410079848121882,
+            "start_jd_tt": 1967600.0,
+            "start_residual_deg": 0.7115896350012179
+          }
+        ]
+      },
+      {
+        "body": "true Node",
+        "coarse_end_jd_tt": 1967600.0,
+        "coarse_start_jd_tt": 1967599.5,
+        "directed_target_deg": 120,
+        "exact_grid_zeros_jd_tt": [],
+        "refined_brackets": [
+          {
+            "end_jd_tt": 1967599.625,
+            "end_residual_deg": 0.011372649729707973,
+            "start_jd_tt": 1967599.5,
+            "start_residual_deg": -0.015380052882818518
+          }
+        ]
+      },
+      {
+        "body": "true Node Sud",
+        "coarse_end_jd_tt": 1967600.0,
+        "coarse_start_jd_tt": 1967599.5,
+        "directed_target_deg": 300,
+        "exact_grid_zeros_jd_tt": [],
+        "refined_brackets": [
+          {
+            "end_jd_tt": 1967599.625,
+            "end_residual_deg": 0.011372649729707973,
+            "start_jd_tt": 1967599.5,
+            "start_residual_deg": -0.01538005288284694
+          }
+        ]
+      }
+    ],
+    "MPCORB": [
+      {
+        "body": "Moon",
+        "coarse_end_jd_tt": 1967599.5,
+        "coarse_start_jd_tt": 1967599.0,
+        "directed_target_deg": 60,
+        "exact_grid_zeros_jd_tt": [],
+        "refined_brackets": [
+          {
+            "end_jd_tt": 1967599.375,
+            "end_residual_deg": -0.6720447211048679,
+            "start_jd_tt": 1967599.25,
+            "start_residual_deg": 0.9950685949407614
+          }
+        ]
+      }
+    ]
+  },
+  "safe_to_import": false,
+  "time_scale": "TT"
+}

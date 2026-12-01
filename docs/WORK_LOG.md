@@ -2245,3 +2245,34 @@ Actual checks: ten local ASSIST/REBOUND runs and an identical-repeat run;
 and release build. Scientific convergence and physical uncertainty before 675,
 historic time-scale provenance and event completeness remain unreviewed; no
 dataset or package release was created.
+
+## 2026-12-01 — Chiron 0675 boundary and model-dependent candidates
+
+From main merge `2a55cb929deded5042068873062116cf5acabdaa`, queried IMCCE
+Miriade ASTORB/MPCORB Chiron positions and an IMCCE Sun control on nine 12-hour
+TT epochs around the local Swiss 0675-01-04 boundary. In the first six epochs
+the local Chiron provider returned its out-of-range error; both IMCCE models
+returned numeric positions. Their same-epoch Chiron longitudes differ by
+9.653–9.697°; at the three overlapping epochs ASTORB–Swiss differs by
+10.850–10.862° and MPCORB–Swiss by 1.197–1.198°. The Sun control differs by
+about +2.009″. The fits, source data and transformations may differ; these
+are neither event-time errors nor uncertainty bounds.
+
+Sampled 14 local partners at the same TT epochs and obtained three ASTORB
+and one MPCORB mixed-provider 12-hour sign-change candidates before the
+boundary. A post-hoc 3-hour rescan of those windows reproduced shared
+samples and narrowed each candidate to one 3-hour interval. The two lunar
+sextile intervals are at least 15 hours apart; the two ASTORB nodal
+relationships are antipodal by explicit convention. Grid searches can miss
+tangencies and other crossings, and model/frame compatibility remains
+unresolved. No root, event accuracy, whole-period coverage, pre-675 Chiron or
+release dataset is certified. Full method and inputs are in
+[CHIRON_675_FIRST_DAYS_2026-12-01.md](CHIRON_675_FIRST_DAYS_2026-12-01.md).
+
+Actual checks: local Swiss probes and two IMCCE grids per orbit fit completed;
+both offline audit outputs were reproduced with identical hashes. The Python
+audit suites passed 7/7 and Node probes 2/2; Windows offline
+`python tools/validate_rust.py` passed fmt, Clippy, workspace tests and release
+build. Only small project-generated summaries were committed; external raw
+responses, ephemeris data and third-party libraries remain local. No package
+or event dataset was published.
