@@ -16,6 +16,6 @@ copyFileSync(join(root, 'native/virgostars_events.node'), join(output, 'native/v
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 delete manifest.private;
 delete manifest.scripts;
-manifest.files = ['index.js', 'index.d.ts', 'README.md', 'THIRD_PARTY_RUST.txt', 'LICENSE', 'NOTICE', 'native'];
+manifest.files = ['index.js', 'index.d.ts', 'README.md', 'THIRD_PARTY_RUST.txt', 'LICENSE', 'NOTICE', 'native', 'data/aspect-mvp'];
 writeFileSync(join(output, 'package.json'), JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx' });
 console.log(`Prepared candidate in ${output}`);

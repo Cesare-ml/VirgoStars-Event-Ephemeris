@@ -2377,3 +2377,39 @@ existing 675 tests 12/12, and offline Windows `python tools/validate_rust.py`
 passed fmt, Clippy, workspace tests and release build; external-data tests
 remain optional. Only the small derived summary was committed. No dataset,
 external raw response or package was published.
+
+## 2026-12-01 — Generate and verify the 0000–2200 aspect MVP without Chiron
+
+Based on main `6b5cb87aebe77875f409c83910a0a966f2ce3543`. The owner removed
+Chiron from the MVP and will launch the full calculation. The documented
+operator workflow scans 14 bodies and lunar points from the same TT model,
+with five aspects, explicit oppositions for antipodal pairs and restartable
+annual files. VSE-TT01 binds every year to the exact run descriptor and the
+manifest. Rust authenticates and decodes each queried year and exposes the
+same query behaviour to Python and Node. The separate Windows bundle test
+stages only authenticated run data and verifies both installed packages.
+See [the runbook](ASPECT_MVP_RUNBOOK.md).
+
+The local Swiss 2.09.03 adapter used the owner's classic DE441 file. Real
+runs generated 4,082 records in 0000–0001, 5,928 in 1992–1994 and 2,016 in
+2200. The independent Python auditor found no crossing bracket differences
+between 3 h and 90 min grids for the two multi-year runs. All three 1993
+Uranus/Neptune barycenter intervals overlap the previously sampled Horizons
+brackets. A partial checkpoint resumed with identical manifest SHA-256.
+The separately implemented reference (VirgoStars-Ephemeris long-term
+planetary experiment and ERFA osculating lunar points with shared DE441)
+checked 498, 474 and 402 preselected cases respectively for 1992–1994,
+0000–0001 and 2200. The two early discrepancies are both representations of
+one Pluto–node square at JD 1721471.081005 TT. The reference shows a −2.23″
+midpoint residual and a post-hoc sign segment 900–930 s later, beyond the
+predeclared 600 s. There is no scientific acceptance result for that case.
+
+Windows verification: offline `python tools/validate_rust.py` passed,
+including two new Rust reader tests. Node addon Clippy/release and strict
+TypeScript check passed. `node --test tools/test_aspect_mvp_scan.cjs` and
+`python -m unittest discover -s tools -p test_verify_aspect_mvp_dataset.py -v`
+passed 4/4 each. The 18 existing Node cases and 71 Python installed-wheel
+cases passed. `tools/Test-AspectMvpPackages.ps1 -AllowPartial` passed on both
+real multi-year runs with the dataset inside the wheel and tarball. The
+full-range scan and scientific review remain outstanding. External inputs
+and generated annual files stay local. No package or dataset was published.

@@ -1,5 +1,11 @@
 # Roadmap and agent task queue
 
+**2026-12-01, MVP degli aspetti 0000–2200 senza Chirone.** Il generatore TT
+con ripresa annuale, il lettore Rust con binding e i test di integrazione
+locale sono disponibili nel sorgente. Il calcolo integrale e la revisione
+dei risultati restano da eseguire prima della distribuzione stabile.
+[Istruzioni di generazione e verifica](ASPECT_MVP_RUNBOOK.md)
+
 **2026-11-29:** the Rust core has an explicitly caller-declared, half-open
 representation of continuous opposition for the legacy true-node and
 osculating-apsis conventions. It does not query ephemerides or verify

@@ -60,6 +60,12 @@ The published native wheel is for 64-bit Windows and Python 3.10 or newer;
 other platforms may build from source with a supported Rust toolchain and
 build dependencies. Only the Windows wheel was verified for this release.
 
+The source checkout also supplies `TtAspectDataset` for generated VSE-TT01
+aspect files. `TtAspectDataset.open(directory, expected_sha256=...,
+allow_unreviewed=True)` opens the local dataset. Local integration bundles
+can include those same files and open them with `open_bundled`. The current
+published 0.1.0 wheel predates this API. See the [generation and validation guide](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/main/docs/ASPECT_MVP_RUNBOOK.md).
+
 Source and issue tracker: <https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris>.
 The code is licensed under CPAL-1.0; see the bundled LICENSE, NOTICE, and Rust
 dependency notices for applicable terms and attribution requirements.

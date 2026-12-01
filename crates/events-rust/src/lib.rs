@@ -23,6 +23,8 @@ pub mod legacy_aspects;
 pub mod compact_aspects;
 
 pub mod chiron_675;
+/// Generated TT aspect datasets with independently authenticated annual data.
+pub mod tt_aspects;
 /// Experimental, unreviewed TT bracket reports; not a certified event dataset.
 pub mod tt_candidates;
 
