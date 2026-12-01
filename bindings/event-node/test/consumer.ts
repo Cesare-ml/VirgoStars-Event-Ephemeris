@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CPAL-1.0
 // Powered by VirgoStars — https://www.virgostars.it/
-import { VirgoStarsEvents, LegacyAspectArchive, LegacyAspectCollection, CompactAspectArchive, TtCandidateReport, type SynodSnapshot,
+import { VirgoStarsEvents, LegacyAspectArchive, LegacyAspectCollection, CompactAspectArchive, TtCandidateReport, type SynodSnapshot, type TtOuterPair,
   type LegacyAspectResult, type LegacyAspectCollectionResult } from '../index';
 const reader = new VirgoStarsEvents('events.p0', '0'.repeat(64));
 const result: SynodSnapshot = reader.getSynodsAtMicros(0n);
@@ -32,6 +32,7 @@ collection.getAspectsBetweenMicros(0, 1);
 collection.close();
 const tt = new TtCandidateReport('report.json', '0'.repeat(64), {allowUnreviewed:true});
 const screen = tt.betweenTtJd(2033492.4, 2033492.5, 120).candidates[0].solar_screen;
+const outerPair: TtOuterPair = tt.betweenTtJd(2033492.4, 2033492.5).pair; void outerPair;
 if (screen.status === 'unavailable') { const noEvidence: null = screen.evidence_sha256; void noEvidence; }
 else { const midpoint: 'candidate_midpoint' = screen.scope; const guard: 30 = screen.limb_guard_arcsec; void midpoint; void guard; }
 // @ts-expect-error only documented directed angles are accepted.

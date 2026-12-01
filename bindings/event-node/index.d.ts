@@ -92,8 +92,9 @@ export class CompactAspectArchive {
   close(): void;
 }
 
-/** Directed aspect angle of Uranus minus Neptune, in degrees. */
+/** Directed aspect angle of the first named body minus the second, in degrees. */
 export type TtDirectedAngle = 0 | 60 | 90 | 120 | 180 | 240 | 270 | 300;
+export type TtOuterPair = 'uranus-neptune' | 'uranus-pluto' | 'neptune-pluto';
 /** Experimental midpoint screening; it never certifies event accuracy or visibility. */
 export type TtSolarScreen =
   | { status: 'unavailable'; scope: null; evidence_sha256: null; limb_guard_arcsec: null; physical_occultation_verified: false }
@@ -105,7 +106,7 @@ export interface TtCandidate {
   candidate_index: number; solar_screen: TtSolarScreen;
 }
 export interface TtCandidateResult {
-  sha256: string; time_scale: 'TT'; frame: string; targets: string;
+  sha256: string; time_scale: 'TT'; pair: TtOuterPair; frame: 'Swiss apparent geocentric true ecliptic of date'; targets: string;
   accuracy_verified: false; coverage_certified: false; safe_to_import: false;
   file_use_not_independently_verified: true; producer_swiss_version: string;
   producer_observed_kernel_sha256: string; scan_start_jd_tt: number; scan_end_jd_tt: number;

@@ -1,0 +1,59 @@
+{
+  "accuracy_verified": false,
+  "brackets": [
+    {
+      "candidate_index": 562,
+      "horizons_bracket": [
+        {
+          "jd_tt": 2439043.08862686,
+          "residual_arcsec": -22.396320000098058
+        },
+        {
+          "jd_tt": 2439043.58862686,
+          "residual_arcsec": 22.378680000019813
+        }
+      ]
+    },
+    {
+      "candidate_index": 563,
+      "horizons_bracket": [
+        {
+          "jd_tt": 2439220.11866379,
+          "residual_arcsec": 12.663719999909517
+        },
+        {
+          "jd_tt": 2439220.61866379,
+          "residual_arcsec": -12.598920000073122
+        }
+      ]
+    },
+    {
+      "candidate_index": 564,
+      "horizons_bracket": [
+        {
+          "jd_tt": 2439306.65403366,
+          "residual_arcsec": -13.391639999872496
+        },
+        {
+          "jd_tt": 2439307.15403366,
+          "residual_arcsec": 13.473360000034518
+        }
+      ]
+    }
+  ],
+  "coverage_certified": false,
+  "kind": "UNREVIEWED_MODERN_OUTER_PLUTO_HORIZONS_SIGN_BRACKETS",
+  "limitations": "Half-day sign-change intervals, same DE441 and different of-date conventions; not exact event times, uncertainties or completeness.",
+  "pair": "uranus-pluto",
+  "plan_sha256": "fd9dfe203fb3531999a6ebe114c5e535a7acd8d1d313977d80ad3f37f646a7cf",
+  "reference_sha256": {
+    "first": "8211828cc682278ca14c5c50d85d9c5c056d372b420ff590c66132dae4bfcee4",
+    "pluto": "f14927bd1de42790d634d3efcc86a0678bb1fd50cf46c25b249abc3f1b8291a3"
+  },
+  "safe_to_import": false,
+  "scan_sha256": {
+    "daily": "0694335bcf6f4004f373748fcaa91a2e94e389f7a2c81fefe9e6e10933773d10",
+    "halfday": "b54ca6349212384c4a5c095c47153d87a6a27d16596ba0118d860c8eb04facbf"
+  },
+  "time_scale": "TT"
+}

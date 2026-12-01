@@ -1,0 +1,144 @@
+{
+  "above_triage": 0,
+  "accuracy_verified": false,
+  "coverage_certified": false,
+  "kind": "UNREVIEWED_OUTER_PLUTO_HORIZONS_MIDPOINT_TRIAGE",
+  "limitations": "Preselected midpoints only; shared DE441 and different of-date conventions; no time uncertainty or missing-root coverage.",
+  "max_absolute_residual_arcsec": 0.056519999816373456,
+  "pair": "neptune-pluto",
+  "plan_sha256": "42be48e471b82d511366d3eb5027943fdfa35f53694c689a96dd0b11690b8ec1",
+  "reference_sha256": {
+    "first": "0b8a0d34931505acdcf110b3b170c4ad76eaf257d1ede05f4b958646f65839cf",
+    "pluto": "54b44a88e4803ee06952da0c9b76c5ae3d9f88fb1bfb433d02c2174771b7ed7c"
+  },
+  "safe_to_import": false,
+  "sample_count": 20,
+  "samples": [
+    {
+      "candidate_index": 0,
+      "horizons_residual_arcsec": -0.014399999963643495,
+      "jd_tt": 1742425.43058395,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 9,
+      "horizons_residual_arcsec": -0.05435999994460872,
+      "jd_tt": 1753452.15572739,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 18,
+      "horizons_residual_arcsec": -0.056519999816373456,
+      "jd_tt": 1762968.04737473,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 27,
+      "horizons_residual_arcsec": -0.014760000249225413,
+      "jd_tt": 1780620.34341049,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 38,
+      "horizons_residual_arcsec": -0.005760000067311921,
+      "jd_tt": 1831305.68355942,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 55,
+      "horizons_residual_arcsec": -0.032399999918197864,
+      "jd_tt": 1844137.26398849,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 64,
+      "horizons_residual_arcsec": -0.03059999971810612,
+      "jd_tt": 1854025.57232285,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 69,
+      "horizons_residual_arcsec": -0.006479999819930526,
+      "jd_tt": 1871355.51661301,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 90,
+      "horizons_residual_arcsec": -0.016199999754462624,
+      "jd_tt": 1943068.64233017,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 145,
+      "horizons_residual_arcsec": -0.00251999995271035,
+      "jd_tt": 2013332.03120804,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 170,
+      "horizons_residual_arcsec": -0.0014400001191461342,
+      "jd_tt": 2102560.89974594,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 206,
+      "horizons_residual_arcsec": 0.0,
+      "jd_tt": 2164599.81844711,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 292,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 2254355.65830612,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 367,
+      "horizons_residual_arcsec": 0.003959999867220176,
+      "jd_tt": 2321534.20293045,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 475,
+      "horizons_residual_arcsec": 0.011159999849041924,
+      "jd_tt": 2384694.09942245,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 489,
+      "horizons_residual_arcsec": 0.006480000229203142,
+      "jd_tt": 2411947.22927475,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 490,
+      "horizons_residual_arcsec": 0.006119999943621224,
+      "jd_tt": 2412042.39247513,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 491,
+      "horizons_residual_arcsec": 0.006119999943621224,
+      "jd_tt": 2412219.17799759,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 528,
+      "horizons_residual_arcsec": -0.0007199999572549132,
+      "jd_tt": 2461246.72864914,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 582,
+      "horizons_residual_arcsec": -0.00036000008094561053,
+      "jd_tt": 2524657.03659439,
+      "target_degrees": 240
+    }
+  ],
+  "scan_sha256": {
+    "daily": "fc4e58c61aa2702005e1dfcb580256d1250d3c31faf100e7ad8d1d999eade498",
+    "halfday": "58ff144b8cd0297d34b42776803d651ee3ba102bb921de92ce819cd5d2a207e7"
+  },
+  "time_scale": "TT",
+  "triage_arcsec": 1.0
+}

@@ -224,10 +224,15 @@ class TtCandidateReport {
     if (!Number.isFinite(start) || !Number.isFinite(end) || !(1721059.5 <= start && start < end && end <= 2524958.5)) throw new RangeError('invalid Julian Date TT interval');
     if (targetDegrees !== undefined && ![0,60,90,120,180,240,270,300].includes(targetDegrees)) throw new TypeError('invalid directed target angle');
     const result = JSON.parse(this.#reader.betweenTtJd(start, end, targetDegrees));
-    if (!result || result.sha256 !== this.#sha256 || result.time_scale !== 'TT' || result.accuracy_verified !== false ||
+    if (!result || result.sha256 !== this.#sha256 || result.time_scale !== 'TT' ||
+        result.frame !== 'Swiss apparent geocentric true ecliptic of date' || result.accuracy_verified !== false ||
         result.coverage_certified !== false || result.safe_to_import !== false || result.file_use_not_independently_verified !== true ||
         !Array.isArray(result.candidates) || result.candidates.length > 10000) throw new Error('invalid native TT report response');
+    const pairs={'uranus-neptune':'DE441 Uranus and Neptune system barycenters',
+      'uranus-pluto':'DE441 Uranus and Pluto system barycenters','neptune-pluto':'DE441 Neptune and Pluto system barycenters'};
     const scan='40d6437132c5f3559c528d101ac7a045f7c9fb27993055d7b8bdb6f398f67494';
+    if (!Object.hasOwn(pairs,result.pair) || result.targets!==pairs[result.pair] ||
+        (this.#sha256===scan && result.pair!=='uranus-neptune')) throw new Error('invalid native TT pair identity');
     const evidence='b81eda7567187fe165beff980eda289956955e5a48610f406f431b8c2c85c4fd';
     let previous=-1;
     for (const candidate of result.candidates) {

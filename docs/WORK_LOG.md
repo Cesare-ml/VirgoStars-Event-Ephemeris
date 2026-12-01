@@ -1,3 +1,19 @@
+## 2026-12-01 — Pluto-pair TT recovery candidates
+
+Rebuilt the authenticated 4,623,698-occurrence local archive and reproduced
+its 525-combination inventory. The local collection has no conjunction,
+sextile or square occurrences for Uranus–Pluto and Neptune–Pluto. Daily and
+half-day TT scans produced respectively 634 and 584 overlapping unreviewed
+candidate brackets, including 577 in those six empty combinations. JPL
+midpoint samples and six modern sign-change controls provide limited
+cross-implementation checks; they do not establish completeness or physical
+event-time uncertainty. The experimental Rust, Python and Node TT reader
+accepts explicitly identified local reports, with no solar screen yet available
+for either Pluto pair. An sdist rebuild using a shared Cargo target produced a
+stale native module; a fresh isolated target and installed acceptance tests
+passed. No candidate dataset was published. See
+[the Pluto-pair report](OUTER_PLUTO_TT_RECOVERY_2026-12-01.md).
+
 ## 2026-12-01 — Digest-bound solar midpoint annotations
 
 Embedded a compact project-generated midpoint screening sidecar in the shared
