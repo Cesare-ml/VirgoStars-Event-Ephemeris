@@ -105,6 +105,13 @@ try {
 } finally { report.close(); }
 ```
 
+The source-tree `TtAspectDataset` API opens the generated VSE-TT01 files by
+manifest hash. Local integration bundles support
+`TtAspectDataset.openBundled(hash, { allowUnreviewed: true })`. For either
+source, `betweenTtJd(start, end, { bodyA, bodyB, targetDegrees })` finds
+numerical bracket starts in a half-open TT interval. See the
+[generation and validation guide](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/main/docs/ASPECT_MVP_RUNBOOK.md).
+
 Source and issue tracker: https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris
 
 The code is CPAL-1.0; the package contains LICENSE, NOTICE and the Rust

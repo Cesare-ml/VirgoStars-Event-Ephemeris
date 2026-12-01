@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CPAL-1.0
 // Powered by VirgoStars — https://www.virgostars.it/
-import { VirgoStarsEvents, LegacyAspectArchive, LegacyAspectCollection, CompactAspectArchive, TtCandidateReport, Chiron675Report, type SynodSnapshot, type TtOuterPair,
-  type LegacyAspectResult, type LegacyAspectCollectionResult } from '../index';
+import { VirgoStarsEvents, LegacyAspectArchive, LegacyAspectCollection, CompactAspectArchive, TtCandidateReport, Chiron675Report, TtAspectDataset,
+  type SynodSnapshot, type TtOuterPair, type LegacyAspectResult, type LegacyAspectCollectionResult } from '../index';
 const reader = new VirgoStarsEvents('events.p0', '0'.repeat(64));
 const result: SynodSnapshot = reader.getSynodsAtMicros(0n);
 const id: string | null = result.synods.Moon.source_id;
@@ -44,3 +44,11 @@ const unreviewed: false = chironRows.coverage_certified; void unreviewed;
 // @ts-expect-error unsupported Chiron partner is rejected by the contract.
 chiron.betweenTtJd(1967598.5,1967601.5,{body:'Jupiter'});
 chiron.close();
+const dataset = TtAspectDataset.openBundled('0'.repeat(64), { allowUnreviewed: true });
+const aspectRows = dataset.betweenTtJd(2448988.5, 2449353.5, { bodyA: 'Uranus', bodyB: 'Neptune', targetDegrees: 0 });
+const range: number = aspectRows.events[0].start_jd_tt; void range;
+// @ts-expect-error body filters must be supplied together.
+dataset.betweenTtJd(2448988.5, 2449353.5, { bodyA: 'Uranus' });
+// @ts-expect-error Chiron is outside the aspect MVP.
+dataset.betweenTtJd(2448988.5, 2449353.5, { bodyA: 'Uranus', bodyB: 'Chiron' });
+dataset.close();

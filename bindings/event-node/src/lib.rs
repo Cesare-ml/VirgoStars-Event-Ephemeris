@@ -20,6 +20,7 @@ use virgostars_event_ephemeris::legacy_aspects::{
     LegacyTimeInterpretation,
 };
 use virgostars_event_ephemeris::tt_candidates::TtCandidateReport;
+use virgostars_event_ephemeris::tt_aspects::TtAspectDataset;
 use virgostars_event_ephemeris::chiron_675::Chiron675Report;
 use virgostars_events_core::{Event, TimestampMicros, MAX_CONTIGUOUS_MOON_ANCHOR_SPAN_MICROS};
 use virgostars_events_p0::P0Archive;
@@ -78,6 +79,42 @@ fn aspect_pair<'a>(
         }
         (None, None) => Ok((None, None)),
         _ => Err(error("supply two distinct body identifiers or neither")),
+    }
+}
+
+/// Transport for the generated TT aspect dataset.
+#[napi]
+pub struct NativeTtAspectDataset {
+    dataset: TtAspectDataset,
+}
+
+#[napi]
+impl NativeTtAspectDataset {
+    #[napi(constructor)]
+    pub fn new(path: String, expected_sha256: String, allow_unreviewed: bool) -> Result<Self> {
+        Ok(Self {
+            dataset: TtAspectDataset::open(path, &expected_sha256, allow_unreviewed).map_err(error)?,
+        })
+    }
+
+    #[napi]
+    pub fn verify_all(&self) -> Result<String> {
+        self.dataset.verify_all_json().map_err(error)
+    }
+
+    #[napi]
+    pub fn between_tt_jd(
+        &self,
+        start: f64,
+        end: f64,
+        body_a: Option<String>,
+        body_b: Option<String>,
+        target: Option<u32>,
+    ) -> Result<String> {
+        let target = target.map(u16::try_from).transpose().map_err(error)?;
+        self.dataset
+            .query_json(start, end, body_a.as_deref(), body_b.as_deref(), target)
+            .map_err(error)
     }
 }
 

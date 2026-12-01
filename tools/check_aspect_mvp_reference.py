@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: CPAL-1.0
+# Copyright (c) 2026 Cesare-ml. Powered by VirgoStars; see LICENSE and NOTICE.
+"""Cross-check a preselected TT sample with the independent planetary implementation."""
+
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+import subprocess
+
+from audit_compact_overlaps import parsed, pinned
+from verify_aspect_mvp_dataset import BODIES, STATUS, TARGETS, january1, new_json
+
+J2000 = 2451545.0
+SECONDS = 86400
+GM = (398600.435507 + 4902.800118) * SECONDS ** 2  # DE440/441 Earth+Moon, km³/day².
+# Numerical agreement screens chosen before running the reference sample.
+LIMITS = {"physical": (1.0, 120), "lunar_point": (5.0, 600)}
+
+
+def tdb(jd, erfa):
+    offset = jd - J2000
+    return jd + float(erfa.dtdb(J2000, offset, 0.0, 0.0, 0.0, 0.0)) / SECONDS
+
+
+def lunar_points(jd, state, erfa, np):
+    # Rotate inertial Earth-centered state components into long-term mean
+    # ecliptic axes. Add the equinox shift in longitude after the orbit geometry.
+    # Rotation derivatives would contaminate the osculating plane.
+    axes = erfa.ltecm(erfa.epj(J2000, jd - J2000))
+    position, velocity = [axes @ np.asarray(vector, dtype=float) for vector in state]
+    momentum = np.cross(position, velocity)
+    eccentricity = np.cross(velocity, momentum) / GM - position / np.linalg.norm(position)
+    dpsi, _ = erfa.nut00b(J2000, jd - J2000)
+    node = math.degrees(math.atan2(momentum[0], -momentum[1]) + dpsi) % 360
+    apogee = math.degrees(math.atan2(-eccentricity[1], -eccentricity[0]) + dpsi) % 360
+    if not math.hypot(*momentum[:2]) or not math.hypot(*eccentricity[:2]) or not math.isfinite(node + apogee):
+        raise ValueError("degenerate independent lunar state")
+    return {10: node, 11: (node + 180) % 360, 12: apogee, 13: (apogee + 180) % 360}
+
+
+def measure(sample, limits, values):
+    target = sample["target_degrees"]
+    residuals = [((a - b - target + 180) % 360 - 180) for a, b in values]
+    before, mid, after = residuals
+    changes_sign = abs(before - after) < 180 and (before <= 0 <= after or after <= 0 <= before) and before != after
+    arcsec = mid * 3600
+    angular_limit, time_limit = limits
+    return {"midpoint_residual_arcsec": arcsec,
+            "reference_endpoint_residuals_arcsec": [before * 3600, after * 3600],
+            "reference_sign_change_within_margin": changes_sign,
+            "angular_limit_arcsec": angular_limit, "max_margin_seconds": time_limit,
+            "within_limits": abs(arcsec) <= angular_limit and changes_sign}
+
+
+def plan(audit, erfa):
+    if (audit.get("kind") != "VSE-TT01_STRUCTURAL_AUDIT" or audit.get("time_scale") != "TT"
+            or any(audit.get(k) is not v for k, v in STATUS.items())
+            or not 1 <= len(audit["sample_plan"]) <= 3640):
+        raise ValueError("invalid structural audit or reference sample count")
+    requests, epochs = [], []
+    for sample in audit["sample_plan"]:
+        a, b = [BODIES.index(sample[key]) for key in ("body_a", "body_b")]
+        start, end = [sample[key] for key in ("start_jd_tt", "end_jd_tt")]
+        year = sample["year"]
+        if (sample["near_tangency"] is not False or sample["solar_review"] is not False
+                or not a < b or sample["target_degrees"] not in TARGETS
+                or not audit["start_year"] <= year <= audit["end_year"]
+                or not january1(year) <= start <= end <= january1(year + 1)
+                or not start < january1(year + 1) or (end - start) * SECONDS > 1.0001):
+            raise ValueError("invalid planned bracket")
+        kind = "physical" if b < 10 else "lunar_point"
+        margin = LIMITS[kind][1] / SECONDS
+        points = (start - margin, (start + end) / 2, end + margin)
+        requests.append({"a": a, "b": b, "tdb": [tdb(jd, erfa) for jd in points]})
+        epochs.append((kind, points))
+    return requests, epochs
+
+
+def compare(audit, result, requests, epochs, erfa, np):
+    details = []
+    for expected, (kind, times), samples, source in zip(
+        requests, epochs, result["samples"], audit["sample_plan"], strict=True
+    ):
+        if len(samples) != 3:
+            raise ValueError("reference omitted an epoch")
+        a, b = expected["a"], expected["b"]
+        positions = []
+        flags = []
+        for jd, expected_tdb, observed in zip(times, expected["tdb"], samples, strict=True):
+            physical = {int(key): lon for key, lon in observed["planets"].items()}
+            if (not math.isclose(observed["tdb"], expected_tdb, rel_tol=0, abs_tol=0)
+                    or set(physical) != {index for index in (a, b) if index < 10}
+                    or any(not 0 <= lon < 360 for lon in physical.values()) or type(observed["solar"]) is not bool):
+                raise ValueError("reference epoch or target does not match the sample")
+            flags.append(observed["solar"])
+            if kind == "lunar_point":
+                physical.update(lunar_points(jd, observed["moon"], erfa, np))
+            positions.append((physical[a], physical[b]))
+        detail = measure(source, LIMITS[kind], positions)
+        detail.update(source, reference_kind=kind, reference_solar_review=any(flags))
+        details.append(detail)
+    return details
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("audit", "reference-module", "kernel", "report"):
+        parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--audit-sha256", required=True)
+    parser.add_argument("--kernel-sha256", required=True)
+    args = parser.parse_args()
+    import erfa
+    import numpy as np
+
+    audit = parsed(pinned(args.audit, args.audit_sha256, 8 * 1024 * 1024))
+    requests, epochs = plan(audit, erfa)
+    with args.kernel.open("rb") as file:
+        kernel_sha = hashlib.file_digest(file, "sha256").hexdigest()
+    if kernel_sha != args.kernel_sha256 or kernel_sha != audit["kernel_sha256"]:
+        raise ValueError("reference and generated DE441 hashes must agree")
+    helper = Path(__file__).with_name("probe_aspect_mvp_reference.cjs").resolve()
+    probe = subprocess.run(
+        ["node", str(helper), str(args.reference_module.resolve()), str(args.kernel.resolve())],
+        input=json.dumps(requests, allow_nan=False), capture_output=True, text=True, check=False, timeout=300,
+    )
+    if probe.returncode:
+        raise SystemExit(f"Could not run the reference addon: {probe.stderr.strip()}")
+    result = json.loads(probe.stdout)
+    details = compare(audit, result, requests, epochs, erfa, np)
+    solar = sum(row["reference_solar_review"] for row in details)
+    differing = sum(not row["within_limits"] and not row["reference_solar_review"] for row in details)
+    report = {
+        "kind": "VSE-TT01_INDEPENDENT_IMPLEMENTATION_SAMPLE",
+        "audit_sha256": args.audit_sha256, "manifest_sha256": audit["manifest_sha256"],
+        "kernel_sha256": kernel_sha, "reference_module_sha256": result["module_sha256"],
+        "reference_native_sha256": result["native_sha256"], "erfa_version": erfa.__version__,
+        "time_scale": "TT", **STATUS, "sample_count": len(details), "outside_limits": differing,
+        "solar_review": solar, "samples": details,
+    }
+    digest = new_json(args.report, report)
+    print(f"{len(details)} reference samples, {differing} discrepancies and {solar} solar reviews. SHA-256: {digest}")
+    if differing or solar:
+        raise SystemExit("independent reference samples require review")
+
+
+if __name__ == "__main__":
+    main()

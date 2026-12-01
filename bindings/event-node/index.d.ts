@@ -139,3 +139,48 @@ export class Chiron675Report {
   betweenTtJd(start: number, end: number, options?: { model?: Chiron675Model; body?: Chiron675Partner; targetDegrees?: TtDirectedAngle }): Chiron675Result;
   close(): void;
 }
+
+export type TtMvpBody = 'Sun' | 'Moon' | 'Mercury' | 'Venus' | 'Mars' | 'Jupiter' |
+  'Saturn' | 'Uranus' | 'Neptune' | 'Pluto' | 'true Node' | 'true Node Sud' | 'osc. Apogee' | 'osc. Perigee';
+export interface TtAspectDatasetStatus {
+  manifest_sha256: string;
+  time_scale: 'TT';
+  accuracy_verified: false;
+  coverage_certified: false;
+  safe_to_import: false;
+}
+export interface TtAspectDatasetAudit extends TtAspectDatasetStatus {
+  start_year: number;
+  end_year: number;
+  years: number;
+  records: number;
+  solar_review: number;
+  near_tangency: number;
+}
+export interface TtMvpAspect {
+  body_a: TtMvpBody;
+  body_b: TtMvpBody;
+  aspect: LegacyAspectKind;
+  target_degrees: TtDirectedAngle;
+  start_jd_tt: number;
+  end_jd_tt: number;
+  solar_review: boolean;
+  near_tangency: boolean;
+}
+export interface TtAspectDatasetResult extends TtAspectDatasetStatus {
+  provider: { engine: string; version: string; addon_sha256: string; wrapper_sha256: string;
+    kernel_sha256: string; frame: string; kernel_use_independently_traced: false };
+  continuous_oppositions: [TtMvpBody, TtMvpBody][];
+  events: TtMvpAspect[];
+}
+export type TtMvpAspectFilter = { targetDegrees?: TtDirectedAngle } &
+  ({ bodyA: TtMvpBody; bodyB: TtMvpBody } | { bodyA?: never; bodyB?: never });
+/** Authenticated numerical TT brackets. Use a digest from a trusted manifest record. */
+export class TtAspectDataset {
+  constructor(directory: string, expectedSha256: string, options: { allowUnreviewed: true });
+  static openBundled(expectedSha256: string, options: { allowUnreviewed: true }): TtAspectDataset;
+  verifyAll(): TtAspectDatasetAudit;
+  /** Matches bracket starts in [start, end); directed target follows canonical output order. */
+  betweenTtJd(start: number, end: number, options?: TtMvpAspectFilter): TtAspectDatasetResult;
+  close(): void;
+}
