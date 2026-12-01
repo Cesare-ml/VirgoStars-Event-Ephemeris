@@ -118,3 +118,24 @@ export class TtCandidateReport {
   betweenTtJd(start: number, end: number, targetDegrees?: TtDirectedAngle): TtCandidateResult;
   close(): void;
 }
+
+export type Chiron675Model = 'ASTORB' | 'MPCORB' | 'MPC_CUSTOM';
+export type Chiron675Partner = 'Moon' | 'true Node' | 'true Node Sud';
+export interface Chiron675Candidate {
+  model: Chiron675Model; body: Chiron675Partner; directed_target_deg: TtDirectedAngle;
+  start_jd_tt: number; end_jd_tt: number; start_residual_deg: number; end_residual_deg: number;
+  source_candidate_index: number; source_bracket_index: number;
+}
+export interface Chiron675Result {
+  sha256: string; report_kind: 'CHIRON_675_REFINED_GRID_CANDIDATES_NOT_VALIDATION' | 'CHIRON_675_MPC_FIT_AND_PROPAGATOR_DIAGNOSTIC_NOT_VALIDATION';
+  time_scale: 'TT'; observer: 'Earth geocenter'; frame: 'mixed-provider apparent ecliptic of date; conventions not fully reconciled';
+  directed_quantity: 'Chiron longitude minus partner longitude'; candidate_semantics: 'sampled sign-change bracket, not a validated event';
+  accuracy_verified: false; coverage_certified: false; safe_to_import: false; file_use_not_independently_verified: true;
+  candidates: Chiron675Candidate[];
+}
+/** Caller-supplied unreviewed research summary; no dataset or event is certified. */
+export class Chiron675Report {
+  constructor(path: string, expectedSha256: string, options: { allowUnreviewed: true });
+  betweenTtJd(start: number, end: number, options?: { model?: Chiron675Model; body?: Chiron675Partner; targetDegrees?: TtDirectedAngle }): Chiron675Result;
+  close(): void;
+}

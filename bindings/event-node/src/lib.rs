@@ -6,6 +6,7 @@
  * Modification (2026-11-29): expose grouped multi-file aspect queries.
  * Modification (2026-11-29): transport declared continuous-pair classification.
  * Modification (2026-12-01): transport unreviewed TT candidate brackets.
+ * Modification (2026-12-01): transport unreviewed Chiron 675 brackets.
  */
 //! Node transport for the existing experimental Rust archive reader.
 use napi::bindgen_prelude::*;
@@ -19,6 +20,7 @@ use virgostars_event_ephemeris::legacy_aspects::{
     LegacyTimeInterpretation,
 };
 use virgostars_event_ephemeris::tt_candidates::TtCandidateReport;
+use virgostars_event_ephemeris::chiron_675::Chiron675Report;
 use virgostars_events_core::{Event, TimestampMicros, MAX_CONTIGUOUS_MOON_ANCHOR_SPAN_MICROS};
 use virgostars_events_p0::P0Archive;
 
@@ -101,6 +103,26 @@ impl NativeTtCandidateReport {
             .map(|v| u16::try_from(v).map_err(error))
             .transpose()?;
         self.report.query_json(start, end, target).map_err(error)
+    }
+}
+
+/// Explicit opt-in reader for two caller-supplied Chiron research summaries.
+#[napi]
+pub struct NativeChiron675Report {
+    report: Chiron675Report,
+}
+
+#[napi]
+impl NativeChiron675Report {
+    #[napi(constructor)]
+    pub fn new(path: String, expected_sha256: String, allow_unreviewed: bool) -> Result<Self> {
+        Ok(Self { report: Chiron675Report::open(path, &expected_sha256, allow_unreviewed).map_err(error)? })
+    }
+
+    #[napi]
+    pub fn between_tt_jd(&self, start: f64, end: f64, model: Option<String>, body: Option<String>, target: Option<u32>) -> Result<String> {
+        let target=target.map(|v| u16::try_from(v).map_err(error)).transpose()?;
+        self.report.query_json(start, end, model.as_deref(), body.as_deref(), target).map_err(error)
     }
 }
 

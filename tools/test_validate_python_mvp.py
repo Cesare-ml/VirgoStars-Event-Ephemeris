@@ -117,7 +117,8 @@ class NativeMvpGatePreflightTests(unittest.TestCase):
                 ("test_native_aspects.py", 6),
                 ("test_native_aspect_collection.py", 5),
                 ("test_native_compact_aspects.py", 3),
-                ("test_native_tt_candidates.py", 2),
+                ("test_native_tt_candidates.py", 3),
+                ("test_native_chiron_675.py", 3),
             ],
         )
 
@@ -132,7 +133,8 @@ class NativeMvpGatePreflightTests(unittest.TestCase):
             ("test_native_aspects.py", 6, validator.TESTS),
             ("test_native_aspect_collection.py", 5, validator.TESTS),
             ("test_native_compact_aspects.py", 3, validator.TESTS),
-            ("test_native_tt_candidates.py", 2, validator.TESTS),
+            ("test_native_tt_candidates.py", 3, validator.TESTS),
+            ("test_native_chiron_675.py", 3, validator.TESTS),
         )
         with patch.dict(sys.modules, fake_native_modules()), patch.object(
             validator, "run_tests", return_value=True

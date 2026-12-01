@@ -79,6 +79,22 @@ when the input is not the screened scan. A missing flag does not certify
 visibility, an entire bracket, an event time or completeness. The 30″ limb
 guard is a screening heuristic. The scan itself is not included.
 
+The source checkout also exposes `Chiron675Report` for either of two
+caller-supplied unreviewed 675 research summaries. It requires explicit
+`allowUnreviewed: true` and a supported digest. Its three-hour TT brackets are
+mixed-model candidates, not validated events or certified coverage; summaries
+are neither bundled nor downloaded.
+
+```js
+const { Chiron675Report } = require('vs-event-ephemeris');
+const research = new Chiron675Report('local-refined-summary.json',
+  'e8a1951ced2e2d5297ef162be7fd2f64653d057906847fa363a781d974b7c89b',
+  { allowUnreviewed: true });
+const result = research.betweenTtJd(1967598.5, 1967601.5, { model: 'MPCORB', body: 'Moon' });
+console.log(result.candidates, result.coverage_certified);
+research.close();
+```
+
 ```js
 const { TtCandidateReport } = require('vs-event-ephemeris');
 const report = new TtCandidateReport('local-report.json', '<64-digit SHA-256>',

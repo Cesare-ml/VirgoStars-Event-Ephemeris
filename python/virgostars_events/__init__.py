@@ -19,8 +19,9 @@ from ._wire import decode_native_json, same_json_value
 from ._aspects import LegacyAspectArchive, LegacyAspectCollection
 from ._compact_aspects import CompactAspectArchive
 from ._tt_candidates import TtCandidateReport
+from ._chiron_675 import Chiron675Report
 
-__all__ = ["VirgoStarsEvents", "LegacyAspectArchive", "LegacyAspectCollection", "CompactAspectArchive", "TtCandidateReport"]
+__all__ = ["VirgoStarsEvents", "LegacyAspectArchive", "LegacyAspectCollection", "CompactAspectArchive", "TtCandidateReport", "Chiron675Report"]
 __version__ = "0.1.0"
 
 

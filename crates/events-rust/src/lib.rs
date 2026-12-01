@@ -22,6 +22,7 @@ pub mod legacy_aspects;
 /// Experimental compact recorded-aspect format, without coverage certification.
 pub mod compact_aspects;
 
+pub mod chiron_675;
 /// Experimental, unreviewed TT bracket reports; not a certified event dataset.
 pub mod tt_candidates;
 

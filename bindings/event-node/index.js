@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CPAL-1.0
 // Powered by VirgoStars — https://www.virgostars.it/
 'use strict';
-const { NativeReader, NativeAspectReader, NativeAspectCollectionReader, NativeCompactAspectReader, NativeTtCandidateReport } = require('./native/virgostars_events.node');
+const { NativeReader, NativeAspectReader, NativeAspectCollectionReader, NativeCompactAspectReader, NativeTtCandidateReport, NativeChiron675Report } = require('./native/virgostars_events.node');
 
 class VirgoStarsEvents {
   #reader;
@@ -263,4 +263,52 @@ class TtCandidateReport {
   }
   close() { this.#reader = null; }
 }
-module.exports = { VirgoStarsEvents, LegacyAspectArchive, LegacyAspectCollection, CompactAspectArchive, TtCandidateReport };
+/** Experimental caller-supplied Chiron research summary; no event or coverage is certified. */
+class Chiron675Report {
+  #reader;
+  #sha256;
+  constructor(path, expectedSha256, options) {
+    if(typeof path!=='string'||!path)throw new TypeError('path must be a nonempty string');
+    if(typeof expectedSha256!=='string'||!/^[0-9a-fA-F]{64}$/.test(expectedSha256))throw new TypeError('expectedSha256 must contain 64 hexadecimal characters');
+    if(!options||options.allowUnreviewed!==true)throw new TypeError('explicit allowUnreviewed: true is required');
+    this.#sha256=expectedSha256.toLowerCase();
+    if(!Object.hasOwn(CHIRON_REPORTS,this.#sha256))throw new TypeError('unsupported research report digest');
+    this.#reader=new NativeChiron675Report(path,this.#sha256,true);
+  }
+  betweenTtJd(start,end,options={}){
+    if(!this.#reader)throw new Error('reader is closed');
+    if(!Number.isFinite(start)||!Number.isFinite(end)||!(1967598.5<=start&&start<end&&end<=1967601.5))throw new RangeError('invalid Julian Date TT interval');
+    if(!options||typeof options!=='object'||Array.isArray(options)||Object.keys(options).some(k=>!['model','body','targetDegrees'].includes(k)))throw new TypeError('invalid filter options');
+    const {model,body,targetDegrees}=options;
+    if(model!==undefined&&!['ASTORB','MPCORB','MPC_CUSTOM'].includes(model))throw new TypeError('invalid model filter');
+    if(body!==undefined&&!['Moon','true Node','true Node Sud'].includes(body))throw new TypeError('invalid body filter');
+    if(targetDegrees!==undefined&&![0,60,90,120,180,240,270,300].includes(targetDegrees))throw new TypeError('invalid directed angle');
+    const result=JSON.parse(this.#reader.betweenTtJd(start,end,model,body,targetDegrees));
+    const [kind,models]=CHIRON_REPORTS[this.#sha256];
+    if(!result||result.sha256!==this.#sha256||result.report_kind!==kind||result.time_scale!=='TT'||result.observer!=='Earth geocenter'||
+       result.frame!=='mixed-provider apparent ecliptic of date; conventions not fully reconciled'||
+       result.directed_quantity!=='Chiron longitude minus partner longitude'||result.candidate_semantics!=='sampled sign-change bracket, not a validated event'||
+       result.accuracy_verified!==false||result.coverage_certified!==false||result.safe_to_import!==false||
+       result.file_use_not_independently_verified!==true||!Array.isArray(result.candidates)||result.candidates.length>4)throw new Error('invalid native Chiron report');
+    let previous=null;
+    for(const c of result.candidates){
+      if(!c||!models.includes(c.model)||!['Moon','true Node','true Node Sud'].includes(c.body)||![0,60,90,120,180,240,270,300].includes(c.directed_target_deg)||
+         (model!==undefined&&c.model!==model)||(body!==undefined&&c.body!==body)||(targetDegrees!==undefined&&c.directed_target_deg!==targetDegrees)||
+         ![c.start_jd_tt,c.end_jd_tt,c.start_residual_deg,c.end_residual_deg].every(Number.isFinite)||
+         !(1967598.5<=c.start_jd_tt&&c.start_jd_tt<c.end_jd_tt&&c.end_jd_tt<=1967601.5&&c.end_jd_tt-c.start_jd_tt===0.125&&c.start_jd_tt<end&&c.end_jd_tt>=start)||
+         !((c.start_residual_deg<0&&c.end_residual_deg>0)||(c.start_residual_deg>0&&c.end_residual_deg<0))||Math.abs(c.start_residual_deg-c.end_residual_deg)>=180||
+         !Number.isInteger(c.source_candidate_index)||c.source_candidate_index<0||c.source_candidate_index>=16||
+         !Number.isInteger(c.source_bracket_index)||c.source_bracket_index<0||c.source_bracket_index>=8)throw new Error('invalid native candidate');
+      const key=[c.start_jd_tt,c.model,c.body,c.directed_target_deg];
+      if(previous&&(key[0]<previous[0]||(key[0]===previous[0]&&(cmpText(key[1],previous[1])||cmpText(key[2],previous[2])||key[3]-previous[3])<=0)))throw new Error('duplicate or unordered candidate');
+      previous=key;
+    }
+    return result;
+  }
+  close(){this.#reader=null;}
+}
+const CHIRON_REPORTS={
+  'e8a1951ced2e2d5297ef162be7fd2f64653d057906847fa363a781d974b7c89b':['CHIRON_675_REFINED_GRID_CANDIDATES_NOT_VALIDATION',['ASTORB','MPCORB']],
+  'f5223f31839ae0bb1c8e72dd03dec4ad2d817af1ca5a96e4ba586d8524bb4aac':['CHIRON_675_MPC_FIT_AND_PROPAGATOR_DIAGNOSTIC_NOT_VALIDATION',['MPC_CUSTOM']],
+};
+module.exports = { VirgoStarsEvents, LegacyAspectArchive, LegacyAspectCollection, CompactAspectArchive, TtCandidateReport, Chiron675Report };

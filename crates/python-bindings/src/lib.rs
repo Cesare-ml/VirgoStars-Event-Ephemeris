@@ -7,6 +7,7 @@
  * Modification (2026-11-29): expose grouped multi-file aspect queries.
  * Modification (2026-11-29): transport declared continuous-pair classification.
  * Modification (2026-12-01): transport unreviewed TT candidate brackets.
+ * Modification (2026-12-01): transport unreviewed Chiron 675 brackets.
  */
 //! Minimal Python boundary for recorded Rust P0 synods. No scientific
 //! reimplementation exists on the Python side; only time/JSON conversion.
@@ -17,6 +18,7 @@ use serde_json::{json, Map, Value};
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
+use virgostars_event_ephemeris::chiron_675::Chiron675Report;
 use virgostars_event_ephemeris::compact_aspects::{aspect_from_id, CompactAspectArchive};
 use virgostars_event_ephemeris::legacy_aspects::{
     declared_legacy_opposition, LegacyAspectArchive, LegacyAspectCollection, LegacyAspectError,
@@ -110,6 +112,37 @@ impl NativeTtCandidateReport {
     ) -> PyResult<String> {
         self.report
             .query_json(start_jd_tt, end_jd_tt, target_degrees)
+            .map_err(PyValueError::new_err)
+    }
+}
+
+/// Explicit opt-in reader for two caller-supplied Chiron research summaries.
+#[pyclass]
+struct NativeChiron675Report {
+    report: Chiron675Report,
+}
+
+#[pymethods]
+impl NativeChiron675Report {
+    #[new]
+    fn new(path: &str, expected_sha256: &str, allow_unreviewed: bool) -> PyResult<Self> {
+        Ok(Self {
+            report: Chiron675Report::open(path, expected_sha256, allow_unreviewed)
+                .map_err(PyValueError::new_err)?,
+        })
+    }
+
+    #[pyo3(signature = (start_jd_tt, end_jd_tt, model=None, body=None, target_degrees=None))]
+    fn between_tt_jd(
+        &self,
+        start_jd_tt: f64,
+        end_jd_tt: f64,
+        model: Option<&str>,
+        body: Option<&str>,
+        target_degrees: Option<u16>,
+    ) -> PyResult<String> {
+        self.report
+            .query_json(start_jd_tt, end_jd_tt, model, body, target_degrees)
             .map_err(PyValueError::new_err)
     }
 }
@@ -480,5 +513,6 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<NativeAspectCollectionReader>()?;
     module.add_class::<NativeCompactAspectReader>()?;
     module.add_class::<NativeTtCandidateReport>()?;
+    module.add_class::<NativeChiron675Report>()?;
     Ok(())
 }
