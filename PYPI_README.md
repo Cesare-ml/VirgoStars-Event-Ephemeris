@@ -24,8 +24,10 @@ unreviewed. Missing events and phases remain unknown. This package does not
 include, download, or certify a dataset and does not find conjunctions,
 trines, or other newly calculated aspects.
 
-`TtCandidateReport` also reads a caller-supplied Uranus–Neptune research scan
-using Julian Date **TT** bounds. A compact solar midpoint screening result is
+In this source checkout and locally built candidates, `TtCandidateReport` reads
+a caller-supplied Uranus–Neptune, Uranus–Pluto
+or Neptune–Pluto research scan using Julian Date **TT** bounds. The returned
+`pair` identifies the directed body order. A compact solar midpoint screen is
 embedded for one exact scan digest; other scans explicitly return
 `unavailable`. `solar_projection_needs_review` is a research flag, while
 `unreviewed_no_solar_flag` does not certify visibility, event accuracy or

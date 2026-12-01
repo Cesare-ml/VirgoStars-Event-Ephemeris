@@ -69,8 +69,9 @@ published in a new npm version; the candidate native binary is Windows x64 only.
 
 ## Experimental TT research brackets
 
-`TtCandidateReport` reads a separately supplied, hash-verified Uranus–Neptune
-research scan; its bounds are Julian Dates **TT**, not UTC timestamps. The
+`TtCandidateReport` reads a separately supplied, hash-verified Uranus–Neptune,
+Uranus–Pluto or Neptune–Pluto research scan; its bounds are Julian Dates **TT**,
+not UTC timestamps. The returned `pair` identifies the directed body order. The
 native binary includes a compact, explicitly unreviewed solar midpoint screen
 for one exact scan digest. Each returned `solar_screen` is
 `solar_projection_needs_review`, `unreviewed_no_solar_flag`, or `unavailable`

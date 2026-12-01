@@ -22,8 +22,10 @@ included in source distributions and embedded in native bindings. It contains
 no event dates, raw Horizons responses, ephemeris kernel or third-party code.
 The full cross-check and its scientific limitations remain separately linked.
 
-This development API reads the particular **unreviewed** Uranus–Neptune scan
-described in [the research report](OUTER_TT_RECOVERY_2026-12-01.md). It does
+This development API reads supported **unreviewed** Uranus–Neptune,
+Uranus–Pluto and Neptune–Pluto scans described in the
+[Uranus–Neptune report](OUTER_TT_RECOVERY_2026-12-01.md) and
+[Pluto-pair report](OUTER_PLUTO_TT_RECOVERY_2026-12-01.md). It does
 not include or download the report, ephemeris kernel or Swiss software. Supply
 the local report and a separately trusted SHA-256. The SHA-256 verifies byte
 identity, not accuracy, completeness or which kernel the producer used.
@@ -31,9 +33,10 @@ No candidates have been promoted to certified events or stable package data.
 
 The numerical bounds are Julian Dates **TT**, not UTC or POSIX timestamps.
 The producer states that longitudes are apparent, geocentric and in the true
-ecliptic of date, for the DE441 Uranus and Neptune system barycenters. This
+ecliptic of date, for the named DE441 system barycenters. This
 provenance is self-reported: the opened kernel was not independently traced.
-The oriented target is Uranus minus Neptune in degrees; the accepted directed
+The returned `pair` identifies the directed first-minus-second body order;
+the accepted directed
 angles are 0, 60, 90, 120, 180, 240, 270 and 300. Each result is a closed
 sign-change bracket, not an exact time. A query `[start, end)` includes a
 bracket if its start is before `end` and its end is at least `start`. The

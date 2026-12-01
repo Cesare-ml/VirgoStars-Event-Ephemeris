@@ -1,0 +1,59 @@
+{
+  "accuracy_verified": false,
+  "brackets": [
+    {
+      "candidate_index": 489,
+      "horizons_bracket": [
+        {
+          "jd_tt": 2411946.97927475,
+          "residual_arcsec": -7.9952399999910995
+        },
+        {
+          "jd_tt": 2411947.47927475,
+          "residual_arcsec": 7.971479999969233
+        }
+      ]
+    },
+    {
+      "candidate_index": 490,
+      "horizons_bracket": [
+        {
+          "jd_tt": 2412042.14247513,
+          "residual_arcsec": 7.251480000149968
+        },
+        {
+          "jd_tt": 2412042.64247513,
+          "residual_arcsec": -7.261559999960809
+        }
+      ]
+    },
+    {
+      "candidate_index": 491,
+      "horizons_bracket": [
+        {
+          "jd_tt": 2412218.92799759,
+          "residual_arcsec": -12.077639999915846
+        },
+        {
+          "jd_tt": 2412219.42799759,
+          "residual_arcsec": 12.107519999881333
+        }
+      ]
+    }
+  ],
+  "coverage_certified": false,
+  "kind": "UNREVIEWED_MODERN_OUTER_PLUTO_HORIZONS_SIGN_BRACKETS",
+  "limitations": "Half-day sign-change intervals, same DE441 and different of-date conventions; not exact event times, uncertainties or completeness.",
+  "pair": "neptune-pluto",
+  "plan_sha256": "42be48e471b82d511366d3eb5027943fdfa35f53694c689a96dd0b11690b8ec1",
+  "reference_sha256": {
+    "first": "827700380392dbe6cdc779f7beb5693c6ca459a7caff4a47c8aa0394a439c6e4",
+    "pluto": "b5e3c148bb4d61a21cbfd33e8a25e6a2fe9afaf74ade1b15df477dbab136b2a9"
+  },
+  "safe_to_import": false,
+  "scan_sha256": {
+    "daily": "fc4e58c61aa2702005e1dfcb580256d1250d3c31faf100e7ad8d1d999eade498",
+    "halfday": "58ff144b8cd0297d34b42776803d651ee3ba102bb921de92ce819cd5d2a207e7"
+  },
+  "time_scale": "TT"
+}

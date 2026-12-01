@@ -1,0 +1,150 @@
+{
+  "above_triage": 0,
+  "accuracy_verified": false,
+  "coverage_certified": false,
+  "kind": "UNREVIEWED_OUTER_PLUTO_HORIZONS_MIDPOINT_TRIAGE",
+  "limitations": "Preselected midpoints only; shared DE441 and different of-date conventions; no time uncertainty or missing-root coverage.",
+  "max_absolute_residual_arcsec": 0.07163999994190817,
+  "pair": "uranus-pluto",
+  "plan_sha256": "fd9dfe203fb3531999a6ebe114c5e535a7acd8d1d313977d80ad3f37f646a7cf",
+  "reference_sha256": {
+    "first": "32554d4dfdf5b1211cadcad2ad895c05b271045f72c0ab703e4d279d7446ef11",
+    "pluto": "13ed2bc800ae80ad652b5a511456963bfeca1306071c28e1dbb9f3d771f20a7b"
+  },
+  "safe_to_import": false,
+  "sample_count": 21,
+  "samples": [
+    {
+      "candidate_index": 0,
+      "horizons_residual_arcsec": -0.07163999994190817,
+      "jd_tt": 1721106.52681351,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 5,
+      "horizons_residual_arcsec": -0.003959999867220176,
+      "jd_tt": 1731874.97885513,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 10,
+      "horizons_residual_arcsec": 0.0014399999145098263,
+      "jd_tt": 1735937.4843483,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 15,
+      "horizons_residual_arcsec": -0.009719999934532098,
+      "jd_tt": 1739977.20928574,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 18,
+      "horizons_residual_arcsec": -0.0385200002710917,
+      "jd_tt": 1748124.60998154,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 19,
+      "horizons_residual_arcsec": -0.05795999993551959,
+      "jd_tt": 1755587.41650009,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 22,
+      "horizons_residual_arcsec": -0.05939999985002942,
+      "jd_tt": 1758907.66646194,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 25,
+      "horizons_residual_arcsec": -0.05795999993551959,
+      "jd_tt": 1761878.69761276,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 49,
+      "horizons_residual_arcsec": 0.0010800000382005237,
+      "jd_tt": 1795168.27220535,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 110,
+      "horizons_residual_arcsec": -0.012960000049133669,
+      "jd_tt": 1867339.73679733,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 167,
+      "horizons_residual_arcsec": -0.017640000078245066,
+      "jd_tt": 1940817.95765305,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 232,
+      "horizons_residual_arcsec": -0.0046800000291113975,
+      "jd_tt": 2015023.76887894,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 289,
+      "horizons_residual_arcsec": 0.0007199997526186053,
+      "jd_tt": 2086363.70545578,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 342,
+      "horizons_residual_arcsec": -0.00035999987630930264,
+      "jd_tt": 2159932.45447922,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 403,
+      "horizons_residual_arcsec": 0.001799999790819129,
+      "jd_tt": 2237558.79145432,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 467,
+      "horizons_residual_arcsec": 0.00755999985813105,
+      "jd_tt": 2311162.08914566,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 521,
+      "horizons_residual_arcsec": 0.009719999934532098,
+      "jd_tt": 2382465.4414711,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 562,
+      "horizons_residual_arcsec": 0.00755999985813105,
+      "jd_tt": 2439043.33862686,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 563,
+      "horizons_residual_arcsec": 0.00755999985813105,
+      "jd_tt": 2439220.36866379,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 564,
+      "horizons_residual_arcsec": 0.007560000267403666,
+      "jd_tt": 2439306.90403366,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 570,
+      "horizons_residual_arcsec": 0.0007199999572549132,
+      "jd_tt": 2456102.88432693,
+      "target_degrees": 90
+    }
+  ],
+  "scan_sha256": {
+    "daily": "0694335bcf6f4004f373748fcaa91a2e94e389f7a2c81fefe9e6e10933773d10",
+    "halfday": "b54ca6349212384c4a5c095c47153d87a6a27d16596ba0118d860c8eb04facbf"
+  },
+  "time_scale": "TT",
+  "triage_arcsec": 1.0
+}

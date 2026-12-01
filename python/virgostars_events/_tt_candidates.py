@@ -2,7 +2,8 @@
 # Copyright (c) 2026 Cesare-ml. Powered by VirgoStars; see LICENSE and NOTICE.
 # Modification (2026-12-01): expose unreviewed TT research brackets.
 # Modification (2026-12-01): validate digest-bound solar midpoint annotations.
-"""Read caller-supplied Uranus–Neptune TT research brackets; no UTC conversion."""
+# Modification (2026-12-01): validate explicit outer Pluto-pair identities.
+"""Read caller-supplied outer-planet TT research brackets; no UTC conversion."""
 from __future__ import annotations
 
 import math
@@ -17,7 +18,7 @@ _SCREEN_EVIDENCE = "b81eda7567187fe165beff980eda289956955e5a48610f406f431b8c2c85
 
 
 class TtCandidateReport:
-    """Experimental scan: neither astronomical accuracy nor coverage is certified."""
+    """Experimental outer-pair scan; neither accuracy nor coverage is certified."""
 
     def __init__(self, native: Any, digest: str) -> None:
         self._native = native
@@ -46,11 +47,19 @@ class TtCandidateReport:
             raise ValueError("invalid directed target angle")
         result = decode_native_json(self._native.between_tt_jd(start, end, target_degrees))
         if (not isinstance(result, dict) or result.get("sha256") != self._digest
-                or result.get("time_scale") != "TT" or result.get("accuracy_verified") is not False
+                or result.get("time_scale") != "TT" or result.get("frame") != "Swiss apparent geocentric true ecliptic of date"
+                or result.get("accuracy_verified") is not False
                 or result.get("coverage_certified") is not False or result.get("safe_to_import") is not False
                 or result.get("file_use_not_independently_verified") is not True
                 or not isinstance(result.get("candidates"), list) or len(result["candidates"]) > 10000):
             raise ValueError("invalid native TT report response")
+        pairs = {"uranus-neptune":"DE441 Uranus and Neptune system barycenters",
+                 "uranus-pluto":"DE441 Uranus and Pluto system barycenters",
+                 "neptune-pluto":"DE441 Neptune and Pluto system barycenters"}
+        pair = result.get("pair")
+        if (type(pair) is not str or pair not in pairs or result.get("targets") != pairs[pair]
+                or (self._digest == _SCREEN_SCAN and pair != "uranus-neptune")):
+            raise ValueError("invalid native TT pair identity")
         previous = -1
         for candidate in result["candidates"]:
             if not isinstance(candidate, dict) or type(candidate.get("candidate_index")) is not int:

@@ -1,0 +1,137 @@
+{
+  "accuracy_verified": false,
+  "coverage_certified": false,
+  "input_sha256": {
+    "daily": "0694335bcf6f4004f373748fcaa91a2e94e389f7a2c81fefe9e6e10933773d10",
+    "halfday": "b54ca6349212384c4a5c095c47153d87a6a27d16596ba0118d860c8eb04facbf"
+  },
+  "kind": "UNREVIEWED_OUTER_PLUTO_SCAN_COMPARISON_AND_REFERENCE_PLAN",
+  "limitations": "Same-provider sampling does not establish completeness; the 1 arcsecond threshold is exploratory, not a physical uncertainty bound.",
+  "modern_conjunction_control_indices": [
+    562,
+    563,
+    564
+  ],
+  "pair": "uranus-pluto",
+  "reference_sample": [
+    {
+      "candidate_index": 0,
+      "jd_tt": 1721106.52681351,
+      "target_degrees": 180
+    },
+    {
+      "candidate_index": 5,
+      "jd_tt": 1731874.97885513,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 10,
+      "jd_tt": 1735937.4843483,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 15,
+      "jd_tt": 1739977.20928574,
+      "target_degrees": 300
+    },
+    {
+      "candidate_index": 18,
+      "jd_tt": 1748124.60998154,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 19,
+      "jd_tt": 1755587.41650009,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 22,
+      "jd_tt": 1758907.66646194,
+      "target_degrees": 90
+    },
+    {
+      "candidate_index": 25,
+      "jd_tt": 1761878.69761276,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 49,
+      "jd_tt": 1795168.27220535,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 110,
+      "jd_tt": 1867339.73679733,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 167,
+      "jd_tt": 1940817.95765305,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 232,
+      "jd_tt": 2015023.76887894,
+      "target_degrees": 270
+    },
+    {
+      "candidate_index": 289,
+      "jd_tt": 2086363.70545578,
+      "target_degrees": 120
+    },
+    {
+      "candidate_index": 342,
+      "jd_tt": 2159932.45447922,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 403,
+      "jd_tt": 2237558.79145432,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 467,
+      "jd_tt": 2311162.08914566,
+      "target_degrees": 60
+    },
+    {
+      "candidate_index": 521,
+      "jd_tt": 2382465.4414711,
+      "target_degrees": 240
+    },
+    {
+      "candidate_index": 562,
+      "jd_tt": 2439043.33862686,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 563,
+      "jd_tt": 2439220.36866379,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 564,
+      "jd_tt": 2439306.90403366,
+      "target_degrees": 0
+    },
+    {
+      "candidate_index": 570,
+      "jd_tt": 2456102.88432693,
+      "target_degrees": 90
+    }
+  ],
+  "reference_triage_arcsec": 1.0,
+  "safe_to_import": false,
+  "scan_candidate_count": 634,
+  "target_counts": {
+    "0": 35,
+    "120": 103,
+    "180": 108,
+    "240": 94,
+    "270": 80,
+    "300": 64,
+    "60": 67,
+    "90": 83
+  },
+  "time_scale": "TT"
+}

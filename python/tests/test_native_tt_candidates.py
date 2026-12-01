@@ -54,9 +54,13 @@ class TtNativeTests(unittest.TestCase):
 
     def test_rejects_unbound_or_fabricated_screen(self):
         sha = 'c' * 64
+        pair = 'uranus-neptune'
+        targets = 'DE441 Uranus and Neptune system barycenters'
+        frame = 'Swiss apparent geocentric true ecliptic of date'
         class Fake:
             def between_tt_jd(self, *args):
-                return json.dumps({'sha256':sha,'time_scale':'TT','accuracy_verified':False,
+                return json.dumps({'sha256':sha,'time_scale':'TT','frame':frame,'pair':pair,
+                    'targets':targets,'accuracy_verified':False,
                     'coverage_certified':False,'safe_to_import':False,'file_use_not_independently_verified':True,
                     'candidates':[{'candidate_index':0,'target_degrees':0,'start_jd_tt':2449000.0,
                                    'end_jd_tt':2449000.000005,'solar_screen':screen}]})
@@ -70,6 +74,12 @@ class TtNativeTests(unittest.TestCase):
             with self.subTest(field=field),self.assertRaises(ValueError):reader.between_tt_jd(2449000,2449001)
             screen[field]=old
         del screen['evidence_sha256']
+        with self.assertRaises(ValueError):reader.between_tt_jd(2449000,2449001)
+        screen['evidence_sha256']=None
+        targets='DE441 Uranus and Pluto system barycenters'
+        with self.assertRaises(ValueError):reader.between_tt_jd(2449000,2449001)
+        targets='DE441 Uranus and Neptune system barycenters'
+        frame='ICRF'
         with self.assertRaises(ValueError):reader.between_tt_jd(2449000,2449001)
 
 

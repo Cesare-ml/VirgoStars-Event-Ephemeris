@@ -25,6 +25,14 @@ if (process.env.VSEPH_TT_CANDIDATES) test('reads the optional local unreviewed r
     assert.equal(other.length,660);assert.equal(other[261].solar_screen.status,'unavailable');
     assert.equal(other[261].solar_screen.evidence_sha256,null);half.close();
   }
+  for(const [variable,sha,pair,count] of [
+    ['VSEPH_TT_URANUS_PLUTO','0694335bcf6f4004f373748fcaa91a2e94e389f7a2c81fefe9e6e10933773d10','uranus-pluto',634],
+    ['VSEPH_TT_NEPTUNE_PLUTO','fc4e58c61aa2702005e1dfcb580256d1250d3c31faf100e7ad8d1d999eade498','neptune-pluto',584],
+  ]) if(process.env[variable]){
+    const r=new TtCandidateReport(process.env[variable],sha,{allowUnreviewed:true});
+    const out=r.betweenTtJd(1721059.5,2524958.5);assert.equal(out.pair,pair);assert.equal(out.candidates.length,count);
+    assert.equal(out.candidates[0].solar_screen.status,'unavailable');r.close();
+  }
 });
 
 test('reads authenticated unreviewed TT intervals and preserves snapshot',()=>{
@@ -61,7 +69,7 @@ test('rejects fabricated or unbound solar screening',()=>{
   try{
     delete require.cache[indexPath];require.cache[nativePath]={id:nativePath,filename:nativePath,loaded:true,exports:{NativeTtCandidateReport:FakeReader}};
     const Reader=require('../index.js').TtCandidateReport;const reader=new Reader('ignored',sha,{allowUnreviewed:true});
-    const valid=()=>({sha256:sha,time_scale:'TT',accuracy_verified:false,coverage_certified:false,safe_to_import:false,
+    const valid=()=>({sha256:sha,time_scale:'TT',frame:'Swiss apparent geocentric true ecliptic of date',pair:'uranus-neptune',targets:'DE441 Uranus and Neptune system barycenters',accuracy_verified:false,coverage_certified:false,safe_to_import:false,
       file_use_not_independently_verified:true,candidates:[{candidate_index:0,target_degrees:0,start_jd_tt:2449000,end_jd_tt:2449000.000005,solar_screen:{status:'unavailable',scope:null,
         evidence_sha256:null,limb_guard_arcsec:null,physical_occultation_verified:false}}]});
     for(const field of ['status','scope','evidence_sha256','physical_occultation_verified']){
@@ -70,6 +78,10 @@ test('rejects fabricated or unbound solar screening',()=>{
     }
     payload=valid();delete payload.candidates[0].solar_screen.evidence_sha256;
     assert.throws(()=>reader.betweenTtJd(2449000,2449001));
+    payload=valid();payload.targets='DE441 Uranus and Pluto system barycenters';
+    assert.throws(()=>reader.betweenTtJd(2449000,2449001),/pair/);
+    payload=valid();payload.frame='ICRF';
+    assert.throws(()=>reader.betweenTtJd(2449000,2449001),/response/);
     reader.close();
   }finally{require.cache[indexPath]=oldIndex;require.cache[nativePath]=oldNative;}
 });

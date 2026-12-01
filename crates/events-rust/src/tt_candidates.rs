@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: CPAL-1.0
  * Copyright (c) 2026 Cesare-ml. Powered by VirgoStars; see LICENSE and NOTICE.
  * Modification (2026-12-01): read unreviewed TT research brackets and
- * attach a digest-bound, unreviewed solar midpoint screen. */
-//! Reader for the specific unreviewed Uranus–Neptune research scan report.
+ * attach a digest-bound, unreviewed solar midpoint screen.
+ * Modification (2026-12-01): read explicit unreviewed Pluto-pair scans. */
+//! Reader for the explicitly supported unreviewed outer-planet scan reports.
 //!
 //! This is not a dataset release. Hash verification establishes byte identity,
 //! not scientific accuracy, completeness, or use of the stated kernel. Each
@@ -41,6 +42,8 @@ pub struct TtCandidate {
 #[serde(deny_unknown_fields)]
 struct Report {
     kind: String,
+    #[serde(default)]
+    pair: Option<String>,
     start_jd_tt: f64,
     end_jd_tt: f64,
     step_days: f64,
@@ -179,12 +182,27 @@ impl TtCandidateReport {
     }
 
     fn validate(r: &Report) -> Result<(), String> {
-        if r.kind != "UNREVIEWED_URANUS_NEPTUNE_TT_CANDIDATE_BRACKETS"
+        let valid_pair = matches!(
+            (r.kind.as_str(), r.pair.as_deref(), r.targets.as_str()),
+            (
+                "UNREVIEWED_URANUS_NEPTUNE_TT_CANDIDATE_BRACKETS",
+                None,
+                "DE441 Uranus and Neptune system barycenters"
+            ) | (
+                "UNREVIEWED_OUTER_PLUTO_TT_CANDIDATE_BRACKETS",
+                Some("uranus-pluto"),
+                "DE441 Uranus and Pluto system barycenters"
+            ) | (
+                "UNREVIEWED_OUTER_PLUTO_TT_CANDIDATE_BRACKETS",
+                Some("neptune-pluto"),
+                "DE441 Neptune and Pluto system barycenters"
+            )
+        );
+        if !valid_pair
             || r.start_jd_tt != START
             || r.end_jd_tt != END
             || ![0.5, 1.0].contains(&r.step_days)
             || r.frame != "Swiss apparent geocentric true ecliptic of date"
-            || r.targets != "DE441 Uranus and Neptune system barycenters"
             || r.time_scale != "TT"
             || r.swiss_version.is_empty()
             || r.swiss_version.len() > 128
@@ -333,7 +351,8 @@ impl TtCandidateReport {
         Ok(serde_json::json!({
             "sha256": self.sha256(), "time_scale": "TT",
             "frame": "Swiss apparent geocentric true ecliptic of date",
-            "targets": "DE441 Uranus and Neptune system barycenters",
+            "pair": self.report.pair.as_deref().unwrap_or("uranus-neptune"),
+            "targets": self.report.targets,
             "accuracy_verified": false, "coverage_certified": false, "safe_to_import": false,
             "file_use_not_independently_verified": true,
             "producer_swiss_version": version, "producer_observed_kernel_sha256": kernel,
@@ -450,6 +469,36 @@ mod tests {
         assert!(open_value(&input).is_err());
     }
 
+    #[test]
+    fn pluto_pairs_require_matching_explicit_identity() {
+        for (pair, targets) in [
+            ("uranus-pluto", "DE441 Uranus and Pluto system barycenters"),
+            (
+                "neptune-pluto",
+                "DE441 Neptune and Pluto system barycenters",
+            ),
+        ] {
+            let mut input = fixture();
+            input["kind"] = json!("UNREVIEWED_OUTER_PLUTO_TT_CANDIDATE_BRACKETS");
+            input["pair"] = json!(pair);
+            input["targets"] = json!(targets);
+            let report = open_value(&input).unwrap();
+            let output: Value =
+                serde_json::from_str(&report.query_json(START, END, None).unwrap()).unwrap();
+            assert_eq!(output["pair"], pair);
+            assert_eq!(output["targets"], targets);
+            assert_eq!(
+                output["candidates"][0]["solar_screen"]["status"],
+                "unavailable"
+            );
+            input["targets"] = json!("DE441 Uranus and Neptune system barycenters");
+            assert!(open_value(&input).is_err());
+        }
+        let mut old = fixture();
+        old["pair"] = json!("uranus-pluto");
+        assert!(open_value(&old).is_err());
+    }
+
     /// Opt-in real research artifact: no scientific endorsement is implied.
     #[test]
     #[ignore]
@@ -492,5 +541,31 @@ mod tests {
                 .len(),
             3
         );
+        for (variable, digest, pair, count) in [
+            (
+                "VSEPH_TT_URANUS_PLUTO",
+                "0694335bcf6f4004f373748fcaa91a2e94e389f7a2c81fefe9e6e10933773d10",
+                "uranus-pluto",
+                634,
+            ),
+            (
+                "VSEPH_TT_NEPTUNE_PLUTO",
+                "fc4e58c61aa2702005e1dfcb580256d1250d3c31faf100e7ad8d1d999eade498",
+                "neptune-pluto",
+                584,
+            ),
+        ] {
+            if let Ok(path) = std::env::var(variable) {
+                let report = TtCandidateReport::open(path, digest, true).unwrap();
+                let output: Value =
+                    serde_json::from_str(&report.query_json(START, END, None).unwrap()).unwrap();
+                assert_eq!(output["pair"], pair);
+                assert_eq!(output["candidates"].as_array().unwrap().len(), count);
+                assert_eq!(
+                    output["candidates"][0]["solar_screen"]["status"],
+                    "unavailable"
+                );
+            }
+        }
     }
 }
