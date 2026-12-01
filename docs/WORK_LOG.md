@@ -2221,3 +2221,27 @@ and actual local model comparison ran against the pinned owner data, and the
 post-hoc Horizons response metadata and all three epochs were checked. No
 package, dataset or production release was published; historical timezone
 provenance, ancient ΔT and Chiron remain open.
+
+## 2026-12-01 — Isolated Chiron convergence diagnostic
+
+From main merge `13c6ecca11115c407b1f89dd340c7dc4f333f788`, isolated the
+nominal orbit and `draw039` from the previously pinned 65-particle Gaussian
+experiment. Each was integrated separately at four PRS23 settings (`1e-21`
+through `1e-27`) at the same four JD TT epochs; both were also run directly
+to year 0000 at `1e-25`. A repeated `draw039` / `1e-21` run produced the same
+SHA-256 bytes on this host. The unreviewed output summary compares the ten
+new report hashes to three pinned previous ensemble reports, including angular,
+position and velocity differences. In year 0000, `draw039` varies by about
+0.0538–0.0894 degrees between consecutive settings and by 0.2869 degrees
+between the direct and checkpoint runs at `1e-25`; the nominal orbit is less
+sensitive in this experiment. This does not establish a cause, a numerical
+error bound, a physical confidence interval or a historical event time. The
+input fit, local kernels and integration libraries are not bundled. See
+[CHIRON_ISOLATED_CONVERGENCE_2026-12-01.md](CHIRON_ISOLATED_CONVERGENCE_2026-12-01.md).
+
+Actual checks: ten local ASSIST/REBOUND runs and an identical-repeat run;
+`python -m unittest discover -s tools -p '*chiron_isolated*.py' -v` passed 5/5;
+`python tools/validate_rust.py` passed offline format, Clippy, workspace tests
+and release build. Scientific convergence and physical uncertainty before 675,
+historic time-scale provenance and event completeness remain unreviewed; no
+dataset or package release was created.

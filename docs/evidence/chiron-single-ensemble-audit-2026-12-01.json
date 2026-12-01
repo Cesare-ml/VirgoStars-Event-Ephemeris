@@ -1,0 +1,343 @@
+{
+  "accuracy_verified": false,
+  "coordinate": "heliocentric geometric ecliptic J2000 longitude; barycentric ICRF position and velocity",
+  "coverage_certified": false,
+  "input_sha256": {
+    "ensembles": {
+      "e21": "9a2143771115cff297580621c9113a62cfc1b78b9e1db819856754f156ee11f7",
+      "e23": "105394a03b689ec607b81dbf7fc136db19392fbe71ab1bc02b0a280e4dc06c2b",
+      "e25": "fabcc0d401277a76f22974e837f38ba49e2c931598dee78c66fea58308c50b47"
+    },
+    "singles": {
+      "draw039-e21-checkpoints": "69468349508571a147e7b64657d14c0ef2396046d1d363c9006b7a0d4daa1590",
+      "draw039-e23-checkpoints": "c5e569d69aaae2ef9c82a6aee03405bd08395c526638d2637ea61ee3d61367e8",
+      "draw039-e25-checkpoints": "ac82085aaadc9493b35720dbeb22d357ff05d8448bec8ab329bca9d2a3173141",
+      "draw039-e25-direct": "e2bcbd7b99b8cdd4248109643e9b95f9f555a151d6d9ce7596dc8f89a2804a85",
+      "draw039-e27-checkpoints": "46d64871ee1e14edaa8c5915de80cc7f8b7e3972938857fffc72864f466cc785",
+      "nominal-e21-checkpoints": "7098c4538c81b6de30530b3811f6415c433e8cb2d2317a8ba051183a6431ca16",
+      "nominal-e23-checkpoints": "609cf3bc15ff6b4a38ac2f45e29b3e6801d77cdda509981f0023c4483a77b694",
+      "nominal-e25-checkpoints": "47e31f3d527c966fcc790e42cd40596ffc26c505cbacbab7f22a1ffe6101d4d8",
+      "nominal-e25-direct": "bd0160526210ef31b6aaf40a935f499cdcbc9c08b2d3453d5fde8fcdf8dbdc0a",
+      "nominal-e27-checkpoints": "214d9c204ddf2d0f2ea83f70418dd0be10b7301c1fedfab73ade8df44651704f"
+    }
+  },
+  "kind": "SINGLE_VS_ENSEMBLE_CHIRON_NUMERICAL_DIAGNOSTIC_NOT_VALIDATION",
+  "limitations": "Same fit, integrator and ephemerides; numerical agreement is not a physical uncertainty bound, independent trajectory validation, or event coverage.",
+  "safe_to_import": false,
+  "samples": [
+    {
+      "isolated_tolerance_differences": {
+        "e21_e23": {
+          "abs_longitude_difference_deg": 4.831690603168681e-13,
+          "position_difference_au": 8.674757281981748e-14,
+          "velocity_difference_au_day": 4.279015097677067e-17
+        },
+        "e23_e25": {
+          "abs_longitude_difference_deg": 3.410605131648481e-13,
+          "position_difference_au": 6.520856917896266e-14,
+          "velocity_difference_au_day": 3.182461205841295e-17
+        },
+        "e25_e27": {
+          "abs_longitude_difference_deg": 9.947598300641403e-13,
+          "position_difference_au": 1.7499707075014795e-13,
+          "velocity_difference_au_day": 8.685860224022436e-17
+        }
+      },
+      "isolated_vs_65_particle": {
+        "e21": {
+          "abs_longitude_difference_deg": 1.4210854715202004e-13,
+          "position_difference_au": 2.4005476276548838e-14,
+          "velocity_difference_au_day": 1.1829733829017174e-17
+        },
+        "e23": {
+          "abs_longitude_difference_deg": 6.821210263296962e-13,
+          "position_difference_au": 1.2156207018248991e-13,
+          "velocity_difference_au_day": 6.03288124283577e-17
+        },
+        "e25": {
+          "abs_longitude_difference_deg": 3.410605131648481e-13,
+          "position_difference_au": 5.524048512297099e-14,
+          "velocity_difference_au_day": 2.7677538881625084e-17
+        }
+      },
+      "jd_tt": 2451544.5,
+      "label": "nominal"
+    },
+    {
+      "isolated_tolerance_differences": {
+        "e21_e23": {
+          "abs_longitude_difference_deg": 3.410605131648481e-13,
+          "position_difference_au": 5.986645394246566e-14,
+          "velocity_difference_au_day": 2.9369073696711476e-17
+        },
+        "e23_e25": {
+          "abs_longitude_difference_deg": 5.968558980384842e-13,
+          "position_difference_au": 1.0612245520228727e-13,
+          "velocity_difference_au_day": 5.254701904302013e-17
+        },
+        "e25_e27": {
+          "abs_longitude_difference_deg": 6.536993168992922e-13,
+          "position_difference_au": 1.193997247867604e-13,
+          "velocity_difference_au_day": 5.946579589025229e-17
+        }
+      },
+      "isolated_vs_65_particle": {
+        "e21": {
+          "abs_longitude_difference_deg": 0.0,
+          "position_difference_au": 1.3322676295501878e-15,
+          "velocity_difference_au_day": 8.940560153363745e-19
+        },
+        "e23": {
+          "abs_longitude_difference_deg": 0.0,
+          "position_difference_au": 2.5510982866352577e-15,
+          "velocity_difference_au_day": 9.263427422397553e-19
+        },
+        "e25": {
+          "abs_longitude_difference_deg": 5.968558980384842e-13,
+          "position_difference_au": 1.0289270031697384e-13,
+          "velocity_difference_au_day": 5.053929085333747e-17
+        }
+      },
+      "jd_tt": 2451544.5,
+      "label": "draw039"
+    },
+    {
+      "isolated_tolerance_differences": {
+        "e21_e23": {
+          "abs_longitude_difference_deg": 4.945377440890297e-12,
+          "position_difference_au": 7.261588274114912e-13,
+          "velocity_difference_au_day": 4.2927636553807533e-16
+        },
+        "e23_e25": {
+          "abs_longitude_difference_deg": 1.4154011296341196e-11,
+          "position_difference_au": 2.078835017584655e-12,
+          "velocity_difference_au_day": 1.2669770698249495e-15
+        },
+        "e25_e27": {
+          "abs_longitude_difference_deg": 2.4414248400717042e-11,
+          "position_difference_au": 3.5840418411076355e-12,
+          "velocity_difference_au_day": 2.1467107843684845e-15
+        }
+      },
+      "isolated_vs_65_particle": {
+        "e21": {
+          "abs_longitude_difference_deg": 4.831690603168681e-12,
+          "position_difference_au": 7.084938532059528e-13,
+          "velocity_difference_au_day": 4.42109838425355e-16
+        },
+        "e23": {
+          "abs_longitude_difference_deg": 2.9842794901924208e-12,
+          "position_difference_au": 4.359203936018394e-13,
+          "velocity_difference_au_day": 2.5913689549747824e-16
+        },
+        "e25": {
+          "abs_longitude_difference_deg": 5.971401151327882e-11,
+          "position_difference_au": 8.759316385647759e-12,
+          "velocity_difference_au_day": 5.3501954055603114e-15
+        }
+      },
+      "jd_tt": 2341972.5,
+      "label": "nominal"
+    },
+    {
+      "isolated_tolerance_differences": {
+        "e21_e23": {
+          "abs_longitude_difference_deg": 8.469669410260394e-12,
+          "position_difference_au": 1.2440627039065925e-12,
+          "velocity_difference_au_day": 7.550595236869741e-16
+        },
+        "e23_e25": {
+          "abs_longitude_difference_deg": 2.873434823413845e-11,
+          "position_difference_au": 4.218817263628189e-12,
+          "velocity_difference_au_day": 2.6106898212465034e-15
+        },
+        "e25_e27": {
+          "abs_longitude_difference_deg": 5.979927664157003e-11,
+          "position_difference_au": 8.77531474265855e-12,
+          "velocity_difference_au_day": 5.375178186220778e-15
+        }
+      },
+      "isolated_vs_65_particle": {
+        "e21": {
+          "abs_longitude_difference_deg": 1.4665602066088468e-11,
+          "position_difference_au": 2.1494439837654193e-12,
+          "velocity_difference_au_day": 1.28230246127669e-15
+        },
+        "e23": {
+          "abs_longitude_difference_deg": 2.043520908046048e-11,
+          "position_difference_au": 2.99974648661493e-12,
+          "velocity_difference_au_day": 1.7800040434072174e-15
+        },
+        "e25": {
+          "abs_longitude_difference_deg": 9.774225873115938e-11,
+          "position_difference_au": 1.434318067252608e-11,
+          "velocity_difference_au_day": 8.739329467640528e-15
+        }
+      },
+      "jd_tt": 2341972.5,
+      "label": "draw039"
+    },
+    {
+      "isolated_tolerance_differences": {
+        "e21_e23": {
+          "abs_longitude_difference_deg": 1.4214834891390637e-06,
+          "position_difference_au": 3.9692981619811366e-07,
+          "velocity_difference_au_day": 1.1183495260743332e-10
+        },
+        "e23_e25": {
+          "abs_longitude_difference_deg": 1.5022328625491355e-07,
+          "position_difference_au": 4.1946615943614454e-08,
+          "velocity_difference_au_day": 1.1819263740152962e-11
+        },
+        "e25_e27": {
+          "abs_longitude_difference_deg": 3.67002445500475e-06,
+          "position_difference_au": 1.024806937572432e-06,
+          "velocity_difference_au_day": 2.8873702960971926e-10
+        }
+      },
+      "isolated_vs_65_particle": {
+        "e21": {
+          "abs_longitude_difference_deg": 2.468748107276042e-06,
+          "position_difference_au": 6.893661084981848e-07,
+          "velocity_difference_au_day": 1.9422742721322843e-10
+        },
+        "e23": {
+          "abs_longitude_difference_deg": 8.224436101045285e-07,
+          "position_difference_au": 2.2965716026615107e-07,
+          "velocity_difference_au_day": 6.47057768711756e-11
+        },
+        "e25": {
+          "abs_longitude_difference_deg": 3.926611896076793e-06,
+          "position_difference_au": 1.0964549310966919e-06,
+          "velocity_difference_au_day": 3.0892394631196056e-10
+        }
+      },
+      "jd_tt": 1967233.5,
+      "label": "nominal"
+    },
+    {
+      "isolated_tolerance_differences": {
+        "e21_e23": {
+          "abs_longitude_difference_deg": 1.5153342474150122e-06,
+          "position_difference_au": 4.1449419175801615e-07,
+          "velocity_difference_au_day": 1.1958360732662825e-10
+        },
+        "e23_e25": {
+          "abs_longitude_difference_deg": 9.112420684687095e-07,
+          "position_difference_au": 2.492553061995109e-07,
+          "velocity_difference_au_day": 7.191155662431495e-11
+        },
+        "e25_e27": {
+          "abs_longitude_difference_deg": 1.169245422261156e-06,
+          "position_difference_au": 3.198259404163858e-07,
+          "velocity_difference_au_day": 9.227122669305846e-11
+        }
+      },
+      "isolated_vs_65_particle": {
+        "e21": {
+          "abs_longitude_difference_deg": 3.842320552394085e-06,
+          "position_difference_au": 1.0509988251417491e-06,
+          "velocity_difference_au_day": 3.0321975731823106e-10
+        },
+        "e23": {
+          "abs_longitude_difference_deg": 1.8876427816394425e-06,
+          "position_difference_au": 5.163320394503926e-07,
+          "velocity_difference_au_day": 1.489647568617562e-10
+        },
+        "e25": {
+          "abs_longitude_difference_deg": 4.6654743641738605e-06,
+          "position_difference_au": 1.2761573579350174e-06,
+          "velocity_difference_au_day": 3.6817912594907187e-10
+        }
+      },
+      "jd_tt": 1967233.5,
+      "label": "draw039"
+    },
+    {
+      "direct_vs_checkpoint_e25": {
+        "abs_longitude_difference_deg": 1.1744060088858532e-05,
+        "position_difference_au": 2.543677707112447e-06,
+        "velocity_difference_au_day": 1.0006520223187425e-09
+      },
+      "isolated_tolerance_differences": {
+        "e21_e23": {
+          "abs_longitude_difference_deg": 8.143232435031678e-06,
+          "position_difference_au": 1.7637591411356484e-06,
+          "velocity_difference_au_day": 6.938453705174064e-10
+        },
+        "e23_e25": {
+          "abs_longitude_difference_deg": 8.597925216236035e-07,
+          "position_difference_au": 1.8622113152115778e-07,
+          "velocity_difference_au_day": 7.325993351954372e-11
+        },
+        "e25_e27": {
+          "abs_longitude_difference_deg": 2.1026736249041278e-05,
+          "position_difference_au": 4.554239712921783e-06,
+          "velocity_difference_au_day": 1.7915807122441313e-09
+        }
+      },
+      "isolated_vs_65_particle": {
+        "e21": {
+          "abs_longitude_difference_deg": 1.4144340468646988e-05,
+          "position_difference_au": 3.063564074034897e-06,
+          "velocity_difference_au_day": 1.2051669937575144e-09
+        },
+        "e23": {
+          "abs_longitude_difference_deg": 4.71146188374405e-06,
+          "position_difference_au": 1.0204624925104033e-06,
+          "velocity_difference_au_day": 4.014417769583122e-10
+        },
+        "e25": {
+          "abs_longitude_difference_deg": 2.249730050607468e-05,
+          "position_difference_au": 4.8727584020563165e-06,
+          "velocity_difference_au_day": 1.9168788738978023e-09
+        }
+      },
+      "jd_tt": 1721059.5,
+      "label": "nominal"
+    },
+    {
+      "direct_vs_checkpoint_e25": {
+        "abs_longitude_difference_deg": 0.28687528851574484,
+        "position_difference_au": 0.052642303802382134,
+        "velocity_difference_au_day": 2.4928021835158728e-05
+      },
+      "isolated_tolerance_differences": {
+        "e21_e23": {
+          "abs_longitude_difference_deg": 0.08937808710905415,
+          "position_difference_au": 0.016410112408747117,
+          "velocity_difference_au_day": 7.765689953675694e-06
+        },
+        "e23_e25": {
+          "abs_longitude_difference_deg": 0.05382137859095337,
+          "position_difference_au": 0.009882415762733491,
+          "velocity_difference_au_day": 4.676261245536167e-06
+        },
+        "e25_e27": {
+          "abs_longitude_difference_deg": 0.06872983755377504,
+          "position_difference_au": 0.012617049415988147,
+          "velocity_difference_au_day": 5.971823367649836e-06
+        }
+      },
+      "isolated_vs_65_particle": {
+        "e21": {
+          "abs_longitude_difference_deg": 0.22379733398923918,
+          "position_difference_au": 0.04106675743125043,
+          "velocity_difference_au_day": 1.9446925882831392e-05
+        },
+        "e23": {
+          "abs_longitude_difference_deg": 0.11124170034830172,
+          "position_difference_au": 0.020423539980978053,
+          "velocity_difference_au_day": 9.665397877337053e-06
+        },
+        "e25": {
+          "abs_longitude_difference_deg": 0.2719865389628069,
+          "position_difference_au": 0.04991152265316207,
+          "velocity_difference_au_day": 2.3634137895971525e-05
+        }
+      },
+      "jd_tt": 1721059.5,
+      "label": "draw039"
+    }
+  ]
+}
