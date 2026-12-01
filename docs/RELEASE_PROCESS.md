@@ -6,6 +6,13 @@ not contain a dataset. Publishing another source crate, binding or dataset is
 a **separate explicit maintainer decision**; no GitHub Actions auto release
 or deployment. Scientific coverage remains unreviewed.
 
+The stable TT MVP target is vs-event-ephemeris 1.0.0. It uses the two
+reviewed TT manifests named in ../LICENSE-DATA.md with CC BY 4.0 attribution.
+The Windows x64 wheel and npm bundle are data-bearing. The Python source
+distribution and the separately checksummed dataset archive support
+source builds with a caller-provided catalog. The reference follow-up
+records the numerical scope and the remaining coverage flags.
+
 ## Independent version streams
 
 - `core` Rust crate version (SemVer).

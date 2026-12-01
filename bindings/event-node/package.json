@@ -1,8 +1,8 @@
 {
   "name": "vs-event-ephemeris",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Experimental Rust-backed offline event archive reader",
+  "description": "Rust-backed offline VirgoStars event ephemeris and TT catalog reader",
   "license": "CPAL-1.0",
   "repository": { "type": "git", "url": "https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris.git", "directory": "bindings/event-node" },
   "main": "index.js",

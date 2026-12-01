@@ -79,6 +79,14 @@ class WheelContentsPolicyTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "scientific data"):
                     inspect_wheel_contents(self.wheel(Path(folder), [(path, "owner-data")]))
 
+    def test_dataset_members_require_the_approved_manifests(self):
+        with tempfile.TemporaryDirectory() as folder:
+            wheel = self.wheel(Path(folder), [
+                (policy.TT_PREFIX + "aspect-mvp/manifest.json", b"unapproved manifest"),
+            ])
+            with self.assertRaisesRegex(ValueError, "unapproved TT release asset SHA-256"):
+                inspect_wheel_contents(wheel)
+
     def test_known_compressed_owner_archive_suffixes_are_rejected(self):
         for name in ("owner.csv.gz", "owner.csv.zst", "owner.p0.gz",
                      "owner.p0.zst", "owner.vseph-p0.zst", "owner.sqlite3.zst", "owner.vsa.gz", "owner.vsa.zst"):

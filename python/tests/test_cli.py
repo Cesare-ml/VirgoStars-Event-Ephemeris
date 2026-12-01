@@ -14,6 +14,7 @@ import unittest
 from unittest.mock import patch
 
 from virgostars_events import __main__ as cli
+from virgostars_events import __version__
 from virgostars_events._time import to_utc_microseconds
 
 
@@ -142,7 +143,7 @@ class CommandLineTests(unittest.TestCase):
             with self.assertRaises(SystemExit) as version:
                 cli.main(["--version"])
         self.assertEqual(version.exception.code, 0)
-        self.assertIn("virgostars-events 0.1.0", stdout.getvalue())
+        self.assertEqual(f"virgostars-events {__version__}\n", stdout.getvalue())
 
     def test_invalid_instant_rejected_before_archive_is_opened(self) -> None:
         stdout, stderr = StringIO(), StringIO()

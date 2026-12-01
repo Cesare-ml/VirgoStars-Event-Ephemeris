@@ -1,6 +1,6 @@
 # Dataset authorship, provenance and publication gate
 
-**Status: no dataset has been exported or distributed by this repository.**
+The historical database export and the generated TT MVP have separate provenance and distribution scopes.
 
 ## Author's statement
 
@@ -19,7 +19,7 @@ These are a **reported baseline**, not a signed export manifest, not a guarantee
 
 ## Authorship vs. data licensing
 
-Ownership/originality of the source data does **not** by itself specify third-party redistribution rights. **Dataset distribution license: TO BE CHOSEN and approved by maintainer before publishing binaries.** Do not assume CPAL-1.0 (the code license) grants rights to the separately released VSEPH dataset. Open-data licenses such as CC BY 4.0 may be evaluated separately, but none has been selected here.
+The maintainer approved **CC BY 4.0 with attribution to VirgoStars** for the two generated TT manifests named in [LICENSE-DATA.md](../LICENSE-DATA.md). This approval is scoped to the TT MVP for astronomical years 0000–2200. The historical source snapshot and its redistribution terms have their own approval process.
 
 If a maintainer chooses a dataset license, record: SPDX or legal text, scope (event data, metadata, derived exports), attribution URL, modification/distribution conditions, dataset version/date and rights confirmation. Avoid embedding a restrictive or ambiguous EULA in an otherwise open dataset.
 

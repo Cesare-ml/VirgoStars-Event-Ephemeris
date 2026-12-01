@@ -2495,3 +2495,30 @@ Windows verification also passed tools/validate_rust.py offline, Node addon
 Clippy, the strict TypeScript consumer check, six Node scanner tests and
 fifteen Python tests for assembly, audit and resume. The Rust suite includes
 two new TT catalog cases for cross-year series, filters and corrupted files.
+
+## 2026-12-01 — Resolve the TT MVP reference findings and prepare v1.0.0
+
+Based on main fba17a07f742d6b50937f00b973643e491c22beb. Matched the lunar
+reference to the separately fitted obliquity convention using the
+published Vondrák series and ERFA. The two timing findings referred to one
+antipodal ingress. Earth-centered ICRF Horizons DE441 Moon vectors also
+bracket it. The corrected sample has zero out-of-window comparisons in
+485 event and 3,462 aspect records. Independent Horizons geocentric
+apparent longitude brackets confirm the five solar D1 reviews within five
+seconds on each side of the stored midpoint. Four centers are behind the
+nominal solar disk and one is about 2.12 arcseconds beyond its limb.
+The 50 modern USNO primary phases again passed.
+
+The original VSE-TT01 and VSE-TE01 snapshot digests are unchanged.
+The maintainer selected CC BY 4.0 with attribution to VirgoStars for these
+two manifests. Version 1.0.0 stabilizes the released reader and packages.
+Coverage and model-review flags remain explicit. Third-party kernels and
+binding binaries used during generation stay out of the release artifacts.
+See [reference follow-up](TT_MVP_REFERENCE_FOLLOWUP_2026-12-01.md) and
+[dataset license](../LICENSE-DATA.md).
+
+The Windows release bundles installed offline in clean npm and Python
+environments with both complete catalogs. The Rust workspace gate, 71
+installed-wheel tests, 20 wheel policy tests, and four reference geometry
+tests passed. The staged wheel and sdist passed Twine check. The standalone
+data ZIP was read back successfully with its 4,407 members.

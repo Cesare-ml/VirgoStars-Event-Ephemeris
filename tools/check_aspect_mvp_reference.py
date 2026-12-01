@@ -18,6 +18,40 @@ SECONDS = 86400
 GM = (398600.435507 + 4902.800118) * SECONDS ** 2  # DE440/441 Earth+Moon, km³/day².
 # Numerical agreement screens chosen before running the reference sample.
 LIMITS = {"physical": (1.0, 120), "lunar_point": (5.0, 600)}
+LUNAR_FRAME = "Vondrak equator and direct obliquity of date with IAU 2006/2000A nutation"
+# Vondrak, Capitaine & Wallace (2011), Eq. 10 and Table 3.
+# Period in Julian centuries, cosine and sine amplitudes in arcseconds.
+OBLIQUITY_TERMS = (
+    (409.90, 753.872780, -1704.720302),
+    (396.15, -247.805823, -862.308358),
+    (537.22, 379.471484, 447.832178),
+    (402.90, -53.880558, -889.571909),
+    (417.15, -90.109153, 190.402846),
+    (288.92, -353.600190, -56.564991),
+    (4043.00, -63.115353, -296.222622),
+    (306.00, -28.248187, -75.859952),
+    (277.00, 17.703387, 67.473503),
+    (203.00, 38.911307, 3.014055),
+)
+
+
+def direct_obliquity(jd):
+    """Return the separately fitted epsilon_A in radians."""
+    t = (jd - J2000) / 36525.0
+    secular = 84028.206305 + 0.3624445 * t - 0.000040397 * t**2 - 0.000000110 * t**3
+    periodic = math.fsum(c * math.cos(math.tau * t / period) + s * math.sin(math.tau * t / period)
+                         for period, c, s in OBLIQUITY_TERMS)
+    return math.radians((secular + periodic) / 3600)
+
+
+def lunar_reference_axes(jd, erfa, np):
+    # The independent epsilon_A series and the angle between the two fitted
+    # poles are different conventions. A small pole tilt is amplified by the
+    # low inclination when finding the intersection with the lunar plane.
+    eps = direct_obliquity(jd)
+    sine, cosine = math.sin(eps), math.cos(eps)
+    to_ecliptic = np.array(((1, 0, 0), (0, cosine, sine), (0, -sine, cosine)))
+    return to_ecliptic @ erfa.ltpb(erfa.epj(J2000, jd - J2000))
 
 
 def tdb(jd, erfa):
@@ -26,14 +60,13 @@ def tdb(jd, erfa):
 
 
 def lunar_points(jd, state, erfa, np):
-    # Rotate inertial Earth-centered state components into long-term mean
-    # ecliptic axes. Add the equinox shift in longitude after the orbit geometry.
-    # Rotation derivatives would contaminate the osculating plane.
-    axes = erfa.ltecm(erfa.epj(J2000, jd - J2000))
+    # Rotate the inertial state into the ecliptic at reception. Rotation
+    # derivatives would contaminate the osculating plane.
+    axes = lunar_reference_axes(jd, erfa, np)
     position, velocity = [axes @ np.asarray(vector, dtype=float) for vector in state]
     momentum = np.cross(position, velocity)
     eccentricity = np.cross(velocity, momentum) / GM - position / np.linalg.norm(position)
-    dpsi, _ = erfa.nut00b(J2000, jd - J2000)
+    dpsi, _ = erfa.nut06a(J2000, jd - J2000)
     node = math.degrees(math.atan2(momentum[0], -momentum[1]) + dpsi) % 360
     apogee = math.degrees(math.atan2(-eccentricity[1], -eccentricity[0]) + dpsi) % 360
     if not math.hypot(*momentum[:2]) or not math.hypot(*eccentricity[:2]) or not math.isfinite(node + apogee):
@@ -138,6 +171,7 @@ def main():
         "kernel_sha256": kernel_sha, "reference_module_sha256": result["module_sha256"],
         "reference_native_sha256": result["native_sha256"], "erfa_version": erfa.__version__,
         "time_scale": "TT", **STATUS, "sample_count": len(details), "outside_limits": differing,
+        "lunar_reference_frame": LUNAR_FRAME,
         "solar_review": solar, "samples": details,
     }
     digest = new_json(args.report, report)
