@@ -24,6 +24,21 @@ unreviewed. Missing events and phases remain unknown. This package does not
 include, download, or certify a dataset and does not find conjunctions,
 trines, or other newly calculated aspects.
 
+`TtCandidateReport` also reads a caller-supplied Uranus–Neptune research scan
+using Julian Date **TT** bounds. A compact solar midpoint screening result is
+embedded for one exact scan digest; other scans explicitly return
+`unavailable`. `solar_projection_needs_review` is a research flag, while
+`unreviewed_no_solar_flag` does not certify visibility, event accuracy or
+coverage. The full candidate scan is not bundled.
+
+```python
+from virgostars_events import TtCandidateReport
+with TtCandidateReport.open("local-report.json", expected_sha256="<64 hex digits>",
+                            allow_unreviewed=True) as report:
+    result = report.between_tt_jd(2033492.4, 2033492.5, target_degrees=120)
+    print([candidate["solar_screen"] for candidate in result["candidates"]])
+```
+
 The published native wheel is for 64-bit Windows and Python 3.10 or newer;
 other platforms may build from source with a supported Rust toolchain and
 build dependencies. Only the Windows wheel was verified for this release.

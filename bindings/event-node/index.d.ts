@@ -94,9 +94,15 @@ export class CompactAspectArchive {
 
 /** Directed aspect angle of Uranus minus Neptune, in degrees. */
 export type TtDirectedAngle = 0 | 60 | 90 | 120 | 180 | 240 | 270 | 300;
+/** Experimental midpoint screening; it never certifies event accuracy or visibility. */
+export type TtSolarScreen =
+  | { status: 'unavailable'; scope: null; evidence_sha256: null; limb_guard_arcsec: null; physical_occultation_verified: false }
+  | { status: 'solar_projection_needs_review' | 'unreviewed_no_solar_flag'; scope: 'candidate_midpoint';
+      evidence_sha256: string; limb_guard_arcsec: 30; physical_occultation_verified: false };
 export interface TtCandidate {
   target_degrees: TtDirectedAngle; start_jd_tt: number; end_jd_tt: number;
   start_residual_degrees: number; end_residual_degrees: number;
+  candidate_index: number; solar_screen: TtSolarScreen;
 }
 export interface TtCandidateResult {
   sha256: string; time_scale: 'TT'; frame: string; targets: string;

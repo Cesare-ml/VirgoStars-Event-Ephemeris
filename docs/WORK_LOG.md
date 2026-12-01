@@ -1,3 +1,13 @@
+## 2026-12-01 — Digest-bound solar midpoint annotations
+
+Embedded a compact project-generated midpoint screening sidecar in the shared
+Rust reader. Python and Node expose its unreviewed status only for the exact
+authenticated daily scan; other scans return `unavailable`. The solar-disk
+candidate is flagged for review, not removed or certified. A fresh Windows
+Python wheel and npm candidate were installed in isolated environments and
+checked against the local 660-candidate report; no package was published.
+See [TT reader notes](TT_CANDIDATE_READER_2026-12-01.md).
+
 ## 2026-12-01 — Planetary engine cross-check and solar quarantine
 
 Locally rebuilt the Node planetary binding and compared all 660 TT candidates

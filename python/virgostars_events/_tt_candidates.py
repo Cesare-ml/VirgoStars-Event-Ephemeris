@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: CPAL-1.0
 # Copyright (c) 2026 Cesare-ml. Powered by VirgoStars; see LICENSE and NOTICE.
 # Modification (2026-12-01): expose unreviewed TT research brackets.
+# Modification (2026-12-01): validate digest-bound solar midpoint annotations.
 """Read caller-supplied Uranus–Neptune TT research brackets; no UTC conversion."""
 from __future__ import annotations
 
@@ -10,6 +11,9 @@ import re
 from typing import Any
 
 from ._wire import decode_native_json
+
+_SCREEN_SCAN = "40d6437132c5f3559c528d101ac7a045f7c9fb27993055d7b8bdb6f398f67494"
+_SCREEN_EVIDENCE = "b81eda7567187fe165beff980eda289956955e5a48610f406f431b8c2c85c4fd"
 
 
 class TtCandidateReport:
@@ -47,6 +51,36 @@ class TtCandidateReport:
                 or result.get("file_use_not_independently_verified") is not True
                 or not isinstance(result.get("candidates"), list) or len(result["candidates"]) > 10000):
             raise ValueError("invalid native TT report response")
+        previous = -1
+        for candidate in result["candidates"]:
+            if not isinstance(candidate, dict) or type(candidate.get("candidate_index")) is not int:
+                raise ValueError("invalid native TT candidate index")
+            angle = candidate.get("target_degrees")
+            lo, hi = candidate.get("start_jd_tt"), candidate.get("end_jd_tt")
+            if (type(angle) is not int or angle not in (0, 60, 90, 120, 180, 240, 270, 300)
+                    or (target_degrees is not None and angle != target_degrees)
+                    or type(lo) not in (int, float) or type(hi) not in (int, float)
+                    or not math.isfinite(lo) or not math.isfinite(hi)
+                    or not 1721059.5 <= lo < hi <= 2524958.5 or lo >= end or hi < start):
+                raise ValueError("native TT candidate violates query")
+            index = candidate["candidate_index"]
+            if not previous < index < 100000:
+                raise ValueError("invalid native TT candidate order")
+            previous = index
+            screen = candidate.get("solar_screen")
+            if (not isinstance(screen, dict)
+                    or set(screen) != {"status", "scope", "evidence_sha256", "limb_guard_arcsec", "physical_occultation_verified"}
+                    or screen.get("physical_occultation_verified") is not False):
+                raise ValueError("invalid native solar screening")
+            if self._digest == _SCREEN_SCAN:
+                expected = "solar_projection_needs_review" if index == 261 else "unreviewed_no_solar_flag"
+                if (index >= 660 or screen.get("status") != expected or screen.get("scope") != "candidate_midpoint"
+                        or screen.get("evidence_sha256") != _SCREEN_EVIDENCE or type(screen.get("limb_guard_arcsec")) is not int
+                        or screen.get("limb_guard_arcsec") != 30):
+                    raise ValueError("invalid digest-bound solar screening")
+            elif (screen.get("status") != "unavailable" or screen.get("scope") is not None
+                  or screen.get("evidence_sha256") is not None or screen.get("limb_guard_arcsec") is not None):
+                raise ValueError("solar screening is unavailable for this scan")
         return result
 
     def close(self) -> None:

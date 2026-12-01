@@ -37,6 +37,9 @@ class TtNativeTests(unittest.TestCase):
                 path.write_bytes(b"changed")
                 result = report.between_tt_jd(2449000.0, 2449001.0, target_degrees=0)
                 self.assertEqual(len(result["candidates"]), 1)
+                self.assertEqual(result["candidates"][0]["candidate_index"], 0)
+                self.assertEqual(result["candidates"][0]["solar_screen"]["status"], "unavailable")
+                self.assertIsNone(result["candidates"][0]["solar_screen"]["evidence_sha256"])
                 self.assertEqual(result["time_scale"], "TT")
                 self.assertIs(result["coverage_certified"], False)
                 self.assertIs(result["accuracy_verified"], False)
@@ -48,6 +51,26 @@ class TtNativeTests(unittest.TestCase):
                 report.between_tt_jd(2449000.0, 2449001.0)
             with self.assertRaises(ValueError):
                 TtCandidateReport.open(path, expected_sha256=sha, allow_unreviewed=True)
+
+    def test_rejects_unbound_or_fabricated_screen(self):
+        sha = 'c' * 64
+        class Fake:
+            def between_tt_jd(self, *args):
+                return json.dumps({'sha256':sha,'time_scale':'TT','accuracy_verified':False,
+                    'coverage_certified':False,'safe_to_import':False,'file_use_not_independently_verified':True,
+                    'candidates':[{'candidate_index':0,'target_degrees':0,'start_jd_tt':2449000.0,
+                                   'end_jd_tt':2449000.000005,'solar_screen':screen}]})
+        reader=TtCandidateReport(Fake(),sha)
+        screen={'status':'unavailable','scope':None,'evidence_sha256':None,'limb_guard_arcsec':None,
+                'physical_occultation_verified':False}
+        self.assertEqual(reader.between_tt_jd(2449000,2449001)['candidates'][0]['solar_screen']['status'],'unavailable')
+        for field,value in [('status','unreviewed_no_solar_flag'),('scope','candidate_midpoint'),
+                            ('evidence_sha256','a'*64),('physical_occultation_verified',True)]:
+            old=screen[field];screen[field]=value
+            with self.subTest(field=field),self.assertRaises(ValueError):reader.between_tt_jd(2449000,2449001)
+            screen[field]=old
+        del screen['evidence_sha256']
+        with self.assertRaises(ValueError):reader.between_tt_jd(2449000,2449001)
 
 
 if __name__ == "__main__":
