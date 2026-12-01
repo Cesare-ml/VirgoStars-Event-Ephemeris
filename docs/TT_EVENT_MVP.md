@@ -145,6 +145,10 @@ candidato.
 Il calendario è gregoriano prolettico. L'anno astronomico 0000
 corrisponde all'1 a.C. e l'anno −5000 al 5001 a.C. Le date del catalogo sono in TT. La differenza fra
 TT e il tempo civile storico o futuro richiede un modello separato.
+Al JD zero il generatore interpola due campioni a un centesimo di
+secondo dai lati per evitare il valore lunare precedente restituito
+dalla cache Swiss. Il riuso dai vecchi checkpoint ricalcola l'anno −4713
+che contiene quel giorno.
 L'incertezza del modello lunare cresce allontanandosi dall'epoca delle
 osservazioni. [JPL DE440 e DE441](https://ssd.jpl.nasa.gov/doc/de440_de441.html)
 

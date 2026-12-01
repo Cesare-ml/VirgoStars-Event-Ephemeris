@@ -120,7 +120,7 @@ function swissProvider(swiss) {
   }
   const flags = swiss.SEFLG_JPLEPH | swiss.SEFLG_SPEED;
   const numericIds = SWISS_IDS.map(id => id ? swiss[id] : null);
-  return (jdTt, id) => {
+  const at = (jdTt, id) => {
     const result = swiss.swe_calc(jdTt, numericIds[id], flags);
     if (!result || result.error || result.rflag !== flags
         || ![result.longitude, result.longitudeSpeed, result.latitude, result.distance].every(Number.isFinite)
@@ -131,6 +131,20 @@ function swissProvider(swiss) {
     return {
       longitude_deg: result.longitude, latitude_deg: result.latitude,
       distance_au: result.distance, speed: result.longitudeSpeed,
+    };
+  };
+  return (jdTt, id) => {
+    if (jdTt !== 0) return at(jdTt, id);
+    // Swiss can reuse an unrelated lunar position at JD zero. Sample one
+    // stored tick on each side so the interpolated centre has no cache sentinel.
+    const before = at(-1 / DAY, id);
+    const after = at(1 / DAY, id);
+    const lon = before.longitude_deg + signedAngle(after.longitude_deg - before.longitude_deg) / 2;
+    return {
+      longitude_deg: lon < 0 ? lon + 360 : lon >= 360 ? lon - 360 : lon,
+      latitude_deg: (before.latitude_deg + after.latitude_deg) / 2,
+      distance_au: (before.distance_au + after.distance_au) / 2,
+      speed: (before.speed + after.speed) / 2,
     };
   };
 }

@@ -2603,3 +2603,13 @@ including epochs on both sides of Julian Date zero. All were within
 the original angular and timing limits. The Swiss development provider
 and independent DE441 reader both covered the ancient padding at
 year −5300.
+
+The raw aspect grids exposed four differences at one Moon–apsis
+crossing in year −4713. At JD zero, direct probes returned the Moon
+position from the preceding Swiss call. The development adapter now
+interpolates the two samples offset by one centisecond. The two
+corrected grids agree on all 1,961 records in that year. The independent
+DE441 reference confirms the crossing near JD −0.062214 TT, with a
+midpoint residual of 0.286 arcseconds. The authenticated migration
+recalculates only −4713 and reuses the surrounding annual payloads
+from the recognized previous sampler.
