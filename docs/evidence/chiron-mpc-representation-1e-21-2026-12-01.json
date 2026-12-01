@@ -1,0 +1,66 @@
+{
+  "accuracy_verified": false,
+  "adaptive_mode": 2,
+  "assist_version": "1.1.9",
+  "asteroid_sha256_observed": "919d612ce3c72a78fc7158f9120156542d0f21e6b8b052e4c1339c759747fd90",
+  "baseline": "CAR with all listed forces",
+  "baseline_forces": [
+    "ASTEROIDS",
+    "EARTH_HARMONICS",
+    "GR_EIH",
+    "NON_GRAVITATIONAL",
+    "PLANETS",
+    "SUN",
+    "SUN_HARMONICS"
+  ],
+  "coordinate": "heliocentric geometric ecliptic J2000, degrees and au; velocity au/day",
+  "coverage_certified": false,
+  "epochs": [
+    {
+      "jd_tt": 2461200.5,
+      "position_difference_au": 2.7176663196815983e-14,
+      "variant_minus_baseline_longitude_deg": -5.684341886080802e-14,
+      "velocity_difference_au_per_day": 6.477143921578973e-18
+    },
+    {
+      "jd_tt": 2451544.5,
+      "position_difference_au": 1.3787235691993559e-13,
+      "variant_minus_baseline_longitude_deg": -7.105427357601002e-13,
+      "velocity_difference_au_per_day": 6.73506005574161e-17
+    },
+    {
+      "jd_tt": 2341972.5,
+      "position_difference_au": 3.4555607247684842e-12,
+      "variant_minus_baseline_longitude_deg": 2.3504753698944114e-11,
+      "velocity_difference_au_per_day": 2.0647546166142293e-15
+    },
+    {
+      "jd_tt": 1967601.5,
+      "position_difference_au": 3.681790220391754e-07,
+      "variant_minus_baseline_longitude_deg": -1.2620739084923116e-06,
+      "velocity_difference_au_per_day": 9.863211353320644e-11
+    }
+  ],
+  "epsilon": "1e-21",
+  "erfa_version": "2.0.1.5",
+  "experiment": "representation",
+  "independent_simulations": true,
+  "kernel_sha256_observed": "476096486def4e41bfceb29aa27f50784da0bce318902bcf7b88caad058cd4da",
+  "kernel_use_not_independently_traced": true,
+  "kind": "MPC_CHIRON_INITIAL_REPRESENTATION_SENSITIVITY_NOT_VALIDATION",
+  "limitations": "Controlled local comparison with fixed checkpoints; not an event, independent orbit validation, or uncertainty bound.",
+  "mpc_sha256": "44ec8cf24ce859f812929843790b889ce1524c5189b1dbc3b54c75e29a95eed1",
+  "rebound_version": "4.4.11",
+  "safe_to_import": false,
+  "time_conversion": "geocentric ERFA dtdb approximation TT to TDB; historical validity not independently established",
+  "variant": "KEP with all listed forces",
+  "variant_forces": [
+    "ASTEROIDS",
+    "EARTH_HARMONICS",
+    "GR_EIH",
+    "NON_GRAVITATIONAL",
+    "PLANETS",
+    "SUN",
+    "SUN_HARMONICS"
+  ]
+}

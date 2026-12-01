@@ -2327,3 +2327,26 @@ passed. A wheel built from the source distribution and installed in a fresh
 virtual environment passed `python tools/validate_python_mvp.py` (71/71,
 no skips); validator tests passed 14/14. These checks do not certify scientific
 accuracy or completeness. No package or dataset was published.
+
+## 2026-12-01 — Controlled MPC initial-state and asteroid-force tests
+
+From main merge `e45bdbfdeb6e6702600a07e8a6179f48dc9156f8`, integrated
+the pinned MPC CAR and KEP representations as separate ASSIST/REBOUND
+simulations, with identical DE441 and force settings. In another experiment,
+both simulations start from CAR and only one disables asteroid perturbations.
+For each experiment both `1e-21` and `1e-25` epsilon settings were run at
+four TT checkpoints. At JD 1967601.5 TT the KEP-minus-CAR geometric
+heliocentric ecliptic J2000 longitude differences are −0.000001262° and
+−0.000000693°; without-minus-with asteroids the differences are +0.051434755°
+and +0.051438680°. These controlled tests do not explain or directly subtract
+from the earlier +5.67° ASSIST–Miriade astrometric comparison. They are not
+accuracy bounds or event validation. Input kernel use was not independently
+traced, ancient TT-to-TDB validity remains unreviewed, and two settings do not
+prove convergence. See [the detailed report](CHIRON_675_CONTROLLED_FORCE_TEST_2026-12-01.md).
+
+Four local comparisons produced pinned small project-generated summaries; a
+repeat of asteroid/1e-21 produced the same SHA-256 on this host. No
+third-party files or event datasets were copied. Windows offline
+`python tools/validate_rust.py` passed fmt, Clippy, workspace tests and release
+build. The existing Chiron 675 Python tests passed 12/12 and new synthetic and
+pinned-summary tests passed 3/3. No package or dataset was published.

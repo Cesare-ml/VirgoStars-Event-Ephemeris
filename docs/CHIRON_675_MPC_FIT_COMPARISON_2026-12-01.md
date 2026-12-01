@@ -1,5 +1,8 @@
 # Chiron in 0675: fitted-orbit and integrator comparison
 
+For subsequent same-integrator state and asteroid-force sensitivity tests,
+see [the controlled comparison](CHIRON_675_CONTROLLED_FORCE_TEST_2026-12-01.md).
+
 This is a research diagnostic, not validation of a historical orbit or event
 dataset. It follows the [675 boundary investigation](CHIRON_675_FIRST_DAYS_2026-12-01.md)
 and the [MPC fit replay](MPC_MIRIADE_CHIRON_COMPARISON_2026-11-30.md).
