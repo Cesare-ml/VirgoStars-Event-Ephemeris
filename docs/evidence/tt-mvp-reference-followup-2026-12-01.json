@@ -1,0 +1,137 @@
+{
+  "kind": "VSE_MVP_REFERENCE_FOLLOWUP",
+  "time_scale": "TT",
+  "event_manifest_sha256": "0d5b47e28c0f9b00617373449e0e4766de9c337199d3f9cac888e7f257626497",
+  "aspect_manifest_sha256": "128051a424024a4b6e65e93689ba1f043bf511a87e263bf12e964d7e970e923d",
+  "kernel_sha256": "476096486def4e41bfceb29aa27f50784da0bce318902bcf7b88caad058cd4da",
+  "lunar_reference_frame": "Vondrak equator and direct obliquity of date with IAU 2006/2000A nutation",
+  "original_event_reference_sha256": "602c1b1a7501a80adcde42673181abd197c7683a1b4dac1a8633c7490a3c1b82",
+  "corrected_events_sha256": "b838ebfed5266c731ab7afcd0d289b820564a2650d6082e1d49a417dc7d01e35",
+  "corrected_aspects_sha256": "9e294bdead3f8904d0919edf6664bb6d06e119248c792287c74b17b29beb11cd",
+  "event_samples": 485,
+  "aspect_samples": 3462,
+  "outside_limits": 0,
+  "solar_confirmed": 5,
+  "horizons_observer_response_sha256": {
+    "sun": "47cffd00a7f3cc80444c03f5198a763b798b55912b09dba8a04788650b2d989a",
+    "Uranus": "c55a1060f38e7baf9761150b85e4a03f6c428e7d8218e53eed9c4ce00cc20b13",
+    "Neptune": "42489f6be763321ef86b7f03f2844a24ee74ef6bfdd3388e9828d86933da549f",
+    "Venus": "2738f89d6bbf8c25cb95ca7b817a32069f34aede6be824efb423f8403cc658d1"
+  },
+  "node_ingress": {
+    "start_jd_tt": 1721371.7077253473,
+    "end_jd_tt": 1721371.7077329862,
+    "motion_after": "retrograde",
+    "north_boundary_degrees": 270,
+    "south_boundary_degrees": 90,
+    "pole_minus_direct_obliquity_arcsec": -0.20595052020145094,
+    "geometric_reception_state_control": [
+      {
+        "jd_tt": 1721371.7007847223,
+        "jd_tdb": 1721371.70078471,
+        "north_residual_arcsec": 2.2034652061620363,
+        "south_residual_arcsec": 2.2034652061620363
+      },
+      {
+        "jd_tt": 1721371.7077291668,
+        "jd_tdb": 1721371.70772916,
+        "north_residual_arcsec": -0.00452097674497054,
+        "south_residual_arcsec": -0.00452097674497054
+      },
+      {
+        "jd_tt": 1721371.7146736113,
+        "jd_tdb": 1721371.7146736,
+        "north_residual_arcsec": -2.217884432525352,
+        "south_residual_arcsec": -2.217884432525352
+      }
+    ],
+    "vectors_sha256": "811f481537c3751b1e1b195cad5462dcebb49ab2976315c59c09d50afbcbbf29"
+  },
+  "solar_reviews": [
+    {
+      "body": "Uranus",
+      "start_jd_tt": 1881935.4445799768,
+      "end_jd_tt": 1881935.4445875,
+      "phase": "D1",
+      "horizons_bracket_jd_tt": [
+        1881935.44452587,
+        1881935.44464161
+      ],
+      "horizons_residuals_arcsec": [
+        0.18432000000530024,
+        -0.0017999999954554369,
+        -0.18756000001758366
+      ],
+      "limb_clearance_arcsec": -46.39327283926384,
+      "center_behind_solar_disk": true
+    },
+    {
+      "body": "Neptune",
+      "start_jd_tt": 1881967.2188337962,
+      "end_jd_tt": 1881967.2188414352,
+      "phase": "D1",
+      "horizons_bracket_jd_tt": [
+        1881967.21877975,
+        1881967.21889549
+      ],
+      "horizons_residuals_arcsec": [
+        0.19259999992300436,
+        0.0,
+        -0.19224000004669506
+      ],
+      "limb_clearance_arcsec": -744.398370603709,
+      "center_behind_solar_disk": true
+    },
+    {
+      "body": "Uranus",
+      "start_jd_tt": 2460443.8851240743,
+      "end_jd_tt": 2460443.885131713,
+      "phase": "D1",
+      "horizons_bracket_jd_tt": [
+        2460443.88507002,
+        2460443.88518576
+      ],
+      "horizons_residuals_arcsec": [
+        0.1990799999475712,
+        0.009720000036850251,
+        -0.1792799999975614
+      ],
+      "limb_clearance_arcsec": 2.1165093923167384,
+      "center_behind_solar_disk": false
+    },
+    {
+      "body": "Venus",
+      "start_jd_tt": 2460466.1490247687,
+      "end_jd_tt": 2460466.1490324074,
+      "phase": "D1",
+      "horizons_bracket_jd_tt": [
+        2460466.14897072,
+        2460466.14908646
+      ],
+      "horizons_residuals_arcsec": [
+        -0.0557999999614367,
+        0.0007199999572549132,
+        0.05723999997826468
+      ],
+      "limb_clearance_arcsec": -732.9277389092606,
+      "center_behind_solar_disk": true
+    },
+    {
+      "body": "Uranus",
+      "start_jd_tt": 2524764.575446875,
+      "end_jd_tt": 2524764.575454514,
+      "phase": "D1",
+      "horizons_bracket_jd_tt": [
+        2524764.57539282,
+        2524764.57550856
+      ],
+      "horizons_residuals_arcsec": [
+        0.17604000008759613,
+        -0.010439999994105165,
+        -0.1969199999734883
+      ],
+      "limb_clearance_arcsec": -270.2294959206903,
+      "center_behind_solar_disk": true
+    }
+  ]
+}

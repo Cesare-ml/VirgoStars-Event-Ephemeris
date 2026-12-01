@@ -5,8 +5,8 @@ build-backend = "maturin"
 
 [project]
 name = "vs-event-ephemeris"
-version = "0.1.0"
-description = "Offline precomputed synod and event-ephemeris reader (experimental)"
+version = "1.0.0"
+description = "Offline precomputed VirgoStars event ephemeris and TT catalog reader"
 readme = "PYPI_README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
@@ -18,7 +18,7 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Rust",
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 5 - Production/Stable",
   "Operating System :: Microsoft :: Windows",
 ]
 

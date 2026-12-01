@@ -2,12 +2,25 @@
 
 The repository documents the offline TtEventDataset API and its linked aspect archive in the [TT event MVP](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/main/docs/TT_EVENT_MVP.md).
 
-Experimental, offline Node.js interface to the VirgoStars Rust VSEPH-P0
-reader. This package reads a caller-supplied archive of recorded events; it
-does not download or contain a dataset and does not calculate conjunctions,
-trines, or other new events. Coverage is unreviewed.
+The Windows x64 package for Node.js 20 or later includes the offline TT
+MVP for astronomical years 0000–2200. It reads precomputed brackets for
+aspects, sign ingresses, stations, lunar phases, synod phases and solar
+lunar-apsis conjunctions. The TT data carry review and coverage flags.
+The caller-supplied VSEPH-P0 reader remains available for recorded UTC
+events.
 
-The first native binary supports Windows x64 and Node.js 20 or later.
+~~~js
+const { TtEventDataset } = require('vs-event-ephemeris');
+const catalog = TtEventDataset.openBundled(
+  '0d5b47e28c0f9b00617373449e0e4766de9c337199d3f9cac888e7f257626497',
+  { allowUnreviewed: true }
+);
+const phases = catalog.betweenTtJd(2460310.5, 2460676.5, { family: 'lunar_phase' });
+catalog.close();
+~~~
+
+The TT data use CC BY 4.0 with VirgoStars attribution. The license file
+is provided at data/LICENSE-DATA.md.
 
 ```js
 const { VirgoStarsEvents } = require('vs-event-ephemeris');

@@ -1,20 +1,16 @@
 # VirgoStars Event Ephemeris
 
-The experimental Python reader is published as [`vs-event-ephemeris` 0.1.0](https://pypi.org/project/vs-event-ephemeris/0.1.0/);
-the Python import remains `virgostars_events`. The experimental Node binding uses the same
-distribution name, `vs-event-ephemeris`; its first tested native target is
-Windows x64. Check the registry for actual version availability.
-These names do not imply package availability or scientific certification.
-Modification (2026-11-28): document the requested distribution names.
-The Python interface is an experimental reader of a caller-supplied VSEPH-P0
-archive; it does not contain event data or calculate aspects. The focused
-[package description](PYPI_README.md) supersedes historical release statements
-below when assessing the current Python interface.
-The [Node binding](bindings/event-node/README.md) exposes the same Rust P0
-reader with POSIX UTC microsecond bigint input and decimal-string timestamps.
-The Python package includes third-party Rust dependency notices generated from
-the locked Windows x64, Linux x64, macOS x64 and macOS arm64 dependency graphs;
-other distribution targets require separate notice and build verification.
+**Version 1.0.0** provides the offline TT MVP for astronomical years
+0000–2200. The Windows x64 wheel and npm package include the aspect and
+event catalogs. The Python import remains virgostars_events. See the
+[Python package description](PYPI_README.md), [Node usage](bindings/event-node/README.md)
+and [dataset license](LICENSE-DATA.md). Follow the
+[technical review](docs/TT_MVP_REFERENCE_FOLLOWUP_2026-12-01.md) for the numerical
+scope and coverage flags.
+
+The prior Python 0.1.0 release provided the VSEPH-P0 archive reader.
+Both interfaces use the shared Rust reader. The Python dependency notices
+document the supported target graphs.
 
 The [aspect dataset MVP runbook](docs/ASPECT_MVP_RUNBOOK.md) provides one
 resumable Windows command for the 0000–2200 TT scans of the five major aspects
@@ -169,7 +165,7 @@ A major goal is **behavioral parity** with the astronomical queries actually use
 
 ## Ownership, license and attribution
 
-The project maintainer states that the source dataset is **entirely their original work generated using their own algorithms**. This is a recorded authorship statement, not an independent audit. **No dataset files have been published here and no dataset redistribution license has yet been selected**; the source-code license must not be presumed to license later binary datasets. Document the exact dataset license before the first data release.
+The project maintainer states that the source dataset is **entirely their original work generated using their own algorithms**. This is a recorded authorship statement, not an independent audit. The generated TT MVP has the separate terms in LICENSE-DATA.md. This choice applies to the two listed manifests.
 
 The **original source code** is licensed under [CPAL-1.0](LICENSE), following [VirgoStars-Ephemeris](https://github.com/Cesare-ml/VirgoStars-Ephemeris): completed Exhibits A/B include the original developer's attribution:
  

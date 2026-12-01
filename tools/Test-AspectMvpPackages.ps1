@@ -59,6 +59,13 @@ if ($EventDataset) {
         '--dataset', $EventDataset, '--sha256', $EventManifestSha256,
         '--aspects-sha256', $ManifestSha256, '--stage-to', $eventPath, '--report', $eventAudit)
     $eventAuditSha = (Get-FileHash -LiteralPath $eventAudit -Algorithm SHA256).Hash.ToLowerInvariant()
+    $releaseEvidencePath = Join-Path $PSScriptRoot '..\docs\evidence\tt-mvp-reference-followup-2026-12-01.json'
+    $releaseEvidence = Get-Content -LiteralPath $releaseEvidencePath -Raw | ConvertFrom-Json
+    if ($EventManifestSha256 -eq $releaseEvidence.event_manifest_sha256 -and
+        $ManifestSha256 -eq $releaseEvidence.aspect_manifest_sha256) {
+        $licensePath = Join-Path $PSScriptRoot '..\LICENSE-DATA.md'
+        Copy-Item -LiteralPath $licensePath -Destination (Split-Path $dataPath -Parent)
+    }
 }
 
 Invoke-Checked 'node' @((Join-Path $nodeSource 'assemble-package.mjs'), $nodeOutput)
@@ -66,6 +73,7 @@ $npmData = (New-Item -ItemType Directory -Path (Join-Path $nodeOutput 'data')).F
 Copy-Item -LiteralPath $dataPath -Destination $npmData -Recurse
 if ($EventDataset) {
     Copy-Item -LiteralPath $eventPath -Destination $npmData -Recurse
+    if ($licensePath) { Copy-Item -LiteralPath $licensePath -Destination $npmData }
 }
 Invoke-Checked $pythonCommand @('-m', 'wheel', 'pack', $unpackedRoots[0].FullName, '--dest-dir', $pythonDist)
 Invoke-Checked 'npm.cmd' @('pack', $nodeOutput, '--offline', '--pack-destination', $npmDist)

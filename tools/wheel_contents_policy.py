@@ -3,32 +3,33 @@
 # Powered by VirgoStars — https://www.virgostars.it/
 # Modification (2026-11-28): check original ZIP names before host normalization.
 # Modification (2026-11-28): require packaged Rust dependency notices.
-"""Fail-closed offline check of prebuilt M0 wheel ZIP contents.
-
-The event dataset is deliberately NOT distributed inside the Python wheel.
-This is a packaging safety check, not scientific or legal certification.
-"""
+"""Check ZIP safety and authenticate the approved TT MVP wheel assets."""
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 import re
 import stat
 import unicodedata
 import zipfile
 
+from audit_event_mvp_holdouts import ASPECTS_SHA, EVENTS_SHA
 from wheel_identity import validate_wheel_identity
 
 # These are all source/archive formats used by the project's owner dataset.
 # A compressed archive with an unrelated extension cannot be classified by
 # filename alone; a packaging review is still mandatory before any release.
 DATA_SUFFIXES = (
-    ".csv", ".vseph", ".vseph-p0", ".p0", ".vsa", ".sqlite", ".sqlite3", ".db",
+    ".csv", ".vseph", ".vseph-p0", ".p0", ".vsa", ".vst", ".sqlite", ".sqlite3", ".db",
     ".csv.gz", ".csv.zst", ".p0.gz", ".p0.zst", ".vseph-p0.gz",
     ".vseph-p0.zst", ".vsa.gz", ".vsa.zst", ".sqlite.gz", ".sqlite3.zst", ".db.gz",
 )
 P0_MAGIC = b"VSEPH-P0"
 COMPACT_MAGICS = (b"VSE-AS01", b"VSE-AS02")
 MAX_MEMBERS = 4096
+MAX_TT_MEMBERS = 2 * 2201 + 8
+TT_PREFIX = "virgostars_events/data/"
 MAX_EXPANSION_RATIO = 1000
 MAX_UNCOMPRESSED_MEMBER = 64 * 1024 * 1024
 MAX_UNCOMPRESSED_TOTAL = 128 * 1024 * 1024
@@ -52,8 +53,42 @@ def unsafe_windows_component(part: str) -> bool:
     )
 
 
+def validate_tt_assets(archive: zipfile.ZipFile, names: set[str]) -> None:
+    if not names:
+        return
+    expected = {}
+
+    def read_bound(name: str, expected_hash: str | None = None) -> bytes:
+        if name not in names or not 0 < archive.getinfo(name).file_size <= 512 * 1024:
+            raise ValueError(f"missing or oversized TT release asset: {name!r}")
+        data = archive.read(name)
+        if expected_hash is not None and hashlib.sha256(data).hexdigest() != expected_hash:
+            raise ValueError(f"unapproved TT release asset SHA-256: {name!r}")
+        return data
+
+    aspect_root = TT_PREFIX + "aspect-mvp/"
+    event_root = TT_PREFIX + "event-mvp/"
+    aspect_manifest = aspect_root + "manifest.json"
+    event_manifest = event_root + "manifest.json"
+    aspects = json.loads(read_bound(aspect_manifest, ASPECTS_SHA))
+    events = json.loads(read_bound(event_manifest, EVENTS_SHA))
+    expected[aspect_root + "run.json"] = aspects["run_sha256"]
+    expected.update({aspect_root + f"{part['year']:04d}.vst": part["sha256"]
+                     for part in aspects["years"]})
+    expected.update({event_root + f"{part['year']:04d}.json.gz": part["sha256"]
+                     for part in events["years"]})
+    license_name = TT_PREFIX + "LICENSE-DATA.md"
+    if names != expected.keys() | {aspect_manifest, event_manifest, license_name}:
+        raise ValueError("unexpected TT release asset set")
+    license_file = Path(__file__).resolve().parents[1] / "LICENSE-DATA.md"
+    if read_bound(license_name) != license_file.read_bytes():
+        raise ValueError("TT release dataset license differs from the reviewed source")
+    for name, sha256 in expected.items():
+        read_bound(name, sha256)
+
+
 def inspect_wheel_contents(wheel: Path) -> None:
-    """Reject malformed/unsafe ZIP members and accidental scientific datasets.
+    """Reject unsafe ZIP members and data outside the approved snapshot.
 
     Do this before running pip, and never extract an untrusted wheel directly.
     """
@@ -70,8 +105,10 @@ def inspect_wheel_contents(wheel: Path) -> None:
             portable_directories: set[str] = set()
             total = 0
             infos = archive.infolist()
-            if len(infos) > MAX_MEMBERS:
+            tt_members = sum(info.filename.startswith(TT_PREFIX) for info in infos)
+            if tt_members > MAX_TT_MEMBERS or len(infos) - tt_members > MAX_MEMBERS:
                 raise ValueError("wheel contains too many ZIP members")
+            tt_files = set()
             for info in infos:
                 name = info.filename
                 parts = name.split("/")
@@ -128,6 +165,9 @@ def inspect_wheel_contents(wheel: Path) -> None:
                     raise ValueError("wheel uncompressed size exceeds the safe limit")
                 if not info.is_dir():
                     names.add(name)
+                    if name.startswith(TT_PREFIX):
+                        tt_files.add(name)
+                        continue
                     lower = name.lower()
                     if (any(part.lower() in {"dataset", "datasets"} for part in parts[:-1])
                             or lower.endswith(DATA_SUFFIXES)):
@@ -142,6 +182,7 @@ def inspect_wheel_contents(wheel: Path) -> None:
                         if magic in COMPACT_MAGICS:
                             raise ValueError(f"wheel contains renamed compact aspect data: {name!r}")
 
+            validate_tt_assets(archive, tt_files)
             dist_info = {name.split("/", 1)[0] for name in names if ".dist-info/" in name}
             if len(dist_info) != 1:
                 raise ValueError("wheel must contain exactly one .dist-info directory")

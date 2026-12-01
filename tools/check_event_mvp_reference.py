@@ -10,7 +10,7 @@ from pathlib import Path
 import subprocess
 
 from assemble_event_mvp import APSIS, FAMILIES, INGRESS, LUNAR, STATION, SYNOD
-from check_aspect_mvp_reference import SECONDS, lunar_points, measure, tdb
+from check_aspect_mvp_reference import LUNAR_FRAME, SECONDS, lunar_points, measure, tdb
 from run_aspect_mvp import digest, write_json
 from verify_aspect_mvp_dataset import BODIES, STATUS, parsed, pinned
 from verify_event_mvp_packages import catalog, project, read_year
@@ -178,6 +178,7 @@ def main():
         "manifest_sha256": args.sha256, "kernel_sha256": kernel_sha,
         "reference_module_sha256": result["module_sha256"], "reference_native_sha256": result["native_sha256"],
         "erfa_version": erfa.__version__, "sample_count": len(rows), "outside_limits": outside,
+        "lunar_reference_frame": LUNAR_FRAME,
         "solar_review": solar, "usno": usno, "samples": rows,
     }
     write_json(args.report, report)

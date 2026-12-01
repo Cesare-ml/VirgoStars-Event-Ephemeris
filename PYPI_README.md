@@ -1,12 +1,31 @@
 # vs-event-ephemeris
 
-An **experimental**, offline Python interface to the VirgoStars Rust
-VSEPH-P0 event archive reader. It reads recorded synod anchors, stored phase
-thresholds, and the previous recorded new moon from an archive supplied by the
-caller. It does not calculate new events.
+Offline VirgoStars event ephemeris for Python. The Windows x64 wheel for
+version 1.0.0 includes the precomputed TT MVP for astronomical years
+0000–2200. It contains 4,407,492 aspects and 1,167,911 sign ingresses,
+stations, lunar phases, synod phases and solar lunar-apsis conjunctions.
+
+Use the catalog with Julian Date TT bounds and the published event
+manifest digest. The Rust reader also supports caller-supplied VSEPH-P0
+archives with the recorded UTC synod API.
 
 ```console
-pip install vs-event-ephemeris
+pip install vs-event-ephemeris==1.0.0
+```
+
+```python
+from virgostars_events import TtEventDataset
+
+with TtEventDataset.open_bundled(
+    expected_sha256="0d5b47e28c0f9b00617373449e0e4766de9c337199d3f9cac888e7f257626497",
+    allow_unreviewed=True,
+) as catalog:
+    phases = catalog.between_tt_jd(2460310.5, 2460676.5, family="lunar_phase")
+    with catalog.open_aspects() as aspects:
+        conjunctions = aspects.between_tt_jd(
+            2460310.5, 2460676.5, body_a="Sun", body_b="osc. Apogee", target_degrees=0
+        )
+
 ```
 
 ```python
@@ -19,10 +38,9 @@ with VirgoStarsEvents.open("events.p0", expected_sha256="<64 hex digits>") as ev
 ```
 
 The instant must include an explicit UTC offset. The returned times are UTC
-ISO-8601 strings with microsecond precision and recorded source thresholds; coverage is explicitly marked
-unreviewed. Missing events and phases remain unknown. This package does not
-include, download, or certify a dataset and does not find conjunctions,
-trines, or other newly calculated aspects.
+ISO-8601 strings with microsecond precision and recorded source thresholds.
+Missing events and phases remain unknown. The TT catalog is an offline
+numerical model with explicit review and coverage flags.
 
 In this source checkout and locally built candidates, `TtCandidateReport` reads
 a caller-supplied Uranus–Neptune, Uranus–Pluto
@@ -60,11 +78,10 @@ The published native wheel is for 64-bit Windows and Python 3.10 or newer;
 other platforms may build from source with a supported Rust toolchain and
 build dependencies. Only the Windows wheel was verified for this release.
 
-The source checkout also supplies `TtAspectDataset` for generated VSE-TT01
-aspect files. `TtAspectDataset.open(directory, expected_sha256=...,
-allow_unreviewed=True)` opens the local dataset. Local integration bundles
-can include those same files and open them with `open_bundled`. The current
-published 0.1.0 wheel predates this API. See the [generation and validation guide](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/main/docs/ASPECT_MVP_RUNBOOK.md).
+Local catalog files can be opened by path and SHA-256, including when
+using a source build. The two bundled catalogs use CC BY 4.0 with
+attribution to VirgoStars. See the [TT catalog guide](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/main/docs/TT_EVENT_MVP.md)
+and [dataset license](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/main/LICENSE-DATA.md).
 
 Source and issue tracker: <https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris>.
 The code is licensed under CPAL-1.0; see the bundled LICENSE, NOTICE, and Rust
