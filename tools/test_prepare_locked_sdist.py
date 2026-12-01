@@ -84,6 +84,25 @@ class PrepareLockedSdistTests(unittest.TestCase):
                     subject.prepare(source, root / 'output' / source.name)
                 runner.assert_not_called()
 
+    def test_rejects_missing_declared_license_before_cargo_runs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "Cargo.lock").write_bytes(LOCK)
+            (root / "NOTICE").write_bytes(b"notice")
+            notice = root / "python/virgostars_events/_licenses/THIRD_PARTY_RUST.txt"
+            notice.parent.mkdir(parents=True)
+            notice.write_bytes(b"dependency notices")
+            source = root / f"{NAME}.tar.gz"
+            with tarfile.open(source, "w:gz") as archive:
+                metadata = b"Metadata-Version: 2.4\nLicense-File: LICENSE-DATA.md\n\n"
+                member = tarfile.TarInfo(f"{NAME}/PKG-INFO")
+                member.size = len(metadata)
+                archive.addfile(member, io.BytesIO(metadata))
+            with patch.object(subject, "ROOT", root), patch.object(subject.subprocess, "run") as cargo:
+                with self.assertRaisesRegex(ValueError, "missing declared license file: LICENSE-DATA.md"):
+                    subject.prepare(source, root / "output" / source.name)
+                cargo.assert_not_called()
+
     def test_rejects_missing_or_changed_project_notice(self):
         for included in (None, b'changed'):
             with self.subTest(included=included), tempfile.TemporaryDirectory() as folder:

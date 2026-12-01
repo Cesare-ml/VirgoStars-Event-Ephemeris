@@ -13,6 +13,7 @@ Python 3.12+ is required for the standard-library safe tar extraction filter.
 from __future__ import annotations
 
 import copy
+from email.parser import BytesParser
 import gzip
 import io
 from pathlib import Path, PurePosixPath
@@ -85,6 +86,16 @@ def prepare(source: Path, output: Path) -> None:
             lower = item.name.lower()
             if lower.endswith((".csv", ".p0", ".vseph", ".bsp", ".eph", ".sqlite", ".db")):
                 raise ValueError("scientific data must not be bundled in the event sdist")
+        metadata_name = f"{root_name}/PKG-INFO"
+        if metadata_name in names:
+            metadata = archive.getmember(metadata_name)
+            if not metadata.isfile() or not 0 < metadata.size <= 512 * 1024:
+                raise ValueError("invalid sdist package metadata")
+            headers = BytesParser().parsebytes(archive.extractfile(metadata).read(), headersonly=True)
+            for license_name in headers.get_all("License-File", []):
+                path = f"{root_name}/{license_name}"
+                if path not in names or not archive.getmember(path).isfile():
+                    raise ValueError(f"sdist is missing declared license file: {license_name}")
         if lock_name not in names or notice_name not in names or project_notice_name not in names:
             raise ValueError("sdist lacks its workspace lockfile or required notices")
         if archive.extractfile(lock_name).read() != original:

@@ -32,6 +32,7 @@ module-name = "virgostars_events._native"
 bindings = "pyo3"
 include = [
   { path = "NOTICE", format = "sdist" },
+  { path = "LICENSE-DATA.md", format = "sdist" },
   { path = "crates/events-rust/data/outer-tt-solar-screen.json", format = "sdist" },
   { path = "crates/events-rust/data/outer-tt-uranus-pluto-solar-screen.json", format = "sdist" },
   { path = "crates/events-rust/data/outer-tt-neptune-pluto-solar-screen.json", format = "sdist" },
