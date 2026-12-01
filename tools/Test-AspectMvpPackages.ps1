@@ -8,6 +8,8 @@ param(
     [Parameter(Mandatory)][string]$OutputDirectory,
     [string]$Python = 'python',
     [string]$NodeBinding = (Join-Path $PSScriptRoot '..\bindings\event-node'),
+    [string]$EventDataset,
+    [string]$EventManifestSha256,
     [switch]$AllowPartial
 )
 
@@ -19,6 +21,9 @@ function Invoke-Checked {
     if ($LASTEXITCODE -ne 0) { throw "$Program exited with code $LASTEXITCODE" }
 }
 
+if ([bool]$EventDataset -ne [bool]$EventManifestSha256) {
+    throw 'Provide both EventDataset and EventManifestSha256'
+}
 $datasetPath = (Resolve-Path -LiteralPath $Dataset).Path
 $wheelPath = (Resolve-Path -LiteralPath $Wheel).Path
 $nodeSource = (Resolve-Path -LiteralPath $NodeBinding).Path
@@ -47,10 +52,21 @@ $auditArgs = @((Join-Path $PSScriptRoot 'verify_aspect_mvp_dataset.py'),
 if ($AllowPartial) { $auditArgs += '--allow-partial' }
 Invoke-Checked $pythonCommand $auditArgs
 $auditSha = (Get-FileHash -LiteralPath $audit -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($EventDataset) {
+    $eventPath = Join-Path (Split-Path $dataPath -Parent) 'event-mvp'
+    $eventAudit = Join-Path $work 'event-integration-audit.json'
+    Invoke-Checked $pythonCommand @((Join-Path $PSScriptRoot 'verify_event_mvp_packages.py'), 'stage',
+        '--dataset', $EventDataset, '--sha256', $EventManifestSha256,
+        '--aspects-sha256', $ManifestSha256, '--stage-to', $eventPath, '--report', $eventAudit)
+    $eventAuditSha = (Get-FileHash -LiteralPath $eventAudit -Algorithm SHA256).Hash.ToLowerInvariant()
+}
 
 Invoke-Checked 'node' @((Join-Path $nodeSource 'assemble-package.mjs'), $nodeOutput)
 $npmData = (New-Item -ItemType Directory -Path (Join-Path $nodeOutput 'data')).FullName
 Copy-Item -LiteralPath $dataPath -Destination $npmData -Recurse
+if ($EventDataset) {
+    Copy-Item -LiteralPath $eventPath -Destination $npmData -Recurse
+}
 Invoke-Checked $pythonCommand @('-m', 'wheel', 'pack', $unpackedRoots[0].FullName, '--dest-dir', $pythonDist)
 Invoke-Checked 'npm.cmd' @('pack', $nodeOutput, '--offline', '--pack-destination', $npmDist)
 
@@ -63,12 +79,19 @@ $consumerPython = Join-Path $venv 'Scripts\python.exe'
 Invoke-Checked $consumerPython @('-m', 'pip', 'install', '--no-index', '--no-deps', $wheelOut[0].FullName)
 Invoke-Checked $consumerPython @((Join-Path $PSScriptRoot 'verify_installed_aspect_mvp.py'),
     '--audit', $audit, '--audit-sha256', $auditSha)
+if ($EventDataset) {
+    Invoke-Checked $consumerPython @((Join-Path $PSScriptRoot 'verify_event_mvp_packages.py'), 'wheel',
+        '--audit', $eventAudit, '--audit-sha256', $eventAuditSha)
+}
 
 $consumer = (New-Item -ItemType Directory -Path (Join-Path $work 'npm-consumer')).FullName
 Push-Location -LiteralPath $consumer
 try {
     Invoke-Checked 'npm.cmd' @('install', '--offline', '--no-audit', '--no-fund', '--ignore-scripts', $npmOut[0].FullName)
     Invoke-Checked 'node' @((Join-Path $PSScriptRoot 'verify_installed_aspect_mvp.cjs'), $consumer, $audit, $auditSha)
+    if ($EventDataset) {
+        Invoke-Checked 'node' @((Join-Path $PSScriptRoot 'verify_installed_event_mvp.cjs'), $consumer, $eventAudit, $eventAuditSha)
+    }
 } finally {
     Pop-Location
 }

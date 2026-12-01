@@ -1,5 +1,7 @@
 # Dataset MVP degli aspetti in TT
 
+Ingressi, stazioni, fasi e serie di Luna Nera sono documentati nel [catalogo TT degli eventi](TT_EVENT_MVP.md).
+
 Il generatore calcola congiunzioni, sestili, quadrature, trigoni e opposizioni
 per gli anni astronomici **0000–2200 inclusi**. L'anno 0000 corrisponde
 all'1 a.C. Il perimetro comprende Sole, Luna, Mercurio, Venere, Marte, Giove,

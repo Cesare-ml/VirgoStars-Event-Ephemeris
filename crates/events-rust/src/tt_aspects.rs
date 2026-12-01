@@ -128,14 +128,14 @@ pub fn january1(year: u16) -> f64 {
     1_721_059.5 + f64::from(365 * year + year.div_ceil(4) - year.div_ceil(100) + year.div_ceil(400))
 }
 
-fn is_sha(value: &str) -> bool {
+pub(super) fn is_sha(value: &str) -> bool {
     value.len() == 64
         && value
             .bytes()
             .all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f'))
 }
 
-fn read_pinned(path: &Path, digest: &str, max: usize) -> Result<Vec<u8>, String> {
+pub(super) fn read_pinned(path: &Path, digest: &str, max: usize) -> Result<Vec<u8>, String> {
     if !is_sha(digest) {
         return Err("expected lowercase SHA-256".into());
     }

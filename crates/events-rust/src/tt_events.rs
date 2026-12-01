@@ -1,0 +1,409 @@
+/*
+ * SPDX-License-Identifier: CPAL-1.0
+ * Copyright (c) 2026 Cesare-ml. Powered by VirgoStars; see LICENSE and NOTICE.
+ */
+//! Offline VSE-TE01 TT event reader. Positions and events are computed by
+//! development tools. Runtime access authenticates the manifest and shards.
+
+use crate::tt_aspects::{is_sha, january1, read_pinned, TtAspectDataset, BODIES};
+use flate2::bufread::GzDecoder;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use std::str::FromStr;
+
+const FORMAT: &str = "VSE-TE01";
+const DAY: i64 = 8_640_000;
+const ORIGIN: f64 = 1_721_059.5;
+const MAX_BYTES: usize = 512 * 1024;
+const MAX_ROWS: usize = 10_000;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+#[repr(u8)]
+pub enum TtEventFamily {
+    Ingress,
+    Station,
+    LunarPhase,
+    SynodPhase,
+    ApsisConjunction,
+}
+
+impl FromStr for TtEventFamily {
+    type Err = String;
+
+    fn from_str(value: &str) -> Result<Self, String> {
+        match value {
+            "ingress" => Ok(Self::Ingress),
+            "station" => Ok(Self::Station),
+            "lunar_phase" => Ok(Self::LunarPhase),
+            "synod_phase" => Ok(Self::SynodPhase),
+            "apsis_conjunction" => Ok(Self::ApsisConjunction),
+            _ => Err("unknown TT event family".into()),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(tag = "family", rename_all = "snake_case")]
+pub enum TtEventDetails {
+    Ingress {
+        sign_index: u8,
+        motion_after: &'static str,
+    },
+    Station {
+        motion_after: &'static str,
+    },
+    LunarPhase {
+        phase: &'static str,
+        elongation_degrees: u16,
+        cycle_stage: &'static str,
+    },
+    SynodPhase {
+        phase: &'static str,
+    },
+    ApsisConjunction {
+        series_start_jd_tt: f64,
+        series_index: u8,
+        series_size: u8,
+    },
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct TtEvent {
+    pub body: &'static str,
+    pub start_jd_tt: f64,
+    pub end_jd_tt: f64,
+    #[serde(flatten)]
+    pub details: TtEventDetails,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Manifest {
+    format: String,
+    time_scale: String,
+    start_year: u16,
+    end_year: u16,
+    accuracy_verified: bool,
+    coverage_certified: bool,
+    safe_to_import: bool,
+    aspects_sha256: String,
+    event_grid_sha256: Vec<String>,
+    provider: Value,
+    years: Vec<Shard>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Shard {
+    year: u16,
+    sha256: String,
+    count: usize,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Year {
+    year: u16,
+    rows: Vec<Vec<i64>>,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct SeriesMember {
+    first: i64,
+    index: u8,
+    size: u8,
+}
+
+#[derive(Debug)]
+struct Row {
+    start: u32,
+    width: u8,
+    body: u8,
+    family: TtEventFamily,
+    code: u8,
+    series: Option<SeriesMember>,
+}
+
+impl Row {
+    fn parse(raw: &[i64], origin: f64, next: f64) -> Result<Self, String> {
+        let [start, width, body, family, code, series @ ..] = raw else {
+            return Err("short TT event row".into());
+        };
+        let limit = ((next - origin) as i64) * DAY;
+        if !(0..limit).contains(start)
+            || !(0..=100).contains(width)
+            || start + width > limit
+            || !(0..BODIES.len() as i64).contains(body)
+        {
+            return Err("invalid TT event bracket or body".into());
+        }
+        let family = match (family, body, code) {
+            (0, _, 0..=23) => TtEventFamily::Ingress,
+            (1, _, 0..=1) => TtEventFamily::Station,
+            (2, 1, 0..=3) => TtEventFamily::LunarPhase,
+            (3, 2..=9, 0..=3) | (3, 10..=11, 0) => TtEventFamily::SynodPhase,
+            (4, 12..=13, 0) => TtEventFamily::ApsisConjunction,
+            _ => return Err("invalid TT event family or code".into()),
+        };
+        let absolute = ((origin - ORIGIN) as i64) * DAY + start;
+        let series = match (family, series) {
+            (TtEventFamily::ApsisConjunction, [first, index, size])
+                if (-1096 * DAY..=absolute).contains(first)
+                    && (1..=100).contains(size)
+                    && (1..=*size).contains(index)
+                    && (*index == 1) == (*first == absolute) =>
+            {
+                Some(SeriesMember {
+                    first: *first,
+                    index: *index as u8,
+                    size: *size as u8,
+                })
+            }
+            (TtEventFamily::ApsisConjunction, _) => return Err("invalid TT apsis series".into()),
+            (_, []) => None,
+            _ => return Err("unexpected TT event row metadata".into()),
+        };
+        Ok(Self {
+            start: *start as u32,
+            width: *width as u8,
+            body: *body as u8,
+            family,
+            code: *code as u8,
+            series,
+        })
+    }
+
+    fn key(&self) -> (u32, u8, u8, u8, u8) {
+        (
+            self.start,
+            self.body,
+            self.family as u8,
+            self.code,
+            self.width,
+        )
+    }
+
+    fn event(&self, origin: f64) -> TtEvent {
+        const DIRECTION: [&str; 2] = ["direct", "retrograde"];
+        let code = usize::from(self.code);
+        let details = match self.family {
+            TtEventFamily::Ingress => TtEventDetails::Ingress {
+                sign_index: self.code % 12,
+                motion_after: DIRECTION[code / 12],
+            },
+            TtEventFamily::Station => TtEventDetails::Station {
+                motion_after: DIRECTION[code],
+            },
+            TtEventFamily::LunarPhase => TtEventDetails::LunarPhase {
+                phase: ["new_moon", "first_quarter", "full_moon", "last_quarter"][code],
+                elongation_degrees: [0, 90, 180, 270][code],
+                cycle_stage: ["CRESC1", "CRESC2", "CAL1", "CAL2"][code],
+            },
+            TtEventFamily::SynodPhase => TtEventDetails::SynodPhase {
+                phase: ["D1", "R2", "R3", "D4"][code],
+            },
+            TtEventFamily::ApsisConjunction => {
+                let series = self.series.expect("validated apsis series");
+                TtEventDetails::ApsisConjunction {
+                    series_start_jd_tt: ORIGIN + series.first as f64 / DAY as f64,
+                    series_index: series.index,
+                    series_size: series.size,
+                }
+            }
+        };
+        TtEvent {
+            body: BODIES[usize::from(self.body)],
+            start_jd_tt: origin + f64::from(self.start) / DAY as f64,
+            end_jd_tt: origin + (f64::from(self.start) + f64::from(self.width)) / DAY as f64,
+            details,
+        }
+    }
+}
+
+/// A pinned VSE-TE01 event catalog with a reference to its VSE-TT01 aspects.
+pub struct TtEventDataset {
+    directory: PathBuf,
+    sha256: String,
+    manifest: Manifest,
+}
+
+impl TtEventDataset {
+    pub fn open(
+        path: impl AsRef<Path>,
+        expected_sha256: &str,
+        allow_unreviewed: bool,
+    ) -> Result<Self, String> {
+        if !allow_unreviewed {
+            return Err("explicit consent to unreviewed candidate data is required".into());
+        }
+        let directory = path
+            .as_ref()
+            .canonicalize()
+            .map_err(|error| error.to_string())?;
+        let bytes = read_pinned(&directory.join("manifest.json"), expected_sha256, MAX_BYTES)?;
+        let manifest: Manifest =
+            serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
+        let provider = &manifest.provider;
+        if manifest.format != FORMAT
+            || manifest.time_scale != "TT"
+            || manifest.start_year > manifest.end_year
+            || manifest.end_year > 2200
+            || manifest.accuracy_verified
+            || manifest.coverage_certified
+            || manifest.safe_to_import
+            || !is_sha(&manifest.aspects_sha256)
+            || !manifest.event_grid_sha256.iter().all(|sha| is_sha(sha))
+            || !(2..=4).contains(&manifest.event_grid_sha256.len())
+            || manifest.event_grid_sha256.iter().enumerate().any(|(i, hash)| manifest.event_grid_sha256[..i].contains(hash))
+            || provider["engine"] != "Swiss Ephemeris"
+            || provider["kernel_use_independently_traced"] != false
+            || provider["frame"] != "Swiss apparent geocentric ecliptic of date for physical bodies; Swiss osculating lunar points"
+            || ["kernel_sha256", "addon_sha256", "wrapper_sha256"].iter()
+                .any(|key| !provider[key].as_str().is_some_and(is_sha))
+            || manifest.years.iter().map(|shard| shard.year).ne(manifest.start_year..=manifest.end_year)
+            || manifest.years.iter().any(|shard| !is_sha(&shard.sha256) || !(1..=MAX_ROWS).contains(&shard.count))
+        {
+            return Err("invalid TT event catalog provenance or coverage".into());
+        }
+        Ok(Self {
+            directory,
+            sha256: expected_sha256.into(),
+            manifest,
+        })
+    }
+
+    pub fn aspects_sha256(&self) -> &str {
+        &self.manifest.aspects_sha256
+    }
+
+    pub fn open_aspects(&self, directory: impl AsRef<Path>) -> Result<TtAspectDataset, String> {
+        TtAspectDataset::open(directory, self.aspects_sha256(), true)
+    }
+
+    fn rows(&self, part: &Shard) -> Result<Vec<Row>, String> {
+        let file = self.directory.join(format!("{:04}.json.gz", part.year));
+        let bytes = read_pinned(&file, &part.sha256, MAX_BYTES)?;
+        let mut decoder = GzDecoder::new(bytes.as_slice());
+        let mut decoded = Vec::new();
+        (&mut decoder)
+            .take((MAX_BYTES + 1) as u64)
+            .read_to_end(&mut decoded)
+            .map_err(|error| error.to_string())?;
+        if decoded.len() > MAX_BYTES || !decoder.into_inner().is_empty() {
+            return Err("invalid TT event shard gzip bounds".into());
+        }
+        let year: Year = serde_json::from_slice(&decoded).map_err(|error| error.to_string())?;
+        if year.year != part.year || year.rows.len() != part.count {
+            return Err("TT event shard identity or count mismatch".into());
+        }
+        let origin = january1(part.year);
+        let next = january1(part.year + 1);
+        let rows: Vec<Row> = year
+            .rows
+            .iter()
+            .map(|row| Row::parse(row, origin, next))
+            .collect::<Result<_, _>>()?;
+        if rows.windows(2).any(|pair| pair[0].key() >= pair[1].key()) {
+            return Err("unsorted or duplicate TT event rows".into());
+        }
+        Ok(rows)
+    }
+
+    pub fn verify_all_json(&self) -> Result<String, String> {
+        let mut counts = [0; 5];
+        let mut series: [Option<SeriesMember>; 2] = [None; 2];
+        for part in &self.manifest.years {
+            for row in self.rows(part)? {
+                counts[row.family as usize] += 1;
+                if let Some(member) = row.series {
+                    let last = &mut series[usize::from(row.body - 12)];
+                    if let Some(previous) = last {
+                        let continuing = member.first == previous.first
+                            && member.size == previous.size
+                            && member.index == previous.index + 1;
+                        let next = member.first > previous.first
+                            && previous.index == previous.size
+                            && member.index == 1;
+                        if !(continuing || next) {
+                            return Err("missing or reordered TT apsis series member".into());
+                        }
+                    }
+                    *last = Some(member);
+                }
+            }
+        }
+        Ok(serde_json::json!({
+            "manifest_sha256": self.sha256, "aspects_sha256": self.aspects_sha256(),
+            "time_scale": "TT", "years": self.manifest.years.len(), "records": counts.iter().sum::<usize>(),
+            "start_year": self.manifest.start_year, "end_year": self.manifest.end_year,
+            "accuracy_verified": false, "coverage_certified": false, "safe_to_import": false,
+            "families": {"ingress": counts[0], "station": counts[1], "lunar_phase": counts[2],
+                         "synod_phase": counts[3], "apsis_conjunction": counts[4]},
+        }).to_string())
+    }
+
+    /// Match TT bracket starts within the requested half-open interval.
+    pub fn between(
+        &self,
+        start: f64,
+        end: f64,
+        body: Option<&str>,
+        family: Option<TtEventFamily>,
+    ) -> Result<Vec<TtEvent>, String> {
+        if !(january1(self.manifest.start_year) <= start
+            && start < end
+            && end <= january1(self.manifest.end_year + 1))
+        {
+            return Err("query interval must lie within the scanned TT years".into());
+        }
+        let body = body
+            .map(|name| {
+                BODIES
+                    .iter()
+                    .position(|&body| body == name)
+                    .ok_or("unknown TT event body")
+            })
+            .transpose()?;
+        let mut events = Vec::new();
+        for part in &self.manifest.years {
+            let origin = january1(part.year);
+            if origin >= end || january1(part.year + 1) <= start {
+                continue;
+            }
+            for row in self.rows(part)? {
+                let jd = origin + f64::from(row.start) / DAY as f64;
+                if !(start <= jd && jd < end)
+                    || body.is_some_and(|id| id != usize::from(row.body))
+                    || family.is_some_and(|selected| selected != row.family)
+                {
+                    continue;
+                }
+                if events.len() == MAX_ROWS {
+                    return Err("more than 10000 records; narrow the query".into());
+                }
+                events.push(row.event(origin));
+            }
+        }
+        Ok(events)
+    }
+
+    pub fn query_json(
+        &self,
+        start: f64,
+        end: f64,
+        body: Option<&str>,
+        family: Option<&str>,
+    ) -> Result<String, String> {
+        let events = self.between(start, end, body, family.map(str::parse).transpose()?)?;
+        Ok(serde_json::json!({
+            "manifest_sha256": self.sha256, "aspects_sha256": self.aspects_sha256(),
+            "time_scale": "TT", "provider": self.manifest.provider,
+            "accuracy_verified": false, "coverage_certified": false, "safe_to_import": false,
+            "events": events,
+        })
+        .to_string())
+    }
+}

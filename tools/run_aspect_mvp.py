@@ -284,7 +284,7 @@ def prepare_python(work, supplied, runner):
     return python, result.stdout.strip()
 
 
-def make_bundles(attempt, dataset, python, target, allow_partial, runner):
+def make_bundles(attempt, dataset, python, target, allow_partial, runner, event_catalog=None):
     environment = {"CARGO_TARGET_DIR": str(target)}
     wheel_base = attempt / "wheel-base"
     runner.command("base Python wheel", python, "-m", "maturin", "build",
@@ -306,14 +306,21 @@ def make_bundles(attempt, dataset, python, target, allow_partial, runner):
                     binding / "native" / "virgostars_events.node")
 
     bundles = attempt / "bundles"
+    event_options = [] if event_catalog is None else [
+        "-EventDataset", event_catalog[0], "-EventManifestSha256", event_catalog[1],
+    ]
     runner.command("installed Python and npm bundles", powershell(), "-NoProfile", "-NonInteractive",
                    "-File", TOOLS / "Test-AspectMvpPackages.ps1",
                    "-Dataset", dataset.directory, "-ManifestSha256", dataset.digest, "-Wheel", wheels[0],
                    "-Python", python, "-NodeBinding", binding, "-OutputDirectory", bundles,
-                   *(["-AllowPartial"] if allow_partial else []), env={"npm_config_loglevel": "warn"})
+                   *(["-AllowPartial"] if allow_partial else []), *event_options,
+                   env={"npm_config_loglevel": "warn"})
     python_bundle, = (bundles / "wheel").glob("*.whl")
     npm_bundle, = (bundles / "npm").glob("*.tgz")
-    return {"wheel": python_bundle, "npm": npm_bundle, "audit": bundles / "integration-audit.json"}
+    result = {"wheel": python_bundle, "npm": npm_bundle, "audit": bundles / "integration-audit.json"}
+    if event_catalog is not None:
+        result["event_audit"] = bundles / "event-integration-audit.json"
+    return result
 
 
 def checkout_identity():

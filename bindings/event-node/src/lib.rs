@@ -14,14 +14,15 @@ use napi_derive::napi;
 use serde_json::{json, Map, Value};
 use std::collections::BTreeSet;
 use std::fs;
+use virgostars_event_ephemeris::chiron_675::Chiron675Report;
 use virgostars_event_ephemeris::compact_aspects::{aspect_from_id, CompactAspectArchive};
 use virgostars_event_ephemeris::legacy_aspects::{
     declared_legacy_opposition, LegacyAspectArchive, LegacyAspectCollection, LegacyAspectKind,
     LegacyTimeInterpretation,
 };
-use virgostars_event_ephemeris::tt_candidates::TtCandidateReport;
 use virgostars_event_ephemeris::tt_aspects::TtAspectDataset;
-use virgostars_event_ephemeris::chiron_675::Chiron675Report;
+use virgostars_event_ephemeris::tt_candidates::TtCandidateReport;
+use virgostars_event_ephemeris::tt_events::TtEventDataset;
 use virgostars_events_core::{Event, TimestampMicros, MAX_CONTIGUOUS_MOON_ANCHOR_SPAN_MICROS};
 use virgostars_events_p0::P0Archive;
 
@@ -93,7 +94,8 @@ impl NativeTtAspectDataset {
     #[napi(constructor)]
     pub fn new(path: String, expected_sha256: String, allow_unreviewed: bool) -> Result<Self> {
         Ok(Self {
-            dataset: TtAspectDataset::open(path, &expected_sha256, allow_unreviewed).map_err(error)?,
+            dataset: TtAspectDataset::open(path, &expected_sha256, allow_unreviewed)
+                .map_err(error)?,
         })
     }
 
@@ -114,6 +116,46 @@ impl NativeTtAspectDataset {
         let target = target.map(u16::try_from).transpose().map_err(error)?;
         self.dataset
             .query_json(start, end, body_a.as_deref(), body_b.as_deref(), target)
+            .map_err(error)
+    }
+}
+
+/// Transport for the generated TT event dataset.
+#[napi]
+pub struct NativeTtEventDataset {
+    dataset: TtEventDataset,
+}
+
+#[napi]
+impl NativeTtEventDataset {
+    #[napi(constructor)]
+    pub fn new(path: String, expected_sha256: String, allow_unreviewed: bool) -> Result<Self> {
+        Ok(Self {
+            dataset: TtEventDataset::open(path, &expected_sha256, allow_unreviewed)
+                .map_err(error)?,
+        })
+    }
+
+    #[napi]
+    pub fn verify_all(&self) -> Result<String> {
+        self.dataset.verify_all_json().map_err(error)
+    }
+
+    #[napi]
+    pub fn aspects_sha256(&self) -> String {
+        self.dataset.aspects_sha256().into()
+    }
+
+    #[napi]
+    pub fn between_tt_jd(
+        &self,
+        start: f64,
+        end: f64,
+        body: Option<String>,
+        family: Option<String>,
+    ) -> Result<String> {
+        self.dataset
+            .query_json(start, end, body.as_deref(), family.as_deref())
             .map_err(error)
     }
 }

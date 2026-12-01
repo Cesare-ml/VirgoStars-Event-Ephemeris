@@ -1,5 +1,11 @@
 # Roadmap and agent task queue
 
+**2026-12-01, catalogo TT esteso.** Sono stati assemblati 4.407.492
+aspetti e 1.167.911 eventi aggiuntivi per gli anni 0000–2200. I pacchetti
+locali installati leggono entrambe le sezioni. La revisione scientifica
+resta aperta per i campioni indicati nei rapporti.
+[Catalogo TT e procedura](TT_EVENT_MVP.md)
+
 **2026-12-01, MVP degli aspetti 0000–2200 senza Chirone.** La prima
 scansione TT a tre ore è completa. Il comando unico di generazione e verifica
 riusa i file annuali, controlla il dataset e prova i pacchetti locali. Restano

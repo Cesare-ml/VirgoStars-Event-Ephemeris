@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CPAL-1.0
 // Powered by VirgoStars — https://www.virgostars.it/
-import { VirgoStarsEvents, LegacyAspectArchive, LegacyAspectCollection, CompactAspectArchive, TtCandidateReport, Chiron675Report, TtAspectDataset,
+import { VirgoStarsEvents, LegacyAspectArchive, LegacyAspectCollection, CompactAspectArchive, TtCandidateReport, Chiron675Report, TtAspectDataset, TtEventDataset,
   type SynodSnapshot, type TtOuterPair, type LegacyAspectResult, type LegacyAspectCollectionResult } from '../index';
 const reader = new VirgoStarsEvents('events.p0', '0'.repeat(64));
 const result: SynodSnapshot = reader.getSynodsAtMicros(0n);
@@ -52,3 +52,15 @@ dataset.betweenTtJd(2448988.5, 2449353.5, { bodyA: 'Uranus' });
 // @ts-expect-error Chiron is outside the aspect MVP.
 dataset.betweenTtJd(2448988.5, 2449353.5, { bodyA: 'Uranus', bodyB: 'Chiron' });
 dataset.close();
+
+const catalog = TtEventDataset.openBundled('0'.repeat(64), { allowUnreviewed: true });
+const windows = catalog.betweenTtJd(2460310.5, 2460676.5, { body: 'osc. Apogee', family: 'apsis_conjunction' });
+const conjunction = windows.events[0];
+if (conjunction.family === 'apsis_conjunction') {
+  const size: number = conjunction.series_size; void size;
+}
+const linkedAspects: TtAspectDataset = catalog.openAspects();
+linkedAspects.close();
+// @ts-expect-error the filter accepts an event family.
+catalog.betweenTtJd(2460310.5, 2460676.5, { family: 'conjunction' });
+catalog.close();
