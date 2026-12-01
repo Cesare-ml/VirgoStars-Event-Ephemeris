@@ -2613,3 +2613,10 @@ DE441 reference confirms the crossing near JD −0.062214 TT, with a
 midpoint residual of 0.286 arcseconds. The authenticated migration
 recalculates only −4713 and reuses the surrounding annual payloads
 from the recognized previous sampler.
+
+At year −1331, two apparent apsis reversals separated by 5.94 seconds
+appeared only on the finest grid. The Swiss positions differentiated
+over one minute and the independent lunar reference both retain
+retrograde motion around the pair. The assembly now checks sub-minute
+apsis reversals against independently derived speeds and removes the
+antipodal records together when the reference holds a single direction.

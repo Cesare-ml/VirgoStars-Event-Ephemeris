@@ -40,6 +40,7 @@ ROOT_WIDTH = 100
 GRID_TOLERANCE = 200
 SHORT_MOTION_PAIR = TICKS // 8  # Three hours, the coarsest search cadence.
 MOTION_REFERENCE_MARGIN = 120 / 86_400
+APSIS_SPEED_HALF_STEP_SECONDS = 60
 MOTION_REFERENCE_SPEED_FLOOR = 1e-8  # Degrees per day.
 JD_YEAR_ZERO = 1721059.5
 
@@ -361,6 +362,74 @@ def short_motion_pairs(motions, latitudes, max_gap=SHORT_MOTION_PAIR):
                     cluster.append(event)
 
 
+def motion_reference(requests, reference, kernel, identity):
+    """Check all requested sample epochs, targets and the reference identity."""
+    probe = Path(__file__).with_name("probe_aspect_mvp_reference.cjs")
+    samples = []
+    for index in range(0, len(requests), 1024):
+        chunk = requests[index:index + 1024]
+        process = subprocess.run(["node", str(probe), str(reference), str(kernel)],
+                                 input=json.dumps(chunk), text=True, capture_output=True, timeout=300)
+        if process.returncode:
+            raise ValueError(f"Independent motion comparison failed: {process.stderr.strip()}")
+        answer = json.loads(process.stdout)
+        if any(answer.get(key) != value for key, value in identity.items()):
+            raise ValueError("Independent motion reference used a different binary")
+        for expected, observations in zip(chunk, answer["samples"], strict=True):
+            physical = {str(expected[key]) for key in ("a", "b") if expected[key] < 10}
+            if ([row["tdb"] for row in observations] != expected["tdb"]
+                    or any(row["direct_obliquity"] is not True
+                           or set(row["planets"]) != physical for row in observations)):
+                raise ValueError("Independent motion reference used a different epoch or frame")
+            samples.append(observations)
+    return samples
+
+
+def review_short_apsis_pairs(stations, reference, kernel, identity, rejected):
+    """Compare sub-minute reversals with speeds derived from independent lunar positions."""
+    import erfa
+    import numpy as np
+    from check_aspect_mvp_reference import SECONDS, lunar_points, tdb
+
+    apogee, perigee = 12, 13
+    half_step = APSIS_SPEED_HALF_STEP_SECONDS / SECONDS
+    pairs, epochs, requests = [], [], []
+    for first, last, _ in short_motion_pairs({apogee: stations.get(apogee, [])}, {},
+                                             APSIS_SPEED_HALF_STEP_SECONDS * (TICKS // SECONDS)):
+        if any((year, *row[:5]) in rejected for year, row in (first, last)):
+            continue
+        left, right = JD_YEAR_ZERO + event_tick(first) / TICKS, JD_YEAR_ZERO + event_tick(last) / TICKS
+        for tt in (left - MOTION_REFERENCE_MARGIN, left, (left + right) / 2, right,
+                   right + MOTION_REFERENCE_MARGIN):
+            sample = (tt - half_step, tt, tt + half_step)
+            epochs.append(sample)
+            requests.append({"a": 0, "b": apogee, "tdb": [tdb(jd, erfa) for jd in sample],
+                             "direct_obliquity": True})
+        pairs.append((first, last))
+
+    observations = motion_reference(requests, reference, kernel, identity)
+    speeds = []
+    for tt, records in zip(epochs, observations, strict=True):
+        before = lunar_points(tt[0], records[0]["moon"], erfa, np)[apogee]
+        after = lunar_points(tt[2], records[2]["moon"], erfa, np)[apogee]
+        speeds.append(((after - before + 180) % 360 - 180) / (tt[2] - tt[0]))
+    candidate_years = {event[0] for pair in pairs for event in pair}
+    antipodes = {(year, *row[:5]) for year, row in stations.get(perigee, []) if year in candidate_years}
+    findings = []
+    for index, (first, last) in enumerate(pairs):
+        rates = speeds[index * 5:(index + 1) * 5]
+        if not one_direction(rates) or (rates[0] < 0) != (first[1][4] == 0):
+            continue
+        for year, row in (first, last):
+            mirror = (year, *row[:2], perigee, *row[3:5])
+            if mirror not in antipodes:
+                raise ValueError("Missing antipodal perigee in short apsis pair")
+            rejected.update(((year, *row[:5]), mirror))
+        findings.append({"turns": [{"year": year, "row": row[:5]} for year, row in (first, last)],
+                         "reference_speeds_degrees_per_day": rates})
+    return {"pairs_checked": len(pairs), "pairs_excluded": findings}
+
+
 def review_motion_pairs(stations, latitudes, reference, kernel, start_year, end_year):
     """Review short reversals where the output has numerical or optical ambiguity."""
     import erfa
@@ -391,23 +460,8 @@ def review_motion_pairs(stations, latitudes, reference, kernel, start_year, end_
                          "direct_obliquity": True, "review_motion": True})
     native = reference.parent / "native" / "virgostars_ephemeris.node"
     identity = {"module_sha256": digest(reference), "native_sha256": digest(native)}
-    judged = []
-    for index in range(0, len(requests), 1024):
-        chunk = requests[index:index + 1024]
-        probe = Path(__file__).with_name("probe_aspect_mvp_reference.cjs")
-        process = subprocess.run(["node", str(probe), str(reference), str(kernel)],
-                                 input=json.dumps(chunk), text=True, capture_output=True, timeout=300)
-        if process.returncode:
-            raise ValueError(f"Independent motion comparison failed: {process.stderr.strip()}")
-        answer = json.loads(process.stdout)
-        if any(answer.get(key) != value for key, value in identity.items()):
-            raise ValueError("Independent motion reference used a different binary")
-        for expected, observations in zip(chunk, answer["samples"], strict=True):
-            if ([row["tdb"] for row in observations] != expected["tdb"]
-                    or any(row["direct_obliquity"] is not True
-                           or set(row["planets"]) != {"0", str(expected["b"])} for row in observations)):
-                raise ValueError("Independent motion reference used a different epoch or frame")
-            judged.append([row["motion"] for row in observations])
+    judged = [[row["motion"] for row in sample]
+              for sample in motion_reference(requests, reference, kernel, identity)]
 
     findings = []
     for (first, last, family), samples in zip(pairs, judged, strict=True):
@@ -421,9 +475,10 @@ def review_motion_pairs(stations, latitudes, reference, kernel, start_year, end_
                          "turns": [{"year": year, "row": row[:5]} for year, row in (first, last)],
                          "reference_speeds_degrees_per_day": rates,
                          "limb_offsets_arcsec": [row["solar_projection"]["limb_offset_arcsec"] for row in samples]})
+    apsides = review_short_apsis_pairs(stations, reference, kernel, identity, rejected)
     return rejected, {
-        "reference": identity, "pairs_checked": len(pairs),
-        "roots_excluded": len(rejected), "pairs_excluded": findings, "unresolved_pairs": unresolved,
+        "reference": identity, "pairs_checked": len(pairs), "roots_excluded": len(rejected),
+        "pairs_excluded": findings, "unresolved_pairs": unresolved, "apsis_review": apsides,
     }
 
 

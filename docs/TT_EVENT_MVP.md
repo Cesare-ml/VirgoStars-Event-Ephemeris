@@ -49,6 +49,10 @@ escluse insieme se il secondo motore conferma che il corpo rimane
 dietro al disco solare e mantiene la stessa direzione nei cinque
 campioni attorno alle inversioni. Si escludono anche le coppie i cui
 intervalli si toccano o si sovrappongono alla risoluzione disponibile.
+Per le coppie di stazioni dell'apogeo separate da al massimo un minuto,
+il controllo stima la velocità dalle posizioni lunari indipendenti
+su entrambi i lati. Se il moto mantiene il suo verso, vengono
+escluse entrambe le inversioni e quelle antipodali del perigeo.
 Il rapporto conserva gli intervalli originali, i valori indipendenti e
 le fasi senza un estremo identificato. La larghezza del bracket e la quantizzazione della velocità
 descrivono il calcolo e il formato.
