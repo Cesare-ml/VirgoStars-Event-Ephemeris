@@ -1,5 +1,9 @@
 # Uranus–Neptune aspect candidates in TT, years 0000–2200
 
+**Follow-up:** a later full 660-midpoint comparison found one 3.97944″
+solar-disk outlier that the 43-sample check did not select. See
+[the complete triage and model comparison](OUTER_TT_ALL_HORIZONS_2026-12-01.md).
+
 This is a local recovery experiment under [C1](EVENT_CONVENTIONS_C1_2026-12-01.md),
 not an approved dataset or complete coverage. It considers one body pair,
 the five requested aspect types and a single DE441-based provider. No new

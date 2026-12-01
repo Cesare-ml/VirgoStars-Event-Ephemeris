@@ -1,0 +1,59 @@
+{
+  "accuracy_verified": false,
+  "coverage_certified": false,
+  "input_sha256": {
+    "diameter": "16c001bacf32f5f21f3153b571edd5a1560b7708b966a602a7dbed8b654227d9",
+    "full_audit": "b93a9449ba884785fb369e188415599313dca280bf091c1b700dc10c18689404",
+    "neptune": "d99a03bde43da8b7b28691049d5a5cb6cb90b0aba83f8ae5a7c5845004c86dd4",
+    "sun": "3e44b5eca40c80adc42fb6da6b6b0870aa422d25ccbe65d81f375f788d5ce86e",
+    "swiss": "19d96d10b58acdd6ea97a775cf136d190d8223ea9414b1a3f1d76f87992fa83d",
+    "uranus": "dee3522a086b144db9d6527db2aeebebc902390a8b4312549c6a40065e3fd018"
+  },
+  "kind": "UNREVIEWED_SOLAR_OCCULTATION_DIAGNOSTIC",
+  "limitations": "Conditional comparison, shared DE441 and stated but not independently traced kernel; deflection behavior is inferred, not a physical uncertainty bound.",
+  "safe_to_import": false,
+  "samples": [
+    {
+      "horizons_minus_no_deflection_arcsec": 0.5137205634582642,
+      "horizons_residual_arcsec": -244.99763999997413,
+      "horizons_uranus_solar_elongation_deg": 0.852,
+      "jd_tt": 2033491.45911026,
+      "swiss_apparent_residual_arcsec": -244.99747761492472,
+      "swiss_no_deflection_residual_arcsec": -245.5113605634324
+    },
+    {
+      "horizons_minus_no_deflection_arcsec": 0.0022024281406629598,
+      "horizons_residual_arcsec": -6.45120000008319,
+      "horizons_uranus_solar_elongation_deg": 0.0069,
+      "jd_tt": 2033492.41744359,
+      "swiss_apparent_residual_arcsec": -7.250691544845722,
+      "swiss_no_deflection_residual_arcsec": -6.453402428223853
+    },
+    {
+      "horizons_minus_no_deflection_arcsec": 0.0019751183344851597,
+      "horizons_residual_arcsec": 3.9794399998982044,
+      "horizons_uranus_solar_elongation_deg": 0.0427,
+      "jd_tt": 2033492.45911026,
+      "swiss_apparent_residual_arcsec": -0.0001956605501618469,
+      "swiss_no_deflection_residual_arcsec": 3.9774648815637192
+    },
+    {
+      "horizons_minus_no_deflection_arcsec": 0.001935737714120478,
+      "horizons_residual_arcsec": 14.4133199999942,
+      "horizons_uranus_solar_elongation_deg": 0.0799,
+      "jd_tt": 2033492.50077693,
+      "swiss_apparent_residual_arcsec": 10.307626830308436,
+      "swiss_no_deflection_residual_arcsec": 14.41138426228008
+    },
+    {
+      "horizons_minus_no_deflection_arcsec": -0.46308616497299226,
+      "horizons_residual_arcsec": 254.76119999996172,
+      "horizons_uranus_solar_elongation_deg": 0.9367,
+      "jd_tt": 2033493.45911026,
+      "swiss_apparent_residual_arcsec": 254.7612217953656,
+      "swiss_no_deflection_residual_arcsec": 255.2242861649347
+    }
+  ],
+  "solar_diameter_arcsec_at_midpoint": 1887.15,
+  "time_scale": "TT"
+}

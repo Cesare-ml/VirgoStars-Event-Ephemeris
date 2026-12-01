@@ -1,3 +1,13 @@
+## 2026-12-01 — All outer TT midpoints and solar-disk discrepancy
+
+Compared all 660 preselected Uranus–Neptune candidate midpoints against
+Horizons barycenter longitudes in TT. One exceeds the 1″ triage threshold:
+3.97944″ at JD 2033492.45911026, with Uranus projected on the solar disk.
+Five-epoch paired checks associate the discrepancy with deflection handling;
+post-hoc Horizons and Swiss sign brackets are separated by 22.83–22.92 minutes.
+No model was selected as ground truth and no event was certified or packaged.
+Evidence, hashes and limits: [full audit](OUTER_TT_ALL_HORIZONS_2026-12-01.md).
+
 ## 2026-12-01 — Experimental TT candidate reader
 
 Added an explicit opt-in Rust reader for the caller-supplied Uranus–Neptune
