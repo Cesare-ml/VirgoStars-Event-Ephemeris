@@ -2170,3 +2170,30 @@ passed, including duplicate source, count and digest failures. This estimate
 does not include an actual format, index, source-hash/provenance catalog,
 orb windows, package overhead or scientific coverage; no data was shipped.
 See `HISTORICAL_TIMESCALE_AND_CHIRON_2026-11-29.md` for details and hashes.
+
+## 2026-12-01 — Pluto-pair solar midpoint screening
+
+Starting from main merge `7d93e69464156fbfa7ecc445b7686fe369042422`,
+the separately supplied VirgoStars planetary engine was sampled at 634
+Uranus–Pluto and 584 Neptune–Pluto daily-scan candidate midpoints, in TT,
+with Earth geocenter and DE441 system barycenters. Independent Python geometry
+recomputed the solar projection from the recorded apparent positions; no
+midpoint was flagged by the nominal-radius/30″ heuristic. This does not
+certify physical visibility, whole-bracket behavior, event accuracy or
+coverage. Both implementations use DE441 and the native build is not
+attested. Full method, hashes, local-only inputs, and evidence are in
+[OUTER_PLUTO_TT_RECOVERY_2026-12-01.md](OUTER_PLUTO_TT_RECOVERY_2026-12-01.md).
+
+Rust, Python and Node readers attach the annotations only to the exact pinned
+daily report hashes; other inputs continue to return `unavailable`. The
+project-generated sidecars contain no event dates or third-party kernel.
+Windows local `tools/validate_rust.py` passed offline format, Clippy, workspace
+tests and release build; the optional Rust owner-report test also passed for
+the three original daily reports. Synthetic geometry/audit tests and Node
+probe tests passed. The Node addon passed offline Clippy/release build and 15
+tests with owner scans; an offline-installed tarball read both Pluto screens.
+A fresh offline wheel built from sdist passed `tools/validate_python_mvp.py`
+(68 tests without skips) and the separate local owner-scan test. These are
+local build checks, not a package publication. Chiron pre-675, historical time
+scales, whole-bracket solar checks, coverage certification and scientific
+review remain open.

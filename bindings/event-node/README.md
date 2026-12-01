@@ -73,7 +73,7 @@ published in a new npm version; the candidate native binary is Windows x64 only.
 Uranus–Pluto or Neptune–Pluto research scan; its bounds are Julian Dates **TT**,
 not UTC timestamps. The returned `pair` identifies the directed body order. The
 native binary includes a compact, explicitly unreviewed solar midpoint screen
-for one exact scan digest. Each returned `solar_screen` is
+for three exact daily scan digests. Each returned `solar_screen` is
 `solar_projection_needs_review`, `unreviewed_no_solar_flag`, or `unavailable`
 when the input is not the screened scan. A missing flag does not certify
 visibility, an entire bracket, an event time or completeness. The 30″ limb

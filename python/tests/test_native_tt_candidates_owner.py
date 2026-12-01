@@ -41,4 +41,5 @@ class LocalResearchScanTests(unittest.TestCase):
                     result=report.between_tt_jd(1721059.5,2524958.5)
                     self.assertEqual(result['pair'],pair)
                     self.assertEqual(len(result['candidates']),count)
-                    self.assertEqual(result['candidates'][0]['solar_screen']['status'],'unavailable')
+                    self.assertTrue(all(row['solar_screen']['status']=='unreviewed_no_solar_flag' for row in result['candidates']))
+                    self.assertTrue(all(row['solar_screen']['physical_occultation_verified'] is False for row in result['candidates']))

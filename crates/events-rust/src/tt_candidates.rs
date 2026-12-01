@@ -3,6 +3,7 @@
  * Modification (2026-12-01): read unreviewed TT research brackets and
  * attach a digest-bound, unreviewed solar midpoint screen.
  * Modification (2026-12-01): read explicit unreviewed Pluto-pair scans. */
+/* Modification (2026-12-01): attach digest-bound Pluto midpoint screens. */
 //! Reader for the explicitly supported unreviewed outer-planet scan reports.
 //!
 //! This is not a dataset release. Hash verification establishes byte identity,
@@ -26,6 +27,12 @@ const SCREEN_EVIDENCE_SHA256: &str =
     "b81eda7567187fe165beff980eda289956955e5a48610f406f431b8c2c85c4fd";
 const SCREEN_SHA256: &str = "f1f0e915f0672be97d9d2578dab89ab5eba1c6741aaaff0009b696c5aafcd626";
 const SCREEN_BYTES: &[u8] = include_bytes!("../data/outer-tt-solar-screen.json");
+const URANUS_PLUTO_SCAN: &str = "0694335bcf6f4004f373748fcaa91a2e94e389f7a2c81fefe9e6e10933773d10";
+const NEPTUNE_PLUTO_SCAN: &str = "fc4e58c61aa2702005e1dfcb580256d1250d3c31faf100e7ad8d1d999eade498";
+const URANUS_PLUTO_EVIDENCE: &str =
+    "4f4e6ac9919b9eabbffc4ba421676723b805a68e2c4acfb14c149678b9628970";
+const NEPTUNE_PLUTO_EVIDENCE: &str =
+    "e49149f7be616750f2ea6a19b947540bc97d51267050f010323805c5d9f26333";
 
 /// A sampled sign-change bracket, not an exact event timestamp.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
@@ -110,7 +117,7 @@ pub struct ScreenedTtCandidate {
 pub struct TtCandidateReport {
     report: Report,
     sha256: String,
-    screen: Option<EmbeddedScreen>,
+    screen: Option<(EmbeddedScreen, &'static str)>,
 }
 
 fn valid_hash(value: &str) -> bool {
@@ -120,19 +127,35 @@ fn valid_hash(value: &str) -> bool {
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
-fn load_screen(digest: &str, count: usize) -> Result<Option<EmbeddedScreen>, String> {
-    if digest != SCREEN_SCAN_SHA256 {
-        return Ok(None);
-    }
-    if format!("{:x}", Sha256::digest(SCREEN_BYTES)) != SCREEN_SHA256 {
+fn load_screen(
+    digest: &str,
+    count: usize,
+) -> Result<Option<(EmbeddedScreen, &'static str)>, String> {
+    let (bytes, expected_hash, evidence, expected_count) = match digest {
+        SCREEN_SCAN_SHA256 => (SCREEN_BYTES, SCREEN_SHA256, SCREEN_EVIDENCE_SHA256, 660),
+        URANUS_PLUTO_SCAN => (
+            include_bytes!("../data/outer-tt-uranus-pluto-solar-screen.json").as_slice(),
+            "66c69a42e8c02704001081adae9c9d82df5f245191a736d6a24d83c12d497fba",
+            URANUS_PLUTO_EVIDENCE,
+            634,
+        ),
+        NEPTUNE_PLUTO_SCAN => (
+            include_bytes!("../data/outer-tt-neptune-pluto-solar-screen.json").as_slice(),
+            "7effd17ed418b7597491e0a191abf907ee088c1d4bfc7b25bf8cb567aadcdc4e",
+            NEPTUNE_PLUTO_EVIDENCE,
+            584,
+        ),
+        _ => return Ok(None),
+    };
+    if format!("{:x}", Sha256::digest(bytes)) != expected_hash {
         return Err("embedded solar screen SHA-256 mismatch".into());
     }
-    let screen: EmbeddedScreen = serde_json::from_slice(SCREEN_BYTES)
-        .map_err(|e| format!("invalid embedded solar screen: {e}"))?;
+    let screen: EmbeddedScreen =
+        serde_json::from_slice(bytes).map_err(|e| format!("invalid embedded solar screen: {e}"))?;
     if screen.kind != "UNREVIEWED_SOLAR_MIDPOINT_SCREEN"
-        || screen.scan_sha256 != SCREEN_SCAN_SHA256
-        || screen.evidence_sha256 != SCREEN_EVIDENCE_SHA256
-        || screen.candidate_count != 660
+        || screen.scan_sha256 != digest
+        || screen.evidence_sha256 != evidence
+        || screen.candidate_count != expected_count
         || screen.candidate_count != count
         || screen.limb_guard_arcsec != 30
         || screen.scope != "candidate_midpoint"
@@ -144,7 +167,7 @@ fn load_screen(digest: &str, count: usize) -> Result<Option<EmbeddedScreen>, Str
     {
         return Err("invalid embedded solar screen metadata".into());
     }
-    Ok(Some(screen))
+    Ok(Some((screen, evidence)))
 }
 
 impl TtCandidateReport {
@@ -319,14 +342,14 @@ impl TtCandidateReport {
                         limb_guard_arcsec: None,
                         physical_occultation_verified: false,
                     },
-                    Some(screen) => SolarScreen {
+                    Some((screen, evidence)) => SolarScreen {
                         status: if screen.flagged_indices.binary_search(&index).is_ok() {
                             SolarScreenStatus::SolarProjectionNeedsReview
                         } else {
                             SolarScreenStatus::UnreviewedNoSolarFlag
                         },
                         scope: Some("candidate_midpoint"),
-                        evidence_sha256: Some(SCREEN_EVIDENCE_SHA256),
+                        evidence_sha256: Some(evidence),
                         limb_guard_arcsec: Some(screen.limb_guard_arcsec),
                         physical_occultation_verified: false,
                     },
@@ -435,9 +458,18 @@ mod tests {
     #[test]
     fn embedded_screen_is_bound_to_exact_scan_and_count() {
         let screen = load_screen(SCREEN_SCAN_SHA256, 660).unwrap().unwrap();
-        assert_eq!(screen.flagged_indices, vec![261]);
+        assert_eq!(screen.0.flagged_indices, vec![261]);
         assert!(load_screen(SCREEN_SCAN_SHA256, 659).is_err());
         assert!(load_screen(&"0".repeat(64), 660).unwrap().is_none());
+        for (digest, count, evidence) in [
+            (URANUS_PLUTO_SCAN, 634, URANUS_PLUTO_EVIDENCE),
+            (NEPTUNE_PLUTO_SCAN, 584, NEPTUNE_PLUTO_EVIDENCE),
+        ] {
+            let (screen, actual) = load_screen(digest, count).unwrap().unwrap();
+            assert!(screen.flagged_indices.is_empty());
+            assert_eq!(actual, evidence);
+            assert!(load_screen(digest, count - 1).is_err());
+        }
     }
 
     #[test]
@@ -563,7 +595,7 @@ mod tests {
                 assert_eq!(output["candidates"].as_array().unwrap().len(), count);
                 assert_eq!(
                     output["candidates"][0]["solar_screen"]["status"],
-                    "unavailable"
+                    "unreviewed_no_solar_flag"
                 );
             }
         }

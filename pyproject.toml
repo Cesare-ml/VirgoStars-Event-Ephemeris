@@ -33,6 +33,8 @@ bindings = "pyo3"
 include = [
   { path = "NOTICE", format = "sdist" },
   { path = "crates/events-rust/data/outer-tt-solar-screen.json", format = "sdist" },
+  { path = "crates/events-rust/data/outer-tt-uranus-pluto-solar-screen.json", format = "sdist" },
+  { path = "crates/events-rust/data/outer-tt-neptune-pluto-solar-screen.json", format = "sdist" },
 ]
 # Refuse implicit edits to Cargo.lock during pip/PEP 517 and wheel builds.
 locked = true

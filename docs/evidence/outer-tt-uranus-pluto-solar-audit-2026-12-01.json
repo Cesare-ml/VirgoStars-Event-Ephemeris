@@ -1,0 +1,18 @@
+{
+  "accuracy_verified": false,
+  "candidate_count": 634,
+  "coverage_certified": false,
+  "flagged_indices": [],
+  "kind": "UNREVIEWED_OUTER_PLUTO_SOLAR_MIDPOINT_AUDIT",
+  "limb_guard_arcsec": 30,
+  "limitations": "Midpoint only; shared DE441; nominal radius and heuristic guard; no physical occultation or event-time uncertainty.",
+  "minimum_body": "first",
+  "minimum_candidate_index": 235,
+  "minimum_limb_offset_arcsec": 442.29275406794216,
+  "pair": "uranus-pluto",
+  "probe_sha256": "635101d5a58396361770376448a9dcb743ff08272702bd8e993549dcf5ed02ac",
+  "safe_to_import": false,
+  "scan_sha256": "0694335bcf6f4004f373748fcaa91a2e94e389f7a2c81fefe9e6e10933773d10",
+  "scope": "candidate_midpoint",
+  "time_scale": "TT"
+}
