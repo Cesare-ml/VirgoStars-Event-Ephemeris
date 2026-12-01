@@ -2350,3 +2350,30 @@ third-party files or event datasets were copied. Windows offline
 `python tools/validate_rust.py` passed fmt, Clippy, workspace tests and release
 build. The existing Chiron 675 Python tests passed 12/12 and new synthetic and
 pinned-summary tests passed 3/3. No package or dataset was published.
+
+## 2026-12-01 — Miriade Cartesian input control and historical comparison
+
+From main merge `1e59bd493f22169fc5ac0e0bdd75abb1f52c1c30`, used the
+same pinned MPC fit to submit a rotated J2000 equatorial Cartesian state to
+Miriade with the original KEP elements and the same heliocentric astrometric
+DE431 request settings as existing KEP-only responses. A state-only request
+returned default Ceres and was rejected by the identity check; a +1 au x
+control at the fit epoch changed returned x by 1.00001021 au, supporting
+that the state vector influenced that request. The service does not echo the
+propagated initial state or fully specify force settings; requests were separate
+and service implementation was not version-pinned.
+
+At five JD TT epochs, CAR-minus-KEP returned longitude differences in
+heliocentric astrometric ecliptic J2000 were approximately −0.000000055°
+(2026), +0.000000335° (2000), −0.000036424° (1700), +0.455300360° (0675)
+and −58.568693099° (astronomical year 0000). At 0675, ASSIST CAR minus
+Miriade CAR is +5.215049663° with different kernels and force models. These
+comparisons do not establish which model is correct or validate event times,
+coverage or uncertainty. See [the report](CHIRON_MIRIADE_CARTESIAN_2026-12-01.md).
+
+Six accepted Miriade requests and a rejected identity control were executed;
+the offline audit ran twice with matching SHA-256. New Python tests passed 4/4,
+existing 675 tests 12/12, and offline Windows `python tools/validate_rust.py`
+passed fmt, Clippy, workspace tests and release build; external-data tests
+remain optional. Only the small derived summary was committed. No dataset,
+external raw response or package was published.

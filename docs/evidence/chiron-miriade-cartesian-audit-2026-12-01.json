@@ -1,0 +1,64 @@
+{
+  "accuracy_verified": false,
+  "control_displacement_equatorial_x_au": 1.0,
+  "control_minus_normal_longitude_degrees": -1.3448142183052596,
+  "control_returned_ecliptic_x_difference_au": 1.0000102109106557,
+  "coordinate": "heliocentric astrometric ecliptic J2000 longitude degrees",
+  "coverage_certified": false,
+  "input_sha256": {
+    "assist_e25": "e76aaa6848351e2fba12656300c2e3d2cf2a96620f68719afaadfb84d2935554",
+    "car_0000": "10e6c565bb2d29b2dc5545f8ea9792b47d608ca4437790068003bf451fbb2f2c",
+    "car_0675": "595d2c6bf017b568ecda32e76dfadb49fff2d8a1d7a8f66b81df4060b937c3cc",
+    "car_1700": "c02092f5127a3ce694d4f76e09a0eeb6262539343aa2fa9fbfa2cebc58b0fc7d",
+    "car_2000": "c3e311b5ebf9d40bf259b0058b63b5a36d5303c2cf7f2812ddf2daab73c9865b",
+    "car_2026": "9ef185f1226b2aec171e64b4775f681ff908643fa3040d52e10f35f422b58753",
+    "control_2026": "b21d0d2d9b77da15f046dae122f9531a0769395bcb41e6c73f12ba5840013046",
+    "kep_0000": "b2de7bf520f8cbfb4bc2d31ab735a082c075a1ec3ec62c01e1dc33509d4927a4",
+    "kep_0675": "bfc103721291a7f38fee43a88fb14705d1e74ffc0ce81611d5ca7a16e9a50faf",
+    "kep_1700": "176599d0f03f56f5407ba4339b49e3e1e98254deb062fe96fe1612090e6d3f3a",
+    "kep_2000": "cc2bbe001cdd9670d7dd6b7e8c3d424f051824b99bb38b008df1178846b6531a",
+    "kep_2026": "4e3116741870e9fc8aca3d97ddebbb91eb94be7e1bf018cb95524823ba1c80d3",
+    "mpc": "44ec8cf24ce859f812929843790b889ce1524c5189b1dbc3b54c75e29a95eed1",
+    "target": "95dca6805afc4a4b80fba92a1c12eea55b65a3e3685c7153418f6bdcbd22d95b"
+  },
+  "kind": "CHIRON_MIRIADE_CARTESIAN_REPRESENTATION_DIAGNOSTIC_NOT_VALIDATION",
+  "limitations": "One current fit, two representations in one service; response does not echo the propagated input and force details are incomplete. ASSIST comparison retains different ephemerides, forces, time conversion and possible corrections; no event or physical uncertainty validation.",
+  "safe_to_import": false,
+  "samples": [
+    {
+      "assist_car_minus_miriade_car_degrees": 5.297333416365291e-07,
+      "jd_tt": 2461200.5,
+      "miriade_car_kep_position_distance_au": 1.6824251909124515e-06,
+      "miriade_car_minus_kep_degrees": -5.487729026754096e-08,
+      "year": "2026"
+    },
+    {
+      "assist_car_minus_miriade_car_degrees": 8.249247855474096e-05,
+      "jd_tt": 2451544.5,
+      "miriade_car_kep_position_distance_au": 1.8645026593659793e-06,
+      "miriade_car_minus_kep_degrees": 3.349949793118867e-07,
+      "year": "2000"
+    },
+    {
+      "assist_car_minus_miriade_car_degrees": -0.0014719036122130547,
+      "jd_tt": 2341972.5,
+      "miriade_car_kep_position_distance_au": 5.332962278206982e-06,
+      "miriade_car_minus_kep_degrees": -3.642425062366783e-05,
+      "year": "1700"
+    },
+    {
+      "assist_car_minus_miriade_car_degrees": 5.215049663203104,
+      "jd_tt": 1967601.5,
+      "miriade_car_kep_position_distance_au": 0.12579289690068185,
+      "miriade_car_minus_kep_degrees": 0.45530036020818443,
+      "year": "0675"
+    },
+    {
+      "jd_tt": 1721059.5,
+      "miriade_car_kep_position_distance_au": 17.52519265451159,
+      "miriade_car_minus_kep_degrees": -58.56869309916061,
+      "year": "0000"
+    }
+  ],
+  "time_scale": "TT"
+}
