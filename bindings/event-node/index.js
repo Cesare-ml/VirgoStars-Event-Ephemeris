@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: CPAL-1.0
 // Powered by VirgoStars — https://www.virgostars.it/
 'use strict';
-const { NativeReader, NativeAspectReader, NativeAspectCollectionReader, NativeCompactAspectReader, NativeTtCandidateReport, NativeChiron675Report, NativeTtAspectDataset } = require('./native/virgostars_events.node');
-const { join } = require('node:path');
+const { NativeReader, NativeAspectReader, NativeAspectCollectionReader, NativeCompactAspectReader, NativeTtCandidateReport, NativeChiron675Report, NativeTtAspectDataset, NativeTtEventDataset } = require('./native/virgostars_events.node');
+const { join, resolve } = require('node:path');
 
 class VirgoStarsEvents {
   #reader;
@@ -312,16 +312,29 @@ const CHIRON_REPORTS={
   'e8a1951ced2e2d5297ef162be7fd2f64653d057906847fa363a781d974b7c89b':['CHIRON_675_REFINED_GRID_CANDIDATES_NOT_VALIDATION',['ASTORB','MPCORB']],
   'f5223f31839ae0bb1c8e72dd03dec4ad2d817af1ca5a96e4ba586d8524bb4aac':['CHIRON_675_MPC_FIT_AND_PROPAGATOR_DIAGNOSTIC_NOT_VALIDATION',['MPC_CUSTOM']],
 };
+function validateTtDatasetAccess(expectedSha256, options) {
+  if (options?.allowUnreviewed !== true) throw new TypeError('explicit allowUnreviewed: true is required');
+  if (typeof expectedSha256 !== 'string' || !/^[a-fA-F0-9]{64}$/.test(expectedSha256)) {
+    throw new TypeError('expectedSha256 must contain 64 hexadecimal characters');
+  }
+  return expectedSha256.toLowerCase();
+}
+
+function decodeTtDataset(raw, expectedSha256) {
+  const data = JSON.parse(raw);
+  if (!data || data.manifest_sha256 !== expectedSha256 || data.time_scale !== 'TT'
+      || data.accuracy_verified !== false || data.coverage_certified !== false || data.safe_to_import !== false) {
+    throw new Error('invalid native TT dataset response');
+  }
+  return data;
+}
+
 class TtAspectDataset {
   #reader;
   #sha256;
 
   constructor(directory, expectedSha256, options) {
-    if (options?.allowUnreviewed !== true) throw new TypeError('explicit allowUnreviewed: true is required');
-    if (typeof expectedSha256 !== 'string' || !/^[a-fA-F0-9]{64}$/.test(expectedSha256)) {
-      throw new TypeError('expectedSha256 must contain 64 hexadecimal characters');
-    }
-    this.#sha256 = expectedSha256.toLowerCase();
+    this.#sha256 = validateTtDatasetAccess(expectedSha256, options);
     this.#reader = new NativeTtAspectDataset(directory, this.#sha256, true);
   }
 
@@ -329,18 +342,9 @@ class TtAspectDataset {
     return new TtAspectDataset(join(__dirname, 'data', 'aspect-mvp'), expectedSha256, options);
   }
 
-  #decode(raw) {
-    const data = JSON.parse(raw);
-    if (!data || data.manifest_sha256 !== this.#sha256 || data.time_scale !== 'TT'
-        || data.accuracy_verified !== false || data.coverage_certified !== false || data.safe_to_import !== false) {
-      throw new Error('invalid native TT dataset response');
-    }
-    return data;
-  }
-
   verifyAll() {
     if (!this.#reader) throw new Error('TtAspectDataset is closed');
-    return this.#decode(this.#reader.verifyAll());
+    return decodeTtDataset(this.#reader.verifyAll(), this.#sha256);
   }
 
   betweenTtJd(start, end, { bodyA, bodyB, targetDegrees } = {}) {
@@ -349,7 +353,45 @@ class TtAspectDataset {
     if (targetDegrees !== undefined && ![0, 60, 90, 120, 180, 240, 270, 300].includes(targetDegrees)) {
       throw new TypeError('invalid directed target');
     }
-    return this.#decode(this.#reader.betweenTtJd(start, end, bodyA, bodyB, targetDegrees));
+    return decodeTtDataset(this.#reader.betweenTtJd(start, end, bodyA, bodyB, targetDegrees), this.#sha256);
+  }
+
+  close() {
+    this.#reader = null;
+  }
+}
+
+class TtEventDataset {
+  #reader;
+  #sha256;
+  #directory;
+
+  constructor(directory, expectedSha256, options) {
+    this.#sha256 = validateTtDatasetAccess(expectedSha256, options);
+    this.#directory = resolve(directory);
+    this.#reader = new NativeTtEventDataset(this.#directory, this.#sha256, true);
+  }
+
+  static openBundled(expectedSha256, options) {
+    return new TtEventDataset(join(__dirname, 'data', 'event-mvp'), expectedSha256, options);
+  }
+
+  #activeReader() {
+    if (!this.#reader) throw new Error('TtEventDataset is closed');
+    return this.#reader;
+  }
+
+  verifyAll() {
+    return decodeTtDataset(this.#activeReader().verifyAll(), this.#sha256);
+  }
+
+  betweenTtJd(start, end, { body, family } = {}) {
+    if (!Number.isFinite(start) || !Number.isFinite(end)) throw new TypeError('expected numerical JD TT bounds');
+    return decodeTtDataset(this.#activeReader().betweenTtJd(start, end, body, family), this.#sha256);
+  }
+
+  openAspects(directory = join(this.#directory, '..', 'aspect-mvp')) {
+    return new TtAspectDataset(directory, this.#activeReader().aspectsSha256(), { allowUnreviewed: true });
   }
 
   close() {
@@ -359,5 +401,5 @@ class TtAspectDataset {
 
 module.exports = {
   VirgoStarsEvents, LegacyAspectArchive, LegacyAspectCollection, CompactAspectArchive,
-  TtCandidateReport, Chiron675Report, TtAspectDataset,
+  TtCandidateReport, Chiron675Report, TtAspectDataset, TtEventDataset,
 };

@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: CPAL-1.0
+# Copyright (c) 2026 Cesare-ml. Powered by VirgoStars; see LICENSE and NOTICE.
+"""Authenticate event shards for packaging or exercise an isolated wheel."""
+
+import argparse
+from collections import Counter
+from pathlib import Path
+import sys
+
+from assemble_event_mvp import (
+    APSIS, FAMILIES, FORMAT, INGRESS, JD_YEAR_ZERO, LUNAR, MAX_BYTES, STATION, SYNOD,
+    inflate, shard_name, validate_rows, year_tick,
+)
+from run_aspect_mvp import write_json
+from verify_aspect_mvp_dataset import BODIES, SHA, STATUS, TICKS, parsed, pinned
+
+
+def catalog(directory, expected_sha, aspects_sha=None):
+    raw = pinned(directory / "manifest.json", expected_sha, MAX_BYTES)
+    manifest = parsed(raw)
+    first, last = manifest["start_year"], manifest["end_year"]
+    if (manifest["format"] != FORMAT or manifest["time_scale"] != "TT"
+            or any(manifest.get(flag) is not value for flag, value in STATUS.items())
+            or type(first) is not int or type(last) is not int or not 0 <= first <= last <= 2200
+            or not SHA.fullmatch(manifest["aspects_sha256"])
+            or aspects_sha is not None and manifest["aspects_sha256"] != aspects_sha
+            or [part["year"] for part in manifest["years"]] != list(range(first, last + 1))):
+        raise ValueError("invalid event catalog identity, aspect link or range")
+    return raw, manifest
+
+
+def read_year(directory, part):
+    year = part["year"]
+    if type(year) is not int or type(part["count"]) is not int:
+        raise ValueError("invalid event catalog year or count")
+    source = pinned(directory / shard_name(year), part["sha256"], MAX_BYTES)
+    data = inflate(source)
+    if set(data) != {"year", "rows"} or data["year"] != year or len(data["rows"]) != part["count"]:
+        raise ValueError("invalid event shard year or count")
+    validate_rows(year, data["rows"], raw=False)
+    return source, data["rows"]
+
+
+def project(year, row):
+    start, width, body, family, code = row[:5]
+    origin = JD_YEAR_ZERO + year_tick(year) / TICKS
+    data = {"body": BODIES[body], "family": FAMILIES[family], "start_jd_tt": origin + start / TICKS,
+            "end_jd_tt": origin + (start + width) / TICKS}
+    if family in (INGRESS, STATION):
+        if family == INGRESS:
+            data["sign_index"] = code % 12
+            code //= 12
+        data["motion_after"] = ("direct", "retrograde")[code]
+    if family == LUNAR:
+        data["phase"] = ("new_moon", "first_quarter", "full_moon", "last_quarter")[code]
+        data["elongation_degrees"] = (0, 90, 180, 270)[code]
+        data["cycle_stage"] = ("CRESC1", "CRESC2", "CAL1", "CAL2")[code]
+    if family == SYNOD:
+        data["phase"] = ("D1", "R2", "R3", "D4")[code]
+    if family == APSIS:
+        data.update(series_start_jd_tt=JD_YEAR_ZERO + row[5] / TICKS, series_index=row[6], series_size=row[7])
+    return data
+
+
+def stage(directory, expected_sha, aspects_sha, stage_to, report):
+    raw, manifest = catalog(directory, expected_sha, aspects_sha)
+    stage_to.mkdir()
+    (stage_to / "manifest.json").write_bytes(raw)
+    first, last = manifest["start_year"], manifest["end_year"]
+    examples = {}
+    counts = Counter()
+    query_years = {first, (first + last) // 2, last}
+    for part in manifest["years"]:
+        year = part["year"]
+        source, rows = read_year(directory, part)
+        (stage_to / shard_name(year)).write_bytes(source)
+        counts.update(FAMILIES[row[3]] for row in rows)
+        for row in rows:
+            if year in query_years:
+                examples.setdefault((year, row[3]), project(year, row))
+            if row[3] == APSIS and row[6] > 1:
+                examples.setdefault(("intermediate", row[2]), project(year, row))
+    cases = [{"start": row["start_jd_tt"], "end": row["start_jd_tt"] + 1 / TICKS, "event": row}
+             for row in examples.values()]
+    write_json(report, {
+        "manifest_sha256": expected_sha, "aspects_sha256": aspects_sha, "time_scale": "TT", **STATUS,
+        "years": len(manifest["years"]), "start_year": first, "end_year": last,
+        "records": sum(counts.values()), "families": dict(counts), "queries": cases,
+    })
+
+
+def verify_wheel(audit):
+    import virgostars_events
+    from virgostars_events import TtEventDataset
+
+    if sys.base_prefix == sys.prefix or not Path(virgostars_events.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()):
+        raise ValueError("use an isolated wheel installation")
+    try:
+        TtEventDataset.open_bundled(expected_sha256="0" * 64, allow_unreviewed=True)
+    except ValueError as error:
+        if "SHA-256" not in str(error):
+            raise
+    else:
+        raise ValueError("installed wheel accepted the wrong event manifest hash")
+    with TtEventDataset.open_bundled(expected_sha256=audit["manifest_sha256"], allow_unreviewed=True) as catalog_reader:
+        observed = catalog_reader.verify_all()
+        if any(observed[key] != value for key, value in audit.items() if key != "queries"):
+            raise ValueError("installed wheel event catalog differs from the integration audit")
+        for sample in audit["queries"]:
+            event = sample["event"]
+            query = catalog_reader.between_tt_jd(
+                sample["start"], sample["end"], body=event["body"], family=event["family"])
+            if event not in query["events"]:
+                raise ValueError("installed wheel lost a filtered TT event candidate")
+        with catalog_reader.open_aspects() as reader:
+            if reader.verify_all()["manifest_sha256"] != audit["aspects_sha256"]:
+                raise ValueError("installed wheel did not open the linked aspect dataset")
+    print(f"PASS installed wheel TT events: {audit['years']} years, {audit['records']} events")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_subparsers(dest="mode", required=True)
+    staging = modes.add_parser("stage")
+    for option in ("dataset", "stage-to", "report"):
+        staging.add_argument("--" + option, type=Path, required=True)
+    for option in ("sha256", "aspects-sha256"):
+        staging.add_argument("--" + option, required=True)
+    wheel = modes.add_parser("wheel")
+    wheel.add_argument("--audit", type=Path, required=True)
+    wheel.add_argument("--audit-sha256", required=True)
+    args = parser.parse_args()
+    if args.mode == "stage":
+        stage(args.dataset, args.sha256, args.aspects_sha256, args.stage_to, args.report)
+    else:
+        verify_wheel(parsed(pinned(args.audit, args.audit_sha256, MAX_BYTES)))
+
+
+if __name__ == "__main__":
+    main()

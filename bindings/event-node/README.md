@@ -1,5 +1,7 @@
 # vs-event-ephemeris (Node.js)
 
+The repository documents the offline TtEventDataset API and its linked aspect archive in the [TT event MVP](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/main/docs/TT_EVENT_MVP.md).
+
 Experimental, offline Node.js interface to the VirgoStars Rust VSEPH-P0
 reader. This package reads a caller-supplied archive of recorded events; it
 does not download or contain a dataset and does not calculate conjunctions,

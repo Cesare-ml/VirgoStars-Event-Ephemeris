@@ -2449,3 +2449,49 @@ same folder. A real partial Python environment recovered pip in place.
 tools/Test-AspectMvpPackages.ps1 also passed for both installed packages
 on the full primary dataset. The 90-minute full-span comparison and
 scientific review are still pending. All data and binaries stayed local.
+
+## 2026-12-01 — Expand the TT MVP with ingresses, stations and phases
+
+Based on main merge 11331f33f562bbb4a077283fbd70f91228051577. The existing
+VSE-TT01 primary archive still provides 4,407,492 aspects. At the owner's
+request the additional VSE-TE01 catalog records 578,564 tropical ingresses,
+381,077 longitudinal stations, 108,891 primary lunar phases, 84,801
+planetary and node synod boundaries, and 14,578 solar lunar-apsis
+conjunctions, including intermediate members in 1,952 multi-event series
+for each apsis. The source matches the apparent geocentric ecliptic of date
+for physical bodies and osculating lunar points. Dates are JD TT brackets
+in the Gregorian astronomical years 0000–2200. Chiron remains out of scope.
+
+The owner's completed aspect run reported equal 3-hour and 90-minute
+crossing grids and eight reference timing discrepancies in the older report.
+For the new families, successive 3 h, 90 min, 45 min and 22 min 30 s
+scans exposed 150, 22 and 2 additional brief station candidates,
+respectively. The preferred grid retains the new candidates. Common angular
+events match the audited aspect data. The station pair around R3 identifies
+R2/D4 and leaves short additional reversals accessible as stations. The
+final structural audit found zero unresolved planetary cycle sequences.
+
+The independent implementation sample with common DE441 checked 485 events.
+Two timing discrepancies on antipodal node ingress records refer to one
+crossing in year 0000. Five samples were flagged for solar review. The
+50 primary phases from the USNO 2024 table matched their names and times
+within the 45-second tolerance. Maximum absolute offset was 39.83 seconds
+after bringing published minute times into TT. The source table digest is
+64107d6828e5d1cb8b3e7ff0c0fc9e147aaf4bc873db6640f2d104fb8e31ebf5.
+See the [TT event catalog runbook](TT_EVENT_MVP.md).
+
+The new Rust-backed API was compiled through Python and Node. The complete
+Windows run built and installed both local packages which passed queries
+and integrity checks for 2,201 years, 4,407,492 aspects and 1,167,911 other
+events. The event manifest digest is
+0d5b47e28c0f9b00617373449e0e4766de9c337199d3f9cac888e7f257626497.
+A separate 2024 smoke passed both installed consumers with all families.
+The launcher recorded exit code 2 for the scientific findings while keeping
+the installed bundle artifacts. The existing stable release acceptance
+still requires scientific review of the remaining findings. No generated
+data, kernels or registry artifacts were committed.
+
+Windows verification also passed tools/validate_rust.py offline, Node addon
+Clippy, the strict TypeScript consumer check, six Node scanner tests and
+fifteen Python tests for assembly, audit and resume. The Rust suite includes
+two new TT catalog cases for cross-year series, filters and corrupted files.

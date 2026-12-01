@@ -26,6 +26,7 @@ use virgostars_event_ephemeris::legacy_aspects::{
 };
 use virgostars_event_ephemeris::tt_aspects::TtAspectDataset;
 use virgostars_event_ephemeris::tt_candidates::TtCandidateReport;
+use virgostars_event_ephemeris::tt_events::TtEventDataset;
 use virgostars_events_core::{Event, TimestampMicros, MAX_CONTIGUOUS_MOON_ANCHOR_SPAN_MICROS};
 use virgostars_events_p0::{P0Archive, P0Error};
 
@@ -121,6 +122,46 @@ impl NativeTtAspectDataset {
     ) -> PyResult<String> {
         self.dataset
             .query_json(start, end, body_a, body_b, target_degrees)
+            .map_err(PyValueError::new_err)
+    }
+}
+
+/// Transport for the generated TT event dataset.
+#[pyclass]
+struct NativeTtEventDataset {
+    dataset: TtEventDataset,
+}
+
+#[pymethods]
+impl NativeTtEventDataset {
+    #[new]
+    fn new(path: &str, expected_sha256: &str, allow_unreviewed: bool) -> PyResult<Self> {
+        Ok(Self {
+            dataset: TtEventDataset::open(path, expected_sha256, allow_unreviewed)
+                .map_err(PyValueError::new_err)?,
+        })
+    }
+
+    fn verify_all(&self) -> PyResult<String> {
+        self.dataset
+            .verify_all_json()
+            .map_err(PyValueError::new_err)
+    }
+
+    fn aspects_sha256(&self) -> &str {
+        self.dataset.aspects_sha256()
+    }
+
+    #[pyo3(signature = (start, end, body=None, family=None))]
+    fn between_tt_jd(
+        &self,
+        start: f64,
+        end: f64,
+        body: Option<&str>,
+        family: Option<&str>,
+    ) -> PyResult<String> {
+        self.dataset
+            .query_json(start, end, body, family)
             .map_err(PyValueError::new_err)
     }
 }
@@ -552,6 +593,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<NativeCompactAspectReader>()?;
     module.add_class::<NativeTtCandidateReport>()?;
     module.add_class::<NativeTtAspectDataset>()?;
+    module.add_class::<NativeTtEventDataset>()?;
     module.add_class::<NativeChiron675Report>()?;
     Ok(())
 }

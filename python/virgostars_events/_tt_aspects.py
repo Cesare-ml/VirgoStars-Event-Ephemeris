@@ -12,6 +12,25 @@ from typing import Any
 from ._wire import decode_native_json
 
 
+def _expected_tt_sha256(expected_sha256: str, allow_unreviewed: bool) -> str:
+    if allow_unreviewed is not True:
+        raise ValueError("explicit allow_unreviewed=True is required")
+    if not isinstance(expected_sha256, str) or re.fullmatch(r"[a-fA-F0-9]{64}", expected_sha256) is None:
+        raise ValueError("expected_sha256 must contain 64 hexadecimal characters")
+    return expected_sha256.lower()
+
+
+def _decode_tt(value: str, digest: str) -> dict[str, Any]:
+    data = decode_native_json(value)
+    if (not isinstance(data, dict) or data.get("manifest_sha256") != digest
+            or data.get("time_scale") != "TT"
+            or any(data.get(flag) is not False for flag in (
+                "accuracy_verified", "coverage_certified", "safe_to_import",
+            ))):
+        raise ValueError("invalid native TT dataset response")
+    return data
+
+
 class TtAspectDataset:
     """Query explicitly unreviewed VSE-TT01 candidates by bracket start."""
 
@@ -23,13 +42,8 @@ class TtAspectDataset:
     def open(
         cls, directory: str | os.PathLike[str], *, expected_sha256: str, allow_unreviewed: bool
     ) -> TtAspectDataset:
-        if allow_unreviewed is not True:
-            raise ValueError("explicit allow_unreviewed=True is required")
-        if not isinstance(expected_sha256, str) or re.fullmatch(r"[a-fA-F0-9]{64}", expected_sha256) is None:
-            raise ValueError("expected_sha256 must contain 64 hexadecimal characters")
+        digest = _expected_tt_sha256(expected_sha256, allow_unreviewed)
         from ._native import NativeTtAspectDataset
-
-        digest = expected_sha256.lower()
         return cls(NativeTtAspectDataset(os.fspath(directory), digest, True), digest)
 
     @classmethod
@@ -46,14 +60,7 @@ class TtAspectDataset:
         return self._native
 
     def _decode(self, value: str) -> dict[str, Any]:
-        data = decode_native_json(value)
-        if (not isinstance(data, dict) or data.get("manifest_sha256") != self._digest
-                or data.get("time_scale") != "TT"
-                or any(data.get(flag) is not False for flag in (
-                    "accuracy_verified", "coverage_certified", "safe_to_import",
-                ))):
-            raise ValueError("invalid native TT dataset response")
-        return data
+        return _decode_tt(value, self._digest)
 
     def verify_all(self) -> dict[str, Any]:
         """Check each shard hash and record; return the scanned counts."""
