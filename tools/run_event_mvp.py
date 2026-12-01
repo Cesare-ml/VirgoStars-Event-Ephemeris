@@ -15,10 +15,11 @@ import sys
 from assemble_event_mvp import EXTENDED_FORMAT, EXTENDED_RAW, FORMAT, LATITUDE_PAD, PAD, RAW, RawDataset
 from run_aspect_mvp import (
     DEFAULT_BACKEND, DEFAULT_KERNEL, DEFAULT_KERNEL_SHA, DEFAULT_REFERENCE, TOOLS, Runner,
-    checkpoint, checkout_identity, digest, make_bundles, prepare_python, review_aspects, scan, verify_report,
+    checkpoint, checkout_identity, default_root, digest, make_bundles, prepare_python, reuse_arguments,
+    review_aspects, scan, verify_report,
     workflow_lock, write_json,
 )
-from verify_aspect_mvp_dataset import FULL_RANGES, SHA, TICKS
+from verify_aspect_mvp_dataset import FIRST_YEAR, FULL_RANGES, LAST_YEAR, SHA, TICKS
 from verify_event_mvp_packages import catalog
 
 GRIDS = (
@@ -64,8 +65,9 @@ def scan_events(args, runner):
         if not path.is_file():
             runner.command(name, "node", TOOLS / "generate_event_mvp.cjs", "--backend", args.backend,
                            "--kernel", args.kernel, "--kernel-sha256", args.kernel_sha256,
-                           "--output-dir", directory, "--start-year", args.start_year,
-                           "--end-year", args.end_year, "--step-hours", hours, "--jobs", args.jobs, *options)
+                           "--output-dir", directory, f"--start-year={args.start_year}",
+                           f"--end-year={args.end_year}", "--step-hours", hours, "--jobs", args.jobs,
+                           *options, *reuse_arguments(args.reuse_root, directory.name))
         events = RawDataset.open(directory, digest(path), ticks)
         if (events.run["format"] != format_name
                 or (events.run["start_year"], events.run["end_year"], events.run["provider"]["kernel_sha256"])
@@ -183,7 +185,7 @@ def run(args, work, runner):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name, default in (("root", None), ("backend", DEFAULT_BACKEND), ("kernel", DEFAULT_KERNEL),
+    for name, default in (("root", None), ("reuse-root", None), ("backend", DEFAULT_BACKEND), ("kernel", DEFAULT_KERNEL),
                           ("reference-module", DEFAULT_REFERENCE), ("review-python", None), ("usno-2024", None)):
         parser.add_argument("--" + name, type=Path, default=default)
     parser.add_argument("--kernel-sha256", default=DEFAULT_KERNEL_SHA)
@@ -193,13 +195,12 @@ def main():
     parser.add_argument("--extended", action="store_true", help="include speed peaks and latitude synods")
     parser.add_argument("--status", action="store_true")
     args = parser.parse_args()
-    if not 0 <= args.start_year <= args.end_year <= 5000 or not 1 <= args.jobs <= 16:
+    if not FIRST_YEAR <= args.start_year <= args.end_year <= LAST_YEAR or not 1 <= args.jobs <= 16:
         parser.error("invalid year range or worker count")
-    args.extended |= args.end_year > 2200
+    args.extended |= args.start_year < 0 or args.end_year > 2200
     if args.root is None:
-        name = "AspectMVP5000" if args.extended else "AspectMVP"
-        args.root = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "VirgoStars" / name
-    for key in ("root", "backend", "kernel", "reference_module", "review_python", "usno_2024"):
+        args.root = default_root(args.start_year, args.extended)
+    for key in ("root", "reuse_root", "backend", "kernel", "reference_module", "review_python", "usno_2024"):
         if (path := getattr(args, key)) is not None:
             setattr(args, key, path.resolve())
     if args.status:

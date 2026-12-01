@@ -22,9 +22,9 @@ backend/routines/correggi-tabella-aspetti.js del backend VirgoStars.
 Il catalogo conserva anche le inversioni fuori dalla retrogradazione
 principale nella famiglia delle stazioni. Chirone è fuori dal perimetro MVP.
 
-## Catalogo esteso 0000–5000
+## Catalogo esteso da −5000 a 5000
 
-Il formato VSE-TE02 copre gli anni astronomici **0000–5000 inclusi**.
+Il formato VSE-TE02 supporta gli anni astronomici **da −5000 a 5000 inclusi**.
 Usa lo stesso lettore Rust del formato VSE-TE01 della release 1.0.0.
 Il kernel DE441 alimenta il calcolo locale ed è esterno ai pacchetti.
 
@@ -49,6 +49,10 @@ escluse insieme se il secondo motore conferma che il corpo rimane
 dietro al disco solare e mantiene la stessa direzione nei cinque
 campioni attorno alle inversioni. Si escludono anche le coppie i cui
 intervalli si toccano o si sovrappongono alla risoluzione disponibile.
+Per le coppie di stazioni dell'apogeo separate da al massimo un minuto,
+il controllo stima la velocità dalle posizioni lunari indipendenti
+su entrambi i lati. Se il moto mantiene il suo verso, vengono
+escluse entrambe le inversioni e quelle antipodali del perigeo.
 Il rapporto conserva gli intervalli originali, i valori indipendenti e
 le fasi senza un estremo identificato. La larghezza del bracket e la quantizzazione della velocità
 descrivono il calcolo e il formato.
@@ -69,16 +73,25 @@ radici angolari degli aspetti. Tre anni di contesto sui due bordi
 permettono di assegnare soglie sinodiche e serie che attraversano i
 confini. I pacchetti comprendono gli anni richiesti.
 
-Per il catalogo esteso usa il comando seguente. La cartella predefinita è
-`%LOCALAPPDATA%\VirgoStars\AspectMVP5000`. La procedura controlla anche
+Per il catalogo esteso da −5000 a 5000 la cartella predefinita è
+`%LOCALAPPDATA%\VirgoStars\AspectMVP10000`. La procedura controlla anche
 la griglia di 90 minuti e il riferimento indipendente degli aspetti.
 Usa fino a 300 anni di contesto ai due bordi per le sole fasi
 latitudinali, così anche i cicli dei pianeti esterni possono agganciarsi
 al proprio D1.
 
 ~~~powershell
-py -3.12 tools/run_event_mvp.py --end-year 5000 --jobs 8
+$precedente = Join-Path $env:LOCALAPPDATA "VirgoStars\AspectMVP5000"
+py -3.12 tools/run_event_mvp.py --start-year -5000 --end-year 5000 --jobs 8 --reuse-root $precedente
 ~~~
+
+`--reuse-root` riusa i file annuali autenticati da una scansione locale
+compatibile. Il generatore confronta il kernel, il provider, l'algoritmo
+e la cadenza. Ricollega i file al nuovo manifesto e ricalcola gli anni
+mancanti. I dati di contesto che entrano nell'intervallo diventano anni
+completi. Per calcolare l'intera estensione da zero, ometti
+`--reuse-root`. Per `0000–5000` usa `--start-year 0` con la cartella
+predefinita `%LOCALAPPDATA%\VirgoStars\AspectMVP5000`.
 
 Rilancia lo stesso comando dopo un'interruzione. I checkpoint annuali
 vengono pubblicati come file completi. I rapporti e i pacchetti conclusi
@@ -115,7 +128,11 @@ with TtEventDataset.open_bundled(
 ~~~
 
 Il manifesto vincola ogni anno a un file JSON gzip e al suo conteggio.
-Ogni riga contiene in ordine l'inizio relativo al 1 gennaio in centesimi
+I nomi degli anni negativi usano il segno e quattro cifre, ad esempio
+`-0001.json.gz`. Gli inizi di cicli e serie possono avere centesimi
+negativi rispetto all'anno 0000. Le query accettano anche giorni
+giuliani TT negativi, a partire da `-105152.5` per il 1° gennaio
+dell'anno −5000. Ogni riga contiene in ordine l'inizio relativo al 1 gennaio in centesimi
 di secondo, la larghezza nella stessa unità, l'indice del corpo VSE-TT01,
 l'indice della famiglia e un codice di dettaglio. Le apsidi aggiungono
 l'inizio della serie in centesimi dal 1 gennaio dell'anno 0000, l'indice
@@ -130,8 +147,12 @@ candidato.
 ## Verifiche numeriche
 
 Il calendario è gregoriano prolettico. L'anno astronomico 0000
-corrisponde all'1 a.C. Le date del catalogo sono in TT. La differenza fra
+corrisponde all'1 a.C. e l'anno −5000 al 5001 a.C. Le date del catalogo sono in TT. La differenza fra
 TT e il tempo civile storico o futuro richiede un modello separato.
+Al JD zero il generatore interpola due campioni a un centesimo di
+secondo dai lati per evitare il valore lunare precedente restituito
+dalla cache Swiss. Il riuso dai vecchi checkpoint ricalcola l'anno −4713
+che contiene quel giorno.
 L'incertezza del modello lunare cresce allontanandosi dall'epoca delle
 osservazioni. [JPL DE440 e DE441](https://ssd.jpl.nasa.gov/doc/de440_de441.html)
 

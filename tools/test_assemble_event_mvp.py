@@ -91,6 +91,13 @@ class EventAssemblyTests(unittest.TestCase):
         self.assertEqual(list(short_motion_pairs(streams, {})), [])
         self.assertEqual(list(short_motion_pairs(streams, {}, 100)), [(first, second, STATION)])
 
+    def test_ancient_phase_anchor_respects_the_catalog_padding(self):
+        row = [10, 10, 9, LATITUDE_SYNOD, 2, year_tick(-5150)]
+        validate_rows(-5000, [row], raw=False, extended=True, first_year=-5000)
+        row[5] = year_tick(-5301)
+        with self.assertRaisesRegex(ValueError, "latitude synod anchor"):
+            validate_rows(-5000, [row], raw=False, extended=True, first_year=-5000)
+
     def test_apsis_series_on_both_sides_of_leap_year_boundary(self):
         item = [365 * TICKS, 10, 12, APSIS, 0]
         later = [TICKS, 10, 12, APSIS, 0]

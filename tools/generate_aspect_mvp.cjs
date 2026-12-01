@@ -12,19 +12,18 @@ const { availableParallelism } = require('node:os');
 const { createRequire } = require('node:module');
 const { fork } = require('node:child_process');
 const { parseArgs } = require('node:util');
+const { FIRST_YEAR, LAST_YEAR, MAX_MANIFEST, openReuse, yearLabel } = require('./tt_mvp_reuse.cjs');
 const { BODIES, TARGETS, OPPOSITIONS, DAY, january1, scanYear, swissProvider } = require('./aspect_mvp_scan.cjs');
 
 const FORMAT = 'VSE-TT01';
 const MAX_ROWS = 50_000;
 const MAX_SHARD = 512 * 1024;
-const MAX_MANIFEST = 1024 * 1024;
-const LAST_YEAR = 5000;
 const HEADER = 44;
 const RECORD = 8;
 const SHA = /^[a-f0-9]{64}$/;
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
-const shardName = year => String(year).padStart(4, '0') + '.vst';
+const shardName = year => yearLabel(year) + '.vst';
 const unreviewed = { accuracy_verified: false, coverage_certified: false, safe_to_import: false };
 
 function readBounded(file, limit) {
@@ -78,15 +77,14 @@ function makeShard(year, rows, runSha) {
   const header = Buffer.alloc(HEADER);
   header.write(FORMAT, 0, 'ascii');
   Buffer.from(runSha, 'hex').copy(header, 8);
-  header.writeUInt16LE(year, 40);
+  header.writeInt16LE(year, 40);
   header.writeUInt16LE(rows.length, 42);
   return Buffer.concat([header, zlib.gzipSync(records, { level: 6 })]);
 }
 
-function inspectShard(file, year, runSha) {
-  const bytes = readBounded(file, MAX_SHARD);
+function checkShard(bytes, year, runSha) {
   if (bytes.length <= HEADER || bytes.toString('ascii', 0, 8) !== FORMAT
-      || bytes.toString('hex', 8, 40) !== runSha || bytes.readUInt16LE(40) !== year) {
+      || bytes.toString('hex', 8, 40) !== runSha || bytes.readInt16LE(40) !== year) {
     throw new Error(`invalid checkpoint for year ${year}`);
   }
   const count = bytes.readUInt16LE(42);
@@ -94,7 +92,12 @@ function inspectShard(file, year, runSha) {
       || zlib.gunzipSync(bytes.subarray(HEADER), { maxOutputLength: count * RECORD }).length !== count * RECORD) {
     throw new Error(`invalid checkpoint count for year ${year}`);
   }
-  return { year, sha256: sha(bytes), count };
+  return count;
+}
+
+function inspectShard(file, year, runSha) {
+  const bytes = readBounded(file, MAX_SHARD);
+  return { year, sha256: sha(bytes), count: checkShard(bytes, year, runSha) };
 }
 
 function loadSwiss(backend) {
@@ -124,7 +127,7 @@ async function fileDigest(file) {
 
 function integer(text, min, max, name) {
   const number = Number(text);
-  if (!/^\d+$/.test(text) || !Number.isInteger(number) || number < min || number > max) {
+  if (!/^-?\d+$/.test(text) || !Number.isInteger(number) || number < min || number > max) {
     throw new Error(`invalid ${name}`);
   }
   return number;
@@ -136,6 +139,7 @@ function argumentsFor(args) {
     'output-dir': { type: 'string' }, 'start-year': { type: 'string', default: '0' },
     'end-year': { type: 'string', default: '2200' }, 'step-hours': { type: 'string', default: '3' },
     jobs: { type: 'string', default: String(Math.min(4, availableParallelism())) },
+    'reuse-dir': { type: 'string' }, 'reuse-sha256': { type: 'string' },
     help: { type: 'boolean' },
   }});
   if (values.help) return null;
@@ -145,7 +149,7 @@ function argumentsFor(args) {
   if (!SHA.test(values['kernel-sha256'] ?? '') || path.basename(values.kernel).toLowerCase() !== 'de441.eph') {
     throw new Error('provide the SHA-256 of the classic de441.eph file');
   }
-  const first = integer(values['start-year'], 0, LAST_YEAR, 'start year');
+  const first = integer(values['start-year'], FIRST_YEAR, LAST_YEAR, 'start year');
   const last = integer(values['end-year'], first, LAST_YEAR, 'end year');
   if (!['3', '1.5'].includes(values['step-hours'])) throw new Error('--step-hours must be 3 or 1.5');
   return { ...values, first, last, step: DAY * Number(values['step-hours']) / 24,
@@ -197,7 +201,7 @@ async function runWorkers(task, years, jobs, progress) {
 async function main(args) {
   const cli = argumentsFor(args);
   if (cli === null) {
-    console.log('node tools/generate_aspect_mvp.cjs --backend ABS_PACKAGE_JSON --kernel ABS_DE441_EPH --kernel-sha256 HEX --output-dir ABS_DIRECTORY [--jobs 4] [--start-year 0] [--end-year 2200 (maximum 5000)] [--step-hours 3|1.5]');
+    console.log('node tools/generate_aspect_mvp.cjs --backend ABS_PACKAGE_JSON --kernel ABS_DE441_EPH --kernel-sha256 HEX --output-dir ABS_DIRECTORY [--jobs 4] [--start-year=-5000] [--end-year 5000] [--step-hours 3|1.5] [--reuse-dir DIRECTORY --reuse-sha256 HEX]');
     return;
   }
   const backend = fs.realpathSync(cli.backend);
@@ -215,21 +219,35 @@ async function main(args) {
     },
     runtime: { node: process.version, zlib: process.versions.zlib, platform: process.platform, arch: process.arch },
     generator_sha256: Object.fromEntries(
-      ['generate_aspect_mvp.cjs', 'aspect_mvp_scan.cjs', 'probe_outer_virgostars.cjs']
+      ['generate_aspect_mvp.cjs', 'aspect_mvp_scan.cjs', 'probe_outer_virgostars.cjs', 'tt_mvp_reuse.cjs']
         .map(name => [name, sha(fs.readFileSync(path.join(__dirname, name)))])),
   };
+  const reuse = openReuse(cli, run, readBounded, 'generate_aspect_mvp.cjs');
   fs.mkdirSync(cli['output-dir'], { recursive: true });
   const output = fs.realpathSync(cli['output-dir']);
   const runBytes = json(run);
   const runSha = sha(runBytes);
   retainOrWrite(path.join(output, 'run.json'), runBytes, 16 * 1024);
   const years = Array.from({ length: cli.last - cli.first + 1 }, (_, index) => cli.first + index);
+  let reused = 0;
   const missing = years.filter(year => {
-    const file = path.join(output, shardName(year));
-    if (!fs.existsSync(file)) return true;
-    inspectShard(file, year, runSha);
+    const filename = shardName(year);
+    const file = path.join(output, filename);
+    if (fs.existsSync(file)) {
+      inspectShard(file, year, runSha);
+      return false;
+    }
+    const source = reuse?.read(year, filename, MAX_SHARD);
+    if (!source) return true;
+    if (checkShard(source.bytes, year, reuse.runSha) !== source.count) {
+      throw new Error(`reusable aspect count mismatch for year ${year}`);
+    }
+    Buffer.from(runSha, 'hex').copy(source.bytes, 8);
+    retainOrWrite(file, source.bytes, MAX_SHARD);
+    reused++;
     return false;
   });
+  if (reused) console.log(`Reused ${reused} authenticated aspect years.`);
   let done = years.length - missing.length;
   console.log(`TT scan ${cli.first}–${cli.last}. ${done}/${years.length} annual files already present.`);
   if (missing.length) {

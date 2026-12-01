@@ -15,10 +15,14 @@ fn digest(bytes: &[u8]) -> String {
 }
 
 fn fixture(trailing: bool) -> (tempfile::TempDir, String) {
+    fixture_years(trailing, 0, 1)
+}
+
+fn fixture_years(trailing: bool, first: i16, last: i16) -> (tempfile::TempDir, String) {
     let dir = tempdir().unwrap();
     let hash = "0".repeat(64);
     let run = serde_json::to_vec(&json!({
-        "format": "VSE-TT01", "time_scale": "TT", "start_year": 0, "end_year": 1,
+        "format": "VSE-TT01", "time_scale": "TT", "start_year": first, "end_year": last,
         "step_centiseconds": 1080000, "bodies": BODIES, "targets_degrees": [0,60,90,120,180,240,270,300],
         "continuous_oppositions": [[10,11],[12,13]], "accuracy_verified": false,
         "coverage_certified": false, "safe_to_import": false, "provider": {
@@ -29,7 +33,7 @@ fn fixture(trailing: bool) -> (tempfile::TempDir, String) {
         },
     })).unwrap();
     let mut parts = Vec::new();
-    for year in 0u16..=1 {
+    for year in first..=last {
         let mut bytes = b"VSE-TT01".to_vec();
         bytes.extend(Sha256::digest(&run));
         bytes.extend(year.to_le_bytes());
@@ -40,7 +44,12 @@ fn fixture(trailing: bool) -> (tempfile::TempDir, String) {
         if trailing && year == 1 {
             bytes.push(0);
         }
-        fs::write(dir.path().join(format!("{year:04}.vst")), &bytes).unwrap();
+        let name = format!(
+            "{}{:04}.vst",
+            if year < 0 { "-" } else { "" },
+            year.unsigned_abs()
+        );
+        fs::write(dir.path().join(name), &bytes).unwrap();
         parts.push(json!({"year": year, "sha256": digest(&bytes), "count": 1}));
     }
     let manifest = serde_json::to_vec(&json!({
@@ -94,4 +103,24 @@ fn tt_aspects_detect_late_corruption_and_reject_trailing_payload() {
         .verify_all_json()
         .unwrap_err()
         .contains("compressed member"));
+}
+
+#[test]
+fn signed_shard_years_and_negative_julian_dates_are_queryable() {
+    assert_eq!(january1(-5000), -105_152.5);
+    assert_eq!(january1(-4799) - january1(-4800), 366.0);
+    for first in [-5000_i16, -1] {
+        let last = first + 1;
+        let (dir, sha) = fixture_years(false, first, last);
+        let reader = TtAspectDataset::open(dir.path(), &sha, true).unwrap();
+        let data = reader
+            .between(january1(first), january1(last + 1), None, None, None)
+            .unwrap();
+        assert_eq!(data.len(), 2);
+        assert_eq!(data[0].start_jd_tt, january1(first));
+        assert_eq!(data[1].start_jd_tt, january1(last));
+        assert!(reader
+            .between(january1(first) - 1.0, january1(last), None, None, None)
+            .is_err());
+    }
 }

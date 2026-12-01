@@ -121,8 +121,10 @@ Rust is authoritative; Python uses snake_case and JS uses camelCase. Async only 
 The shared Rust reader opens a pinned VSE-TE01 or VSE-TE02 manifest. Node
 and TypeScript expose `TtEventDataset.betweenTtJd(start, end, { body, family })`.
 Python exposes `between_tt_jd(start, end, body=..., family=...)`.
-Inputs and output bounds are Julian Dates in TT. The half-open query
-selects bracket starts and both endpoints describe the model interval.
+Inputs and output bounds are Julian Dates in TT. Catalogs through
+astronomical year −5000 accept negative Julian Dates within their
+manifest bounds. The half-open query selects bracket starts and both
+endpoints describe the model interval.
 
 VSE-TE02 adds `speed_peak` with `direction` and signed
 `speed_degrees_per_day`, plus `latitude_synod_phase` with `phase` and

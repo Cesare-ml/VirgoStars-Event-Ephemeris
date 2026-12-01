@@ -204,9 +204,10 @@ bordo apparente. La risoluzione di un secondo descrive il calcolo.
 L'accuratezza fisica dipende dalle convenzioni, dalle forze e dai dati
 del modello. Una griglia finita può omettere attraversamenti ravvicinati.
 
-Ogni file annuale `YYYY.vst` inizia con 8 byte `VSE-TT01`, 32 byte
-dell'hash di `run.json`, anno e numero di record in due interi little-endian
-da 16 bit. Segue un membro gzip con record da 8 byte. Ogni record contiene
+Ogni file annuale `YYYY.vst` o `-YYYY.vst` inizia con 8 byte
+`VSE-TT01`, 32 byte dell'hash di `run.json`, l'anno astronomico con
+segno e il conteggio dei record senza segno. Entrambi gli interi sono
+little-endian da 16 bit. Segue un membro gzip con record da 8 byte. Ogni record contiene
 un intero da 32 bit in centesimi di secondo TT dal 1° gennaio, una larghezza
 in centesimi, due indici nel catalogo corpi e un byte di angolo e flag.
 I tre bit bassi indicizzano gli angoli 0, 60, 90, 120, 180, 240, 270 e 300.

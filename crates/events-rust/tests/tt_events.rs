@@ -14,13 +14,18 @@ fn sha(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
 
-fn year(dir: &Path, y: u16, rows: Value) -> Value {
+fn year(dir: &Path, y: i16, rows: Value) -> Value {
     let count = rows.as_array().unwrap().len();
     let raw = serde_json::to_vec(&json!({"year": y, "rows": rows})).unwrap();
     let mut encoder = GzEncoder::new(Vec::new(), Compression::fast());
     encoder.write_all(&raw).unwrap();
     let bytes = encoder.finish().unwrap();
-    std::fs::write(dir.join(format!("{y:04}.json.gz")), &bytes).unwrap();
+    let name = format!(
+        "{}{:04}.json.gz",
+        if y < 0 { "-" } else { "" },
+        y.unsigned_abs()
+    );
+    std::fs::write(dir.join(name), &bytes).unwrap();
     json!({"year": y, "sha256": sha(&bytes), "count": count})
 }
 
@@ -183,4 +188,56 @@ fn filters_motion_families_in_astronomical_year_5000() {
     let legacy_bytes = serde_json::to_vec(&manifest).unwrap();
     std::fs::write(dir.path().join("manifest.json"), &legacy_bytes).unwrap();
     assert!(TtEventDataset::open(dir.path(), &sha(&legacy_bytes), true).is_err());
+}
+
+#[test]
+fn signed_catalog_queries_keep_anchors_from_ancient_padding() {
+    let dir = tempfile::tempdir().unwrap();
+    fixture(dir.path(), 2);
+    let path = dir.path().join("manifest.json");
+    let mut manifest: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    let tick = |y| ((january1(y) - january1(0)) as i64) * 8_640_000;
+    let oldest_anchor = tick(-5150);
+    let series = tick(-5001) + 364 * 8_640_000;
+    let first = year(
+        dir.path(),
+        -5000,
+        json!([
+            [0, 50, 9, 6, 2, oldest_anchor],
+            [50, 50, 9, 6, 3, oldest_anchor],
+            [100, 50, 12, 4, 0, series, 2, 2],
+        ]),
+    );
+    let second = year(dir.path(), -4999, json!([[0, 50, 9, 6, 0, tick(-4999)]]));
+    manifest["format"] = "VSE-TE02".into();
+    manifest["start_year"] = (-5000).into();
+    manifest["end_year"] = (-4999).into();
+    manifest["years"] = json!([first, second]);
+    let bytes = serde_json::to_vec(&manifest).unwrap();
+    std::fs::write(&path, &bytes).unwrap();
+
+    let dataset = TtEventDataset::open(dir.path(), &sha(&bytes), true).unwrap();
+    let found = dataset
+        .between(
+            january1(-5000),
+            january1(-4998),
+            Some("Pluto"),
+            Some(TtEventFamily::LatitudeSynodPhase),
+        )
+        .unwrap();
+    assert_eq!(found.len(), 3);
+    assert_eq!(found[0].start_jd_tt, january1(-5000));
+    assert!(
+        matches!(found[0].details, TtEventDetails::LatitudeSynodPhase {
+        phase: "R3", cycle_start_jd_tt,
+    } if cycle_start_jd_tt == january1(-5150))
+    );
+    let audit: Value = serde_json::from_str(&dataset.verify_all_json().unwrap()).unwrap();
+    assert_eq!(audit["start_year"], -5000);
+    assert_eq!(audit["records"], 4);
+
+    manifest["format"] = "VSE-TE01".into();
+    let bytes = serde_json::to_vec(&manifest).unwrap();
+    std::fs::write(path, &bytes).unwrap();
+    assert!(TtEventDataset::open(dir.path(), &sha(&bytes), true).is_err());
 }

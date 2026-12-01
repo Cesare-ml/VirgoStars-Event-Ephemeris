@@ -6,7 +6,6 @@
 import argparse
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from datetime import date
 from itertools import combinations
 import hashlib
 import json
@@ -27,11 +26,12 @@ BODIES = ("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranu
 CONTINUOUS = ((10, 11), (12, 13))
 STATUS = {"accuracy_verified": False, "coverage_certified": False, "safe_to_import": False}
 SHA = re.compile(r"[a-f0-9]{64}\Z")
-HEADER = struct.Struct("<8s32sHH")
+HEADER = struct.Struct("<8s32shH")
 RECORD = struct.Struct("<IBBBB")
 MAX_SHARD = 512 * 1024
-MAX_MANIFEST = 1024 * 1024
-FULL_RANGES = {(0, 2200), (0, 5000)}
+MAX_MANIFEST = 2 * 1024 * 1024
+FIRST_YEAR, LAST_YEAR = -5000, 5000
+FULL_RANGES = {(0, 2200), (0, 5000), (FIRST_YEAR, LAST_YEAR)}
 MAX_COUNT = 50_000
 
 
@@ -43,8 +43,12 @@ def new_json(path, value):
 
 
 def january1(year):
-    # datetime starts at year 1. Year 0000 is the preceding Gregorian leap year.
-    return 1721059.5 if year == 0 else 1721424.5 + date(year, 1, 1).toordinal()
+    """Julian Date of the proleptic Gregorian year's first midnight."""
+    return 1721059.5 + 365 * year + (year + 3) // 4 - (year + 99) // 100 + (year + 399) // 400
+
+
+def year_label(year):
+    return f"{'-' if year < 0 else ''}{abs(year):04d}"
 
 
 @dataclass(frozen=True)
@@ -61,7 +65,7 @@ class Dataset:
             raise ValueError("invalid manifest")
         run = parsed(pinned(directory / "run.json", manifest["run_sha256"], 16 * 1024))
         first, last = run["start_year"], run["end_year"]
-        if (type(first) is not int or type(last) is not int or not 0 <= first <= last <= 5000
+        if (type(first) is not int or type(last) is not int or not FIRST_YEAR <= first <= last <= LAST_YEAR
                 or not allow_partial and (first, last) not in FULL_RANGES
                 or run["format"] != FORMAT or run["time_scale"] != "TT"
                 or run["bodies"] != list(BODIES) or run["targets_degrees"] != list(TARGETS)
@@ -84,7 +88,7 @@ class Dataset:
         return cls(directory, digest, run, manifest)
 
     def shard_bytes(self, entry):
-        return pinned(self.directory / f"{entry['year']:04d}.vst", entry["sha256"], MAX_SHARD)
+        return pinned(self.directory / f"{year_label(entry['year'])}.vst", entry["sha256"], MAX_SHARD)
 
     def rows(self, entry):
         year, count = entry["year"], entry["count"]
@@ -192,7 +196,7 @@ def event(year, row):
 
 def verify(dataset, fine=None):
     if fine:
-        exclude_step = lambda run: {k: v for k, v in run.items() if k != "step_centiseconds"}
+        exclude_step = lambda run: {k: v for k, v in run.items() if k not in ("step_centiseconds", "reused_manifest_sha256")}
         if (dataset.run["step_centiseconds"] != TICKS // 8 or fine.run["step_centiseconds"] != TICKS // 16
                 or exclude_step(dataset.run) != exclude_step(fine.run)):
             raise ValueError("grid comparison needs matching inputs with 3 h primary and 1.5 h fine cadence")
@@ -270,7 +274,7 @@ def stage(dataset, output):
         with (output / name).open("xb") as file:
             file.write(pinned(dataset.directory / name, digest, limit))
     for entry in dataset.manifest["years"]:
-        with (output / f"{entry['year']:04d}.vst").open("xb") as file:
+        with (output / f"{year_label(entry['year'])}.vst").open("xb") as file:
             file.write(dataset.shard_bytes(entry))
 
 

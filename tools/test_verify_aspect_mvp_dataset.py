@@ -5,11 +5,15 @@
 import unittest
 
 from check_aspect_mvp_reference import measure
-from verify_aspect_mvp_dataset import check_1993, check_rows, grid_disagreements, january1
+from verify_aspect_mvp_dataset import check_1993, check_rows, grid_disagreements, january1, year_label
 
 
 class DatasetChecks(unittest.TestCase):
     def test_calendar_and_distinct_grid_crossings(self):
+        self.assertEqual(january1(-5000), -105152.5)
+        self.assertEqual(january1(-4799) - january1(-4800), 366)
+        self.assertEqual(january1(0) - january1(-1), 365)
+        self.assertEqual(year_label(-1), "-0001")
         self.assertEqual(january1(0), 1721059.5)
         self.assertEqual(january1(1) - january1(0), 366)
         self.assertEqual(january1(2201), 2524958.5)

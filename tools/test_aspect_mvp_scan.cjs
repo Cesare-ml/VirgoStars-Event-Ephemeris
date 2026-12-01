@@ -5,6 +5,11 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { tmpdir } = require('node:os');
+const { createHash } = require('node:crypto');
+const { openReuse, yearLabel } = require('./tt_mvp_reuse.cjs');
 const { test } = require('node:test');
 const { DAY, january1, scanSegment, swissProvider } = require('./aspect_mvp_scan.cjs');
 
@@ -14,7 +19,11 @@ function scan(at, left, right) {
   return rows;
 }
 
-test('calendar spans year 0000, Gregorian centuries and the end of 2200', () => {
+test('calendar spans signed years, Gregorian centuries and the end of 2200', () => {
+  assert.equal(january1(-5000), -105152.5);
+  assert.equal(january1(-4799) - january1(-4800), 366);
+  assert.equal(january1(0) - january1(-1), 365);
+  assert.equal(yearLabel(-1), '-0001');
   assert.equal(january1(0), 1721059.5);
   assert.equal(january1(1) - january1(0), 366);
   assert.equal(january1(1901) - january1(1900), 365);
@@ -51,4 +60,92 @@ test('position calls fail if Swiss falls back or drops the requested speed flag'
     if (rflag === 257) assert.equal(position(1721059.5, 0).longitude_deg, 0);
     else assert.throws(() => position(1721059.5, 0), /unusable JPL/);
   }
+});
+
+test('JD zero uses a centred sample and never asks Swiss for the cache sentinel', () => {
+  const calls = [];
+  const fake = {
+    SEFLG_JPLEPH: 1, SEFLG_SPEED: 256, SE_SUN: 0, SE_MOON: 1, SE_MERCURY: 2, SE_VENUS: 3,
+    SE_MARS: 4, SE_JUPITER: 5, SE_SATURN: 6, SE_URANUS: 7, SE_NEPTUNE: 8, SE_PLUTO: 9,
+    SE_TRUE_NODE: 11, SE_OSCU_APOG: 13,
+    swe_calc(jd) {
+      calls.push(jd);
+      return {
+        rflag: 257, longitude: jd < 0 ? 359.999 : 0.001,
+        longitudeSpeed: jd < 0 ? 12 : 14, latitude: jd < 0 ? -1 : 1, distance: 1,
+      };
+    },
+  };
+  const position = swissProvider(fake)(0, 1);
+  assert.deepEqual(calls, [-1 / DAY, 1 / DAY]);
+  assert.equal(position.longitude_deg, 0);
+  assert.equal(position.latitude_deg, 0);
+  assert.equal(position.speed, 13);
+});
+
+test('checkpoint reuse authenticates the manifest, recording identity and annual bytes', t => {
+  const root = fs.mkdtempSync(path.join(tmpdir(), 'tt-reuse-'));
+  const files = ['run.json', 'manifest.json', '0000.vst'].map(name => path.join(root, name));
+  t.after(() => {
+    for (const file of files) if (fs.existsSync(file)) fs.unlinkSync(file);
+    fs.rmdirSync(root);
+  });
+  const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+  const write = (file, value) => fs.writeFileSync(file, JSON.stringify(value));
+  const read = (file, limit) => {
+    assert(fs.statSync(file).size <= limit);
+    return fs.readFileSync(file);
+  };
+  const makeRun = (first, script) => ({
+    format: 'VSE-TT01', start_year: first, end_year: 0, step_centiseconds: 1080000,
+    generator_sha256: { 'generate_aspect_mvp.cjs': script, 'aspect_mvp_scan.cjs': 'same algorithm' },
+  });
+  write(files[0], makeRun(0, 'old generator'));
+  fs.writeFileSync(files[2], 'annual bytes');
+  write(files[1], {
+    format: 'VSE-TT01', run_sha256: sha(read(files[0], 1024)),
+    years: [{ year: 0, count: 1, sha256: sha(read(files[2], 1024)) }],
+  });
+  const options = { 'reuse-dir': root, 'reuse-sha256': sha(read(files[1], 1024)) };
+  const current = makeRun(-5000, 'new generator');
+  const reuse = openReuse(options, current, read, 'generate_aspect_mvp.cjs');
+  assert.equal(current.reused_manifest_sha256, options['reuse-sha256']);
+  assert.equal(reuse.read(-1, '-0001.vst', 1024), null);
+  assert.equal(reuse.read(0, '0000.vst', 1024).bytes.toString(), 'annual bytes');
+  assert.throws(() => openReuse({ ...options, 'reuse-sha256': '0'.repeat(64) },
+    current, read, 'generate_aspect_mvp.cjs'), /reusable input changed/);
+  assert.throws(() => openReuse(options, { ...current, step_centiseconds: 540000 },
+    read, 'generate_aspect_mvp.cjs'), /different format, cadence/);
+  fs.writeFileSync(files[2], 'wrong bytes');
+  assert.throws(() => reuse.read(0, '0000.vst', 1024), /reusable input changed/);
+});
+
+test('the reviewed JD-zero repair reuses surrounding years and regenerates the affected year', t => {
+  const root = fs.mkdtempSync(path.join(tmpdir(), 'tt-zero-'));
+  const files = ['run.json', 'manifest.json', '-4714.vst', '-4713.vst'].map(name => path.join(root, name));
+  t.after(() => {
+    for (const file of files) if (fs.existsSync(file)) fs.unlinkSync(file);
+    fs.rmdirSync(root);
+  });
+  const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+  const read = file => fs.readFileSync(file);
+  const makeRun = scan => ({
+    format: 'VSE-TT01', start_year: -4714, end_year: -4713, step_centiseconds: 1080000,
+    generator_sha256: { 'aspect_mvp_scan.cjs': scan },
+  });
+  const source = makeRun('ffe2717bc7cc2dee2bf1ee6ec130e7591d77338ba887c2fcda774044566fa70e');
+  fs.writeFileSync(files[0], JSON.stringify(source));
+  fs.writeFileSync(files[2], 'unaffected bytes');
+  fs.writeFileSync(files[3], 'bytes before correction');
+  fs.writeFileSync(files[1], JSON.stringify({
+    format: 'VSE-TT01', run_sha256: sha(read(files[0])),
+    years: [-4714, -4713].map((year, i) => ({ year, count: 1, sha256: sha(read(files[i + 2])) })),
+  }));
+  const options = { 'reuse-dir': root, 'reuse-sha256': sha(read(files[1])) };
+  const reviewed = makeRun('84e219eaa778254a91c54e50233f016510b2611130176ea2e6cad239fb7484db');
+  const reuse = openReuse(options, reviewed, read, 'generate_aspect_mvp.cjs');
+  assert.equal(reuse.read(-4714, '-4714.vst', 1024).bytes.toString(), 'unaffected bytes');
+  assert.equal(reuse.read(-4713, '-4713.vst', 1024), null);
+  assert.throws(() => openReuse(options, makeRun('unknown change'), read, 'generate_aspect_mvp.cjs'),
+    /different format, cadence/);
 });

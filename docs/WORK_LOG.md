@@ -2578,3 +2578,66 @@ largest offset from the USNO minute-resolution data for the 50 Moon
 phases of 2024 was 39.83 seconds. Both new readers also opened the
 complete VSE-TE01 snapshot and its linked aspects. Ran seven JavaScript
 tests and 24 Python tests in the relevant suites.
+
+## 2026-12-01 — Extend the TT event catalog from astronomical year −5000 to 5000
+
+Based on main 8a7434033e304fd473d6b024964028df3044502b. Signed annual
+indexes and TT Julian Dates work in the existing aspect and extended
+event readers. The annual filename convention uses a sign followed
+by four digits for negative years. Latitude and apsis anchors can
+start in the ancient input padding.
+
+The generators authenticate and reuse compatible recorded annual scans
+from the local 0000–5000 run. They check the exact kernel and provider,
+runtime, cadence and scan algorithm before rebinding a year to the new
+manifest. Years that contained only latitude context are scanned for
+the full event set when they enter the output interval. Generation
+continues with immutable annual checkpoints.
+
+The Windows locked Rust format, Clippy, tests and release build passed.
+JavaScript regressions verify the signed calendar and checkpoint
+authentication. The Python tests check that ancient cycle anchors
+stay inside the input padding. An independent comparison checked
+1,987 aspect records from −5000, −4800, −4714, −4713 and −4000,
+including epochs on both sides of Julian Date zero. All were within
+the original angular and timing limits. The Swiss development provider
+and independent DE441 reader both covered the ancient padding at
+year −5300.
+
+The raw aspect grids exposed four differences at one Moon–apsis
+crossing in year −4713. At JD zero, direct probes returned the Moon
+position from the preceding Swiss call. The development adapter now
+interpolates the two samples offset by one centisecond. The two
+corrected grids agree on all 1,961 records in that year. The independent
+DE441 reference confirms the crossing near JD −0.062214 TT, with a
+midpoint residual of 0.286 arcseconds. The authenticated migration
+recalculates only −4713 and reuses the surrounding annual payloads
+from the recognized previous sampler.
+
+At year −1331, two apparent apsis reversals separated by 5.94 seconds
+appeared only on the finest grid. The Swiss positions differentiated
+over one minute and the independent lunar reference both retain
+retrograde motion around the pair. The assembly now checks sub-minute
+apsis reversals against independently derived speeds and removes the
+antipodal records together when the reference holds a single direction.
+
+The final candidate covers all 10,001 years and contains 20,025,615
+aspects and 6,473,823 other events. It includes 372,417 speed peaks
+and 794,937 latitude synod phases. The SHA-256 digests are
+`49268c1a8dc8a2414c40628452eb84c5963c95af558564ac79f98b30abcd951b`
+for the aspect manifest and
+`793de04728c3f9a1bb9855af326e1a5292e6fb51e0023bd0c97ac42b7fa24377`
+for the event manifest.
+
+The complete aspect grids agree. The independent computation passed
+3,465 aspect and 680 event samples under the original limits. Eight
+event samples carry a solar review flag. The fine-grid review resolved
+all 36 disputed candidates. The final assembly reports zero incomplete
+synod cycles and preserves the 5,001 event payloads of the earlier
+catalog byte for byte. The reference report also confirms the 50 USNO
+lunar phases of 2024 within the minute-resolution margin.
+
+The signed Rust readers passed the workspace gate. Ten JavaScript
+tests and 25 Python tests passed for the scanner, data contract,
+assembler, runbook and reference helpers. Both new readers verified
+the complete earlier VSE-TE01 and VSE-TE02 archives offline.

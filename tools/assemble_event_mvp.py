@@ -19,7 +19,9 @@ import tempfile
 import zlib
 
 from run_aspect_mvp import digest, write_json
-from verify_aspect_mvp_dataset import BODIES, Dataset, SHA, STATUS, TICKS, parsed, pinned
+from verify_aspect_mvp_dataset import (
+    BODIES, FIRST_YEAR, LAST_YEAR, MAX_MANIFEST, Dataset, SHA, STATUS, TICKS, january1, parsed, pinned, year_label,
+)
 
 FORMAT = "VSE-TE01"
 EXTENDED_FORMAT = "VSE-TE02"
@@ -28,7 +30,6 @@ EXTENDED_RAW = EXTENDED_FORMAT + "-raw"
 PAD = 3
 LATITUDE_PAD = 300
 MAX_BYTES = 512 * 1024
-MAX_MANIFEST = 1024 * 1024
 SPEED_SCALE = 10**9
 MAX_SPEED = 360 * SPEED_SCALE
 MAX_ROWS = 10_000
@@ -39,17 +40,17 @@ ROOT_WIDTH = 100
 GRID_TOLERANCE = 200
 SHORT_MOTION_PAIR = TICKS // 8  # Three hours, the coarsest search cadence.
 MOTION_REFERENCE_MARGIN = 120 / 86_400
+APSIS_SPEED_HALF_STEP_SECONDS = 60
 MOTION_REFERENCE_SPEED_FLOOR = 1e-8  # Degrees per day.
 JD_YEAR_ZERO = 1721059.5
 
 
 def year_tick(year):
-    days = 365 * year + (year + 3) // 4 - (year + 99) // 100 + (year + 399) // 400
-    return days * TICKS
+    return int(january1(year) - JD_YEAR_ZERO) * TICKS
 
 
 def shard_name(year):
-    return f"{'-' if year < 0 else ''}{abs(year):04d}.json.gz"
+    return year_label(year) + ".json.gz"
 
 
 def encoded(value):
@@ -110,7 +111,7 @@ def valid_identity(body, family, code, *, raw, extended=False):
     return 1 <= body <= 9 and 0 <= code < 4
 
 
-def validate_rows(year, rows, *, raw, extended=False):
+def validate_rows(year, rows, *, raw, extended=False, first_year=0):
     origin = year_tick(year)
     limit = year_tick(year + 1) - origin
     previous = None
@@ -132,14 +133,14 @@ def validate_rows(year, rows, *, raw, extended=False):
             if len(row) != 8:
                 raise ValueError(f"{year}: solar apsis event is missing series metadata")
             anchor, index, size = row[5:]
-            if not (year_tick(-PAD) <= anchor <= origin + start and 1 <= index <= size <= 100
+            if not (year_tick(min(first_year, 0) - PAD) <= anchor <= origin + start and 1 <= index <= size <= 100
                     and (index == 1) == (anchor == origin + start)):
                 raise ValueError(f"{year}: invalid apsis series metadata")
         elif family == SPEED_PEAK:
             if len(row) != 6 or not 0 < abs(row[5]) <= MAX_SPEED or (row[5] < 0) != (code == 1):
                 raise ValueError(f"{year}: invalid signed longitude peak speed")
         elif not raw and family == LATITUDE_SYNOD:
-            if (len(row) != 6 or not year_tick(-LATITUDE_PAD) <= row[5] <= origin + start
+            if (len(row) != 6 or not year_tick(min(first_year, 0) - LATITUDE_PAD) <= row[5] <= origin + start
                     or (row[5] == origin + start) != (code == 0)):
                 raise ValueError(f"{year}: invalid latitude synod anchor")
         elif len(row) != 5:
@@ -163,7 +164,7 @@ class RawDataset:
         first, last = run["start_year"], run["end_year"]
         extended = manifest["format"] == EXTENDED_RAW
         pad = LATITUDE_PAD if extended else PAD
-        if (type(first) is not int or type(last) is not int or not 0 <= first <= last <= (5000 if extended else 2200)
+        if (type(first) is not int or type(last) is not int or not (FIRST_YEAR if extended else 0) <= first <= last <= (LAST_YEAR if extended else 2200)
                 or run["format"] != manifest["format"] or run["time_scale"] != "TT" or run["pad_years"] != pad
                 or run["step_centiseconds"] != step):
             raise ValueError(f"invalid raw event run: {directory}")
@@ -361,6 +362,74 @@ def short_motion_pairs(motions, latitudes, max_gap=SHORT_MOTION_PAIR):
                     cluster.append(event)
 
 
+def motion_reference(requests, reference, kernel, identity):
+    """Check all requested sample epochs, targets and the reference identity."""
+    probe = Path(__file__).with_name("probe_aspect_mvp_reference.cjs")
+    samples = []
+    for index in range(0, len(requests), 1024):
+        chunk = requests[index:index + 1024]
+        process = subprocess.run(["node", str(probe), str(reference), str(kernel)],
+                                 input=json.dumps(chunk), text=True, capture_output=True, timeout=300)
+        if process.returncode:
+            raise ValueError(f"Independent motion comparison failed: {process.stderr.strip()}")
+        answer = json.loads(process.stdout)
+        if any(answer.get(key) != value for key, value in identity.items()):
+            raise ValueError("Independent motion reference used a different binary")
+        for expected, observations in zip(chunk, answer["samples"], strict=True):
+            physical = {str(expected[key]) for key in ("a", "b") if expected[key] < 10}
+            if ([row["tdb"] for row in observations] != expected["tdb"]
+                    or any(row["direct_obliquity"] is not True
+                           or set(row["planets"]) != physical for row in observations)):
+                raise ValueError("Independent motion reference used a different epoch or frame")
+            samples.append(observations)
+    return samples
+
+
+def review_short_apsis_pairs(stations, reference, kernel, identity, rejected):
+    """Compare sub-minute reversals with speeds derived from independent lunar positions."""
+    import erfa
+    import numpy as np
+    from check_aspect_mvp_reference import SECONDS, lunar_points, tdb
+
+    apogee, perigee = 12, 13
+    half_step = APSIS_SPEED_HALF_STEP_SECONDS / SECONDS
+    pairs, epochs, requests = [], [], []
+    for first, last, _ in short_motion_pairs({apogee: stations.get(apogee, [])}, {},
+                                             APSIS_SPEED_HALF_STEP_SECONDS * (TICKS // SECONDS)):
+        if any((year, *row[:5]) in rejected for year, row in (first, last)):
+            continue
+        left, right = JD_YEAR_ZERO + event_tick(first) / TICKS, JD_YEAR_ZERO + event_tick(last) / TICKS
+        for tt in (left - MOTION_REFERENCE_MARGIN, left, (left + right) / 2, right,
+                   right + MOTION_REFERENCE_MARGIN):
+            sample = (tt - half_step, tt, tt + half_step)
+            epochs.append(sample)
+            requests.append({"a": 0, "b": apogee, "tdb": [tdb(jd, erfa) for jd in sample],
+                             "direct_obliquity": True})
+        pairs.append((first, last))
+
+    observations = motion_reference(requests, reference, kernel, identity)
+    speeds = []
+    for tt, records in zip(epochs, observations, strict=True):
+        before = lunar_points(tt[0], records[0]["moon"], erfa, np)[apogee]
+        after = lunar_points(tt[2], records[2]["moon"], erfa, np)[apogee]
+        speeds.append(((after - before + 180) % 360 - 180) / (tt[2] - tt[0]))
+    candidate_years = {event[0] for pair in pairs for event in pair}
+    antipodes = {(year, *row[:5]) for year, row in stations.get(perigee, []) if year in candidate_years}
+    findings = []
+    for index, (first, last) in enumerate(pairs):
+        rates = speeds[index * 5:(index + 1) * 5]
+        if not one_direction(rates) or (rates[0] < 0) != (first[1][4] == 0):
+            continue
+        for year, row in (first, last):
+            mirror = (year, *row[:2], perigee, *row[3:5])
+            if mirror not in antipodes:
+                raise ValueError("Missing antipodal perigee in short apsis pair")
+            rejected.update(((year, *row[:5]), mirror))
+        findings.append({"turns": [{"year": year, "row": row[:5]} for year, row in (first, last)],
+                         "reference_speeds_degrees_per_day": rates})
+    return {"pairs_checked": len(pairs), "pairs_excluded": findings}
+
+
 def review_motion_pairs(stations, latitudes, reference, kernel, start_year, end_year):
     """Review short reversals where the output has numerical or optical ambiguity."""
     import erfa
@@ -391,23 +460,8 @@ def review_motion_pairs(stations, latitudes, reference, kernel, start_year, end_
                          "direct_obliquity": True, "review_motion": True})
     native = reference.parent / "native" / "virgostars_ephemeris.node"
     identity = {"module_sha256": digest(reference), "native_sha256": digest(native)}
-    judged = []
-    for index in range(0, len(requests), 1024):
-        chunk = requests[index:index + 1024]
-        probe = Path(__file__).with_name("probe_aspect_mvp_reference.cjs")
-        process = subprocess.run(["node", str(probe), str(reference), str(kernel)],
-                                 input=json.dumps(chunk), text=True, capture_output=True, timeout=300)
-        if process.returncode:
-            raise ValueError(f"Independent motion comparison failed: {process.stderr.strip()}")
-        answer = json.loads(process.stdout)
-        if any(answer.get(key) != value for key, value in identity.items()):
-            raise ValueError("Independent motion reference used a different binary")
-        for expected, observations in zip(chunk, answer["samples"], strict=True):
-            if ([row["tdb"] for row in observations] != expected["tdb"]
-                    or any(row["direct_obliquity"] is not True
-                           or set(row["planets"]) != {"0", str(expected["b"])} for row in observations)):
-                raise ValueError("Independent motion reference used a different epoch or frame")
-            judged.append([row["motion"] for row in observations])
+    judged = [[row["motion"] for row in sample]
+              for sample in motion_reference(requests, reference, kernel, identity)]
 
     findings = []
     for (first, last, family), samples in zip(pairs, judged, strict=True):
@@ -421,9 +475,10 @@ def review_motion_pairs(stations, latitudes, reference, kernel, start_year, end_
                          "turns": [{"year": year, "row": row[:5]} for year, row in (first, last)],
                          "reference_speeds_degrees_per_day": rates,
                          "limb_offsets_arcsec": [row["solar_projection"]["limb_offset_arcsec"] for row in samples]})
+    apsides = review_short_apsis_pairs(stations, reference, kernel, identity, rejected)
     return rejected, {
-        "reference": identity, "pairs_checked": len(pairs),
-        "roots_excluded": len(rejected), "pairs_excluded": findings, "unresolved_pairs": unresolved,
+        "reference": identity, "pairs_checked": len(pairs), "roots_excluded": len(rejected),
+        "pairs_excluded": findings, "unresolved_pairs": unresolved, "apsis_review": apsides,
     }
 
 
@@ -497,7 +552,7 @@ def collect(scans, aspects, reference=None, kernel=None):
 
 
 def source_identity(run):
-    result = {key: val for key, val in run.items() if key not in ("step_centiseconds", "generator_sha256")}
+    result = {key: val for key, val in run.items() if key not in ("step_centiseconds", "generator_sha256", "reused_manifest_sha256")}
     result["algorithms"] = {key: sha for key, sha in run["generator_sha256"].items()
                             if key != "generate_event_mvp.cjs"}
     return result
@@ -529,7 +584,7 @@ def assemble(scans, aspects, output, reference=None, kernel=None):
     years = []
     for year, rows in by_year.items():
         rows.sort(key=sorted_key)
-        validate_rows(year, rows, raw=False, extended=extended)
+        validate_rows(year, rows, raw=False, extended=extended, first_year=first)
         for row in rows:
             name = FAMILIES[row[3]]
             records[name] += 1

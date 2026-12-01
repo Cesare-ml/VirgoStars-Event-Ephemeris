@@ -37,7 +37,7 @@ def select(directory, manifest):
         if year not in years:
             continue
         selected = {}
-        for raw in read_year(directory, part, manifest["format"])[1]:
+        for raw in read_year(directory, part, manifest["format"], first_year=first)[1]:
             body, family, code = raw[2:5]
             key = body, family, code if family in (STATION, SYNOD, LUNAR, SPEED_PEAK, LATITUDE_SYNOD) else 0
             selected.setdefault(key, raw)
@@ -182,7 +182,7 @@ def usno_phases(directory, manifest, source):
     if raw["numphases"] != 50 or len(raw["phasedata"]) != 50:
         raise ValueError("expected the complete 2024 USNO phase table")
     entry = manifest["years"][2024 - manifest["start_year"]]
-    moon = [project(2024, row) for row in read_year(directory, entry, manifest["format"])[1] if row[3] == LUNAR]
+    moon = [project(2024, row) for row in read_year(directory, entry, manifest["format"], first_year=manifest["start_year"])[1] if row[3] == LUNAR]
     matches = []
     for reference, observed in zip(raw["phasedata"], moon, strict=True):
         if reference["year"] != 2024:
