@@ -2522,3 +2522,10 @@ environments with both complete catalogs. The Rust workspace gate, 71
 installed-wheel tests, 20 wheel policy tests, and four reference geometry
 tests passed. The staged wheel and sdist passed Twine check. The standalone
 data ZIP was read back successfully with its 4,407 members.
+
+The registry accepted the 1.0.0 wheel and rejected the first source archive
+because its License-File metadata declared LICENSE-DATA.md without a matching
+root member. Included that file explicitly in the source distribution and
+added a pre-extraction check for declared license files. Five source archive
+tests passed. The corrected archive builds a wheel offline and passes strict
+Twine checks. The published wheel and both TT data manifests are unchanged.
