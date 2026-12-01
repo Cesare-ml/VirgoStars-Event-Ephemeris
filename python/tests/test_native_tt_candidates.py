@@ -25,6 +25,26 @@ def fixture():
 
 
 class TtNativeTests(unittest.TestCase):
+    def test_pluto_digest_binds_pair_and_screen(self):
+        sha = '0694335bcf6f4004f373748fcaa91a2e94e389f7a2c81fefe9e6e10933773d10'
+        screen = {'status':'unreviewed_no_solar_flag', 'scope':'candidate_midpoint',
+                  'evidence_sha256':'4f4e6ac9919b9eabbffc4ba421676723b805a68e2c4acfb14c149678b9628970',
+                  'limb_guard_arcsec':30, 'physical_occultation_verified':False}
+        result = {'sha256':sha, 'time_scale':'TT', 'frame':'Swiss apparent geocentric true ecliptic of date',
+                  'pair':'uranus-pluto', 'targets':'DE441 Uranus and Pluto system barycenters',
+                  'accuracy_verified':False, 'coverage_certified':False, 'safe_to_import':False,
+                  'file_use_not_independently_verified':True, 'candidates':[{'candidate_index':0,'target_degrees':0,
+                  'start_jd_tt':2449000.0, 'end_jd_tt':2449000.000005, 'solar_screen':screen}]}
+        class Fake:
+            def between_tt_jd(self, *args): return json.dumps(result)
+        reader = TtCandidateReport(Fake(), sha)
+        self.assertEqual(reader.between_tt_jd(2449000,2449001)['candidates'][0]['solar_screen']['status'], 'unreviewed_no_solar_flag')
+        screen['evidence_sha256'] = 'a' * 64
+        with self.assertRaises(ValueError): reader.between_tt_jd(2449000,2449001)
+        screen['evidence_sha256'] = '4f4e6ac9919b9eabbffc4ba421676723b805a68e2c4acfb14c149678b9628970'
+        result['pair']='neptune-pluto'; result['targets']='DE441 Neptune and Pluto system barycenters'
+        with self.assertRaises(ValueError): reader.between_tt_jd(2449000,2449001)
+
     def test_snapshot_bounds_status_and_consent(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "report.json"

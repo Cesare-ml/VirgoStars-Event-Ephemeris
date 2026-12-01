@@ -11,7 +11,8 @@ its original `candidate_index` and `solar_screen`: candidate 261 receives
 `solar_projection_needs_review`; the other 659 receive
 `unreviewed_no_solar_flag`. The latter does not certify the full bracket,
 visibility, timing accuracy or completeness. The 30″ limb band is heuristic.
-`physical_occultation_verified` remains false. For any other scan digest,
+`physical_occultation_verified` remains false. For any scan digest other than
+the three specifically screened daily reports,
 every annotation explicitly says `unavailable` and has no evidence hash or
 scope; the screen must not be transferred to a similar or half-day scan.
 
@@ -21,6 +22,15 @@ The compact sidecar is generated from the pinned evidence by
 included in source distributions and embedded in native bindings. It contains
 no event dates, raw Horizons responses, ephemeris kernel or third-party code.
 The full cross-check and its scientific limitations remain separately linked.
+
+Two additional hash-bound midpoint sidecars cover the daily Uranus–Pluto
+(634 candidates) and Neptune–Pluto (584 candidates) reports. Their independent
+geometry audit and limitations are documented in the
+[Pluto recovery report](OUTER_PLUTO_TT_RECOVERY_2026-12-01.md). None was
+flagged at the midpoint; each receives `unreviewed_no_solar_flag`, still with
+`physical_occultation_verified: false`. Other reports, including half-day
+scans, remain `unavailable`. These screens do not validate event times or
+coverage and do not establish a physical occultation or its absence.
 
 This development API reads supported **unreviewed** Uranus–Neptune,
 Uranus–Pluto and Neptune–Pluto scans described in the

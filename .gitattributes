@@ -4,6 +4,8 @@
 /docs/evidence/*.json text eol=lf
 # Compact, generated research screen is embedded and hash-checked in packages.
 /crates/events-rust/data/outer-tt-solar-screen.json text eol=lf
+/crates/events-rust/data/outer-tt-uranus-pluto-solar-screen.json text eol=lf
+/crates/events-rust/data/outer-tt-neptune-pluto-solar-screen.json text eol=lf
 # Preserve upstream notice bytes and their recorded SHA-256 values exactly.
 /python/virgostars_events/_licenses/THIRD_PARTY_RUST.txt -text -diff
 /bindings/event-node/THIRD_PARTY_RUST.txt -text -diff

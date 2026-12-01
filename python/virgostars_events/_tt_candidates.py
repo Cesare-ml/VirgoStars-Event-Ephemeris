@@ -15,6 +15,13 @@ from ._wire import decode_native_json
 
 _SCREEN_SCAN = "40d6437132c5f3559c528d101ac7a045f7c9fb27993055d7b8bdb6f398f67494"
 _SCREEN_EVIDENCE = "b81eda7567187fe165beff980eda289956955e5a48610f406f431b8c2c85c4fd"
+_SCREENS = {
+    _SCREEN_SCAN: ("uranus-neptune", 660, _SCREEN_EVIDENCE, frozenset({261})),
+    "0694335bcf6f4004f373748fcaa91a2e94e389f7a2c81fefe9e6e10933773d10":
+        ("uranus-pluto", 634, "4f4e6ac9919b9eabbffc4ba421676723b805a68e2c4acfb14c149678b9628970", frozenset()),
+    "fc4e58c61aa2702005e1dfcb580256d1250d3c31faf100e7ad8d1d999eade498":
+        ("neptune-pluto", 584, "e49149f7be616750f2ea6a19b947540bc97d51267050f010323805c5d9f26333", frozenset()),
+}
 
 
 class TtCandidateReport:
@@ -58,7 +65,7 @@ class TtCandidateReport:
                  "neptune-pluto":"DE441 Neptune and Pluto system barycenters"}
         pair = result.get("pair")
         if (type(pair) is not str or pair not in pairs or result.get("targets") != pairs[pair]
-                or (self._digest == _SCREEN_SCAN and pair != "uranus-neptune")):
+                or (self._digest in _SCREENS and pair != _SCREENS[self._digest][0])):
             raise ValueError("invalid native TT pair identity")
         previous = -1
         for candidate in result["candidates"]:
@@ -81,10 +88,11 @@ class TtCandidateReport:
                     or set(screen) != {"status", "scope", "evidence_sha256", "limb_guard_arcsec", "physical_occultation_verified"}
                     or screen.get("physical_occultation_verified") is not False):
                 raise ValueError("invalid native solar screening")
-            if self._digest == _SCREEN_SCAN:
-                expected = "solar_projection_needs_review" if index == 261 else "unreviewed_no_solar_flag"
-                if (index >= 660 or screen.get("status") != expected or screen.get("scope") != "candidate_midpoint"
-                        or screen.get("evidence_sha256") != _SCREEN_EVIDENCE or type(screen.get("limb_guard_arcsec")) is not int
+            if self._digest in _SCREENS:
+                _, count, evidence, flagged = _SCREENS[self._digest]
+                expected = "solar_projection_needs_review" if index in flagged else "unreviewed_no_solar_flag"
+                if (index >= count or screen.get("status") != expected or screen.get("scope") != "candidate_midpoint"
+                        or screen.get("evidence_sha256") != evidence or type(screen.get("limb_guard_arcsec")) is not int
                         or screen.get("limb_guard_arcsec") != 30):
                     raise ValueError("invalid digest-bound solar screening")
             elif (screen.get("status") != "unavailable" or screen.get("scope") is not None

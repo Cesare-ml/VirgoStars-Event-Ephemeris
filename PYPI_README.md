@@ -28,7 +28,7 @@ In this source checkout and locally built candidates, `TtCandidateReport` reads
 a caller-supplied Uranus–Neptune, Uranus–Pluto
 or Neptune–Pluto research scan using Julian Date **TT** bounds. The returned
 `pair` identifies the directed body order. A compact solar midpoint screen is
-embedded for one exact scan digest; other scans explicitly return
+embedded for three exact daily scan digests; other scans explicitly return
 `unavailable`. `solar_projection_needs_review` is a research flag, while
 `unreviewed_no_solar_flag` does not certify visibility, event accuracy or
 coverage. The full candidate scan is not bundled.

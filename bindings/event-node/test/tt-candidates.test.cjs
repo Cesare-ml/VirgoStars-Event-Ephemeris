@@ -31,7 +31,7 @@ if (process.env.VSEPH_TT_CANDIDATES) test('reads the optional local unreviewed r
   ]) if(process.env[variable]){
     const r=new TtCandidateReport(process.env[variable],sha,{allowUnreviewed:true});
     const out=r.betweenTtJd(1721059.5,2524958.5);assert.equal(out.pair,pair);assert.equal(out.candidates.length,count);
-    assert.equal(out.candidates[0].solar_screen.status,'unavailable');r.close();
+    assert.ok(out.candidates.every(x=>x.solar_screen.status==='unreviewed_no_solar_flag'&&x.solar_screen.physical_occultation_verified===false));r.close();
   }
 });
 
@@ -82,6 +82,16 @@ test('rejects fabricated or unbound solar screening',()=>{
     assert.throws(()=>reader.betweenTtJd(2449000,2449001),/pair/);
     payload=valid();payload.frame='ICRF';
     assert.throws(()=>reader.betweenTtJd(2449000,2449001),/response/);
+    const plutoSha='0694335bcf6f4004f373748fcaa91a2e94e389f7a2c81fefe9e6e10933773d10';
+    const pluto=new Reader('ignored',plutoSha,{allowUnreviewed:true});payload=valid();payload.sha256=plutoSha;
+    payload.pair='uranus-pluto';payload.targets='DE441 Uranus and Pluto system barycenters';
+    payload.candidates[0].solar_screen={status:'unreviewed_no_solar_flag',scope:'candidate_midpoint',
+      evidence_sha256:'4f4e6ac9919b9eabbffc4ba421676723b805a68e2c4acfb14c149678b9628970',limb_guard_arcsec:30,physical_occultation_verified:false};
+    assert.equal(pluto.betweenTtJd(2449000,2449001).candidates.length,1);
+    payload.candidates[0].solar_screen.evidence_sha256='a'.repeat(64);
+    assert.throws(()=>pluto.betweenTtJd(2449000,2449001),/screening/);
+    payload.pair='neptune-pluto';payload.targets='DE441 Neptune and Pluto system barycenters';
+    assert.throws(()=>pluto.betweenTtJd(2449000,2449001),/pair/);pluto.close();
     reader.close();
   }finally{require.cache[indexPath]=oldIndex;require.cache[nativePath]=oldNative;}
 });

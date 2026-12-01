@@ -230,10 +230,14 @@ class TtCandidateReport {
         !Array.isArray(result.candidates) || result.candidates.length > 10000) throw new Error('invalid native TT report response');
     const pairs={'uranus-neptune':'DE441 Uranus and Neptune system barycenters',
       'uranus-pluto':'DE441 Uranus and Pluto system barycenters','neptune-pluto':'DE441 Neptune and Pluto system barycenters'};
-    const scan='40d6437132c5f3559c528d101ac7a045f7c9fb27993055d7b8bdb6f398f67494';
+    const screens={
+      '40d6437132c5f3559c528d101ac7a045f7c9fb27993055d7b8bdb6f398f67494':['uranus-neptune',660,'b81eda7567187fe165beff980eda289956955e5a48610f406f431b8c2c85c4fd',[261]],
+      '0694335bcf6f4004f373748fcaa91a2e94e389f7a2c81fefe9e6e10933773d10':['uranus-pluto',634,'4f4e6ac9919b9eabbffc4ba421676723b805a68e2c4acfb14c149678b9628970',[]],
+      'fc4e58c61aa2702005e1dfcb580256d1250d3c31faf100e7ad8d1d999eade498':['neptune-pluto',584,'e49149f7be616750f2ea6a19b947540bc97d51267050f010323805c5d9f26333',[]],
+    };
+    const binding=Object.hasOwn(screens,this.#sha256)?screens[this.#sha256]:null;
     if (!Object.hasOwn(pairs,result.pair) || result.targets!==pairs[result.pair] ||
-        (this.#sha256===scan && result.pair!=='uranus-neptune')) throw new Error('invalid native TT pair identity');
-    const evidence='b81eda7567187fe165beff980eda289956955e5a48610f406f431b8c2c85c4fd';
+        (binding && result.pair!==binding[0])) throw new Error('invalid native TT pair identity');
     let previous=-1;
     for (const candidate of result.candidates) {
       if (!candidate || !Number.isInteger(candidate.candidate_index) || candidate.candidate_index<=previous || candidate.candidate_index>=100000)
@@ -247,9 +251,9 @@ class TtCandidateReport {
       if (!screen || typeof screen!=='object' || Object.keys(screen).sort().join(',')!==
           'evidence_sha256,limb_guard_arcsec,physical_occultation_verified,scope,status' ||
           screen.physical_occultation_verified!==false) throw new Error('invalid native solar screening');
-      if (this.#sha256===scan) {
-        const status=index===261?'solar_projection_needs_review':'unreviewed_no_solar_flag';
-        if (index>=660||screen.status!==status||screen.scope!=='candidate_midpoint'||screen.evidence_sha256!==evidence||screen.limb_guard_arcsec!==30)
+      if (binding) {
+        const status=binding[3].includes(index)?'solar_projection_needs_review':'unreviewed_no_solar_flag';
+        if (index>=binding[1]||screen.status!==status||screen.scope!=='candidate_midpoint'||screen.evidence_sha256!==binding[2]||screen.limb_guard_arcsec!==30)
           throw new Error('invalid digest-bound solar screening');
       } else if (screen.status!=='unavailable'||screen.scope!==null||screen.evidence_sha256!==null||screen.limb_guard_arcsec!==null) {
         throw new Error('solar screening is unavailable for this scan');
