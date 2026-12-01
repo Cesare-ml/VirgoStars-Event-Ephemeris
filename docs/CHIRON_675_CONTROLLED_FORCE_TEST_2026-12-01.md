@@ -1,5 +1,8 @@
 # Chiron 0675: controlled local initial-state and force comparisons
 
+For a subsequent same-service Cartesian-input control at five epochs, see
+[the Miriade comparison](CHIRON_MIRIADE_CARTESIAN_2026-12-01.md).
+
 This diagnostic follows the [MPC fit and integrator comparison](CHIRON_675_MPC_FIT_COMPARISON_2026-12-01.md).
 It does not validate Chiron's ancient orbit, generate events, measure physical
 uncertainty or establish scientific coverage. It narrows two hypotheses for
