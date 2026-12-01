@@ -9,9 +9,12 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 import gzip
 import hashlib
+from itertools import chain
 import json
+import math
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import zlib
 
@@ -32,7 +35,11 @@ MAX_ROWS = 10_000
 INGRESS, STATION, LUNAR, SYNOD, APSIS, SPEED_PEAK, LATITUDE_SYNOD = range(7)
 FAMILIES = ("ingress", "station", "lunar_phase", "synod_phase", "apsis_conjunction",
             "speed_peak", "latitude_synod_phase")
+ROOT_WIDTH = 100
 GRID_TOLERANCE = 200
+SHORT_MOTION_PAIR = TICKS // 8  # Three hours, the coarsest search cadence.
+MOTION_REFERENCE_MARGIN = 120 / 86_400
+MOTION_REFERENCE_SPEED_FLOOR = 1e-8  # Degrees per day.
 JD_YEAR_ZERO = 1721059.5
 
 
@@ -116,7 +123,7 @@ def validate_rows(year, rows, *, raw, extended=False):
             raise ValueError(f"{year}: invalid event record field")
         start, span, body, family, code = row[:5]
         key = sorted_key(row)
-        if (not 0 <= start < limit or not 0 <= span <= 100 or start + span > limit
+        if (not 0 <= start < limit or not 0 <= span <= ROOT_WIDTH or start + span > limit
                 or not valid_identity(body, family, code, raw=raw, extended=extended)
                 or previous is not None and key <= previous):
             raise ValueError(f"{year}: invalid, unordered or duplicate event record")
@@ -336,7 +343,97 @@ def attach_latitude_synods(by_year, streams, first, last):
     return findings
 
 
-def collect(scans, aspects):
+def short_motion_pairs(motions, latitudes, max_gap=SHORT_MOTION_PAIR):
+    """Select clusters of two adjacent opposite turns within the given interval."""
+    for streams, family in ((motions, STATION), (latitudes, LATITUDE_SYNOD)):
+        for stream in streams.values():
+            turns = (event for event in stream if event[1][3] == family
+                     and (family != LATITUDE_SYNOD or event[1][4] in (1, 3)))
+            cluster = []
+            for event in chain(turns, (None,)):
+                if event is None or (cluster and event_tick(event) - event_tick(cluster[-1]) > max_gap):
+                    if len(cluster) == 2:
+                        first, last = cluster
+                        if first[1][4] != last[1][4]:
+                            yield first, last, family
+                    cluster = []
+                if event is not None:
+                    cluster.append(event)
+
+
+def review_motion_pairs(stations, latitudes, reference, kernel, start_year, end_year):
+    """Review short reversals where the output has numerical or optical ambiguity."""
+    import erfa
+    from check_aspect_mvp_reference import tdb
+
+    lower = JD_YEAR_ZERO + year_tick(start_year) / TICKS
+    upper = JD_YEAR_ZERO + year_tick(end_year + 1) / TICKS - 1 / TICKS
+    pairs, requests = [], []
+    rejected = set()
+    unresolved = []
+    for first, last, _ in short_motion_pairs(stations, latitudes, ROOT_WIDTH):
+        if (start_year <= first[0] <= last[0] <= end_year
+                and event_tick(last) <= event_tick(first) + first[1][1]):
+            rejected.update((year, *row[:5]) for year, row in (first, last))
+            unresolved.append([{"year": year, "row": row[:5]} for year, row in (first, last)])
+    for first, last, family in short_motion_pairs(stations, latitudes):
+        if (not start_year <= first[0] <= last[0] <= end_year
+                or any((year, *row[:5]) in rejected for year, row in (first, last))):
+            continue
+        body = first[1][2]
+        if body >= 10:
+            continue
+        left, right = JD_YEAR_ZERO + event_tick(first) / TICKS, JD_YEAR_ZERO + event_tick(last) / TICKS
+        epochs = (max(lower, left - MOTION_REFERENCE_MARGIN), left, (left + right) / 2, right,
+                  min(upper, right + MOTION_REFERENCE_MARGIN))
+        pairs.append((first, last, family))
+        requests.append({"a": 0, "b": body, "tdb": [tdb(jd, erfa) for jd in epochs],
+                         "direct_obliquity": True, "review_motion": True})
+    native = reference.parent / "native" / "virgostars_ephemeris.node"
+    identity = {"module_sha256": digest(reference), "native_sha256": digest(native)}
+    judged = []
+    for index in range(0, len(requests), 1024):
+        chunk = requests[index:index + 1024]
+        probe = Path(__file__).with_name("probe_aspect_mvp_reference.cjs")
+        process = subprocess.run(["node", str(probe), str(reference), str(kernel)],
+                                 input=json.dumps(chunk), text=True, capture_output=True, timeout=300)
+        if process.returncode:
+            raise ValueError(f"Independent motion comparison failed: {process.stderr.strip()}")
+        answer = json.loads(process.stdout)
+        if any(answer.get(key) != value for key, value in identity.items()):
+            raise ValueError("Independent motion reference used a different binary")
+        for expected, observations in zip(chunk, answer["samples"], strict=True):
+            if ([row["tdb"] for row in observations] != expected["tdb"]
+                    or any(row["direct_obliquity"] is not True
+                           or set(row["planets"]) != {"0", str(expected["b"])} for row in observations)):
+                raise ValueError("Independent motion reference used a different epoch or frame")
+            judged.append([row["motion"] for row in observations])
+
+    findings = []
+    for (first, last, family), samples in zip(pairs, judged, strict=True):
+        field = "latitude_speed" if family == LATITUDE_SYNOD else "longitude_speed"
+        rates = [row[field] for row in samples]
+        if (not all(row["solar_projection"]["status"] == "inside_apparent_disk" for row in samples)
+                or not one_direction(rates)):
+            continue
+        rejected.update((year, *row[:5]) for year, row in (first, last))
+        findings.append({"body": BODIES[first[1][2]], "family": FAMILIES[family],
+                         "turns": [{"year": year, "row": row[:5]} for year, row in (first, last)],
+                         "reference_speeds_degrees_per_day": rates,
+                         "limb_offsets_arcsec": [row["solar_projection"]["limb_offset_arcsec"] for row in samples]})
+    return rejected, {
+        "reference": identity, "pairs_checked": len(pairs),
+        "roots_excluded": len(rejected), "pairs_excluded": findings, "unresolved_pairs": unresolved,
+    }
+
+
+def one_direction(rates):
+    floor = MOTION_REFERENCE_SPEED_FLOOR
+    return (len(rates) == 5 and all(math.isfinite(rate) for rate in rates)
+            and (all(rate > floor for rate in rates) or all(rate < -floor for rate in rates)))
+
+
+def collect(scans, aspects, reference=None, kernel=None):
     preferred = scans[-1]
     first, last = preferred.run["start_year"], preferred.run["end_year"]
     motions = defaultdict(list)
@@ -380,10 +477,23 @@ def collect(scans, aspects):
                 if moon is not None and code != (moon + 1) % 4 and first <= year <= last:
                     counts["lunar_order"] += 1
                 moon = code
+    motion_review = None
+    if reference is not None:
+        stations = defaultdict(list)
+        for year, rows in by_year.items():
+            for row in rows:
+                if row[3] == STATION:
+                    stations[row[2]].append((year, row))
+        rejected, motion_review = review_motion_pairs(stations, latitudes, reference, kernel, first, last)
+        for streams in (motions, latitudes):
+            for body, stream in streams.items():
+                streams[body] = [(year, row) for year, row in stream if (year, *row[:5]) not in rejected]
+        for year, rows in by_year.items():
+            by_year[year] = [row for row in rows if row[3] != STATION or (year, *row[:5]) not in rejected]
     label_series(series)
     cycles, secondary = attach_planetary_stations(by_year, motions, first, last)
     latitude_findings = attach_latitude_synods(by_year, latitudes, first, last)
-    return by_year, counts, by_comparison, examples, cycles, secondary, latitude_findings
+    return by_year, counts, by_comparison, examples, cycles, secondary, latitude_findings, motion_review
 
 
 def source_identity(run):
@@ -393,7 +503,7 @@ def source_identity(run):
     return result
 
 
-def assemble(scans, aspects, output):
+def assemble(scans, aspects, output, reference=None, kernel=None):
     preferred = scans[-1]
     if any(source_identity(scan.run) != source_identity(preferred.run) for scan in scans[:-1]):
         raise ValueError("TT event grids have different source identities")
@@ -405,9 +515,13 @@ def assemble(scans, aspects, output):
         raise ValueError("aspect and event production providers differ")
     extended = preferred.run["format"] == EXTENDED_RAW
     format_name = EXTENDED_FORMAT if extended else FORMAT
-    by_year, issues, by_comparison, examples, cycles, secondary, latitude_findings = collect(scans, aspects)
+    if extended and (reference is None or kernel is None or digest(kernel) != provider["kernel_sha256"]):
+        raise ValueError("VSE-TE02 needs the independent reference module and matching DE441 kernel")
+    by_year, issues, by_comparison, examples, cycles, secondary, latitude_findings, motion_review = collect(
+        scans, aspects, reference, kernel)
     if extended:
         issues["latitude_cycles"] = len(latitude_findings)
+        provider = {**provider, "motion_review_sha256": hashlib.sha256(encoded(motion_review)).hexdigest()}
     output.mkdir(parents=True, exist_ok=True)
     records = Counter()
     by_body = defaultdict(Counter)
@@ -443,7 +557,7 @@ def assemble(scans, aspects, output):
         "findings": {**issues, "synod_cycles": len(cycles)}, "examples": examples,
         "comparison_details": dict(by_comparison),
         "secondary_reversals_in_synod_cycles": dict(secondary), "synod_cycle_examples": cycles[:100],
-        "latitude_cycle_examples": latitude_findings[:100],
+        "latitude_cycle_examples": latitude_findings[:100], "motion_review": motion_review,
     }
 
 
@@ -453,6 +567,8 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     for name in ("coarse-sha256", "fine-sha256", "aspects-sha256"):
         parser.add_argument("--" + name, required=True)
+    parser.add_argument("--reference-module", type=Path)
+    parser.add_argument("--kernel", type=Path)
     parser.add_argument("--confirmation", type=Path)
     parser.add_argument("--confirmation-sha256")
     parser.add_argument("--refined", type=Path)
@@ -470,7 +586,11 @@ def main():
     if args.refined:
         scans.append(RawDataset.open(args.refined, args.refined_sha256, TICKS // 64))
     aspects = Dataset.open(args.aspects, args.aspects_sha256, allow_partial=True)
-    report = assemble(scans, aspects, args.output)
+    if bool(args.reference_module) != bool(args.kernel):
+        parser.error("--reference-module and --kernel must be supplied together")
+    reference = args.reference_module.resolve() if args.reference_module else None
+    kernel = args.kernel.resolve() if args.kernel else None
+    report = assemble(scans, aspects, args.output, reference, kernel)
     args.report.parent.mkdir(parents=True, exist_ok=True)
     write_json(args.report, report)
     print(f"{report['years']} years, {report['records']} events. Manifest SHA-256 {report['manifest_sha256']}")

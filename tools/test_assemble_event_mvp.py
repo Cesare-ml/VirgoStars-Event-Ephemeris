@@ -7,7 +7,7 @@ import unittest
 from assemble_event_mvp import (
     APSIS, INGRESS, LATITUDE_SYNOD, SPEED_PEAK, STATION, SYNOD, attach_latitude_synods,
     attach_planetary_stations, compare, four_month_cutoff,
-    groups, label_series, validate_rows, year_tick,
+    groups, label_series, one_direction, short_motion_pairs, validate_rows, year_tick,
 )
 from verify_aspect_mvp_dataset import TICKS
 
@@ -69,6 +69,27 @@ class EventAssemblyTests(unittest.TestCase):
         for row, extended in ((direct, False), ([*direct[:5], 0], True), ([*direct[:5], -10], True)):
             with self.assertRaises(ValueError):
                 validate_rows(5000, [row], raw=False, extended=extended)
+
+    def test_occultation_review_only_considers_isolated_pairs(self):
+        def turn(tick, code):
+            return 5000, [tick, 10, 9, LATITUDE_SYNOD, code]
+
+        first, second = turn(100, 1), turn(200, 3)
+        following = [turn(2 * TICKS, 1), turn(2 * TICKS + 100, 3), turn(2 * TICKS + 200, 1)]
+        with_crossing = [first, turn(150, 2), second, *following]
+        self.assertEqual(list(short_motion_pairs({}, {9: with_crossing})), [(first, second, LATITUDE_SYNOD)])
+        self.assertTrue(one_direction([0.001] * 5))
+        self.assertTrue(one_direction([-0.001] * 5))
+        self.assertFalse(one_direction([0.001, -0.001, 0.001, 0.001, 0.001]))
+        self.assertFalse(one_direction([0.001, 0.001, 0.0, 0.001, 0.001]))
+
+    def test_isolates_touching_brackets_from_a_later_reversal(self):
+        first = 4205, [100, 66, 12, STATION, 0]
+        second = 4205, [166, 65, 12, STATION, 1]
+        later = 4205, [136_000, 66, 12, STATION, 0]
+        streams = {12: [first, second, later]}
+        self.assertEqual(list(short_motion_pairs(streams, {})), [])
+        self.assertEqual(list(short_motion_pairs(streams, {}, 100)), [(first, second, STATION)])
 
     def test_apsis_series_on_both_sides_of_leap_year_boundary(self):
         item = [365 * TICKS, 10, 12, APSIS, 0]

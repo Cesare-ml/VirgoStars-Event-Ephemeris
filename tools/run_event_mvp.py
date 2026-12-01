@@ -71,7 +71,7 @@ def scan_events(args, runner):
                 or (events.run["start_year"], events.run["end_year"], events.run["provider"]["kernel_sha256"])
                 != (args.start_year, args.end_year, args.kernel_sha256)):
             raise ValueError(f"Existing event scan has a different format, range or kernel: {directory}")
-        runner.log(f"Found complete {name}. Manifest SHA-256 {events.digest}")
+        runner.log(f"Found complete {directory.name}. Manifest SHA-256 {events.digest}")
         result.append(events)
     return result
 
@@ -98,7 +98,11 @@ def run(args, work, runner):
     }
     job = work / hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:20]
     job.mkdir(exist_ok=True)
-    aspect_review = review_aspects(args, job, runner, aspect, fine, python, reference) if fine else None
+    aspect_review = None
+    if fine:
+        aspect_job = job / "aspect-review"
+        aspect_job.mkdir(exist_ok=True)
+        aspect_review = review_aspects(args, aspect_job, runner, aspect, fine, python, reference)
     format_name = EXTENDED_FORMAT if args.extended else FORMAT
     assembly_expected = {
         "kind": format_name + "_ASSEMBLY", "time_scale": "TT", "aspects_sha256": aspect.digest,
@@ -111,6 +115,8 @@ def run(args, work, runner):
         inputs = []
         for (_, _, option, _), source in zip(GRIDS, events, strict=True):
             inputs.extend(("--" + option, source.directory, "--" + option + "-sha256", source.digest))
+        if args.extended:
+            inputs.extend(("--reference-module", args.reference_module, "--kernel", args.kernel))
         code = runner.command("TT event catalog", python, TOOLS / "assemble_event_mvp.py",
                               "--aspects", aspect.directory, "--aspects-sha256", aspect.digest,
                               "--output", output, "--report", report, *inputs, allowed=(0, 2))

@@ -44,8 +44,13 @@ ricerca. I margini del campione indipendente sono ±30 minuti e
 e R3, e conferma del segno del moto ai lati a ±1 ora per R2 e D4.
 Il controllo in latitudine usa l'obliquità della serie diretta di
 Vondrák, in accordo con la convenzione eclittica della generazione.
-Il rapporto conserva i casi fuori margine e le fasi senza un estremo
-identificato. La larghezza del bracket e la quantizzazione della velocità
+Nell'assemblaggio, due inversioni ravvicinate entro tre ore vengono
+escluse insieme se il secondo motore conferma che il corpo rimane
+dietro al disco solare e mantiene la stessa direzione nei cinque
+campioni attorno alle inversioni. Si escludono anche le coppie i cui
+intervalli si toccano o si sovrappongono alla risoluzione disponibile.
+Il rapporto conserva gli intervalli originali, i valori indipendenti e
+le fasi senza un estremo identificato. La larghezza del bracket e la quantizzazione della velocità
 descrivono il calcolo e il formato.
 
 ## Generazione e ripresa
