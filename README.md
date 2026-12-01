@@ -18,7 +18,11 @@ without Chiron, dataset and reference checks, and data-bearing local npm and
 Python installations. The Rust-backed `TtAspectDataset` API exposes the
 generated intervals.
 
-The expanded TT catalog adds sign ingresses, stations, lunar phases, planetary synod phases and solar apsis conjunction series to the same local packages. See [TT event MVP](docs/TT_EVENT_MVP.md).
+The TT event catalog also includes sign ingresses, stations, lunar phases,
+planetary synod phases and solar apsis conjunction series. The development
+workflow generates a local VSE-TE02 catalog for 0000–5000 with signed
+longitude speed peaks and latitude synod phases. See the [TT event
+catalog](docs/TT_EVENT_MVP.md).
 
 For a source distribution, the raw `maturin sdist` retains a workspace lockfile
 that cannot be used with the reduced workspace and `--locked`. With Python 3.12+

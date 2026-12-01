@@ -32,8 +32,9 @@ function moonAtEmission(engine, tdb) {
   throw new Error('lunar light-time iteration did not converge');
 }
 
-function planet(engine, tdb, id) {
-  const row = engine.experimentalLongTermApparentTdb(tdb, id);
+function planet(engine, tdb, id, directObliquity) {
+  const row = directObliquity ? engine.experimentalLongTermDirectObliquityTdb(tdb, id)
+    : engine.experimentalLongTermApparentTdb(tdb, id);
   const [longitude_deg, latitude_deg, distance_au] = row.xx;
   if (row.target !== PLANETS[id] || row.timeSource !== 'TDB_INPUT'
       || ![longitude_deg, latitude_deg, distance_au].every(Number.isFinite)
@@ -44,14 +45,16 @@ function planet(engine, tdb, id) {
   return { longitude_deg, latitude_deg, distance_au };
 }
 
-function probe(engine, tdb, a, b) {
+function probe(engine, tdb, a, b, directObliquity) {
   const physical = [a, b].filter(id => id < PLANETS.length);
-  const planets = Object.fromEntries(physical.map(id => [id, planet(engine, tdb, id)]));
+  const planets = Object.fromEntries(physical.map(id => [id, planet(engine, tdb, id, directObliquity)]));
   const screened = physical.filter(id => id !== 0);
-  const sun = screened.length ? planets[0] ?? planet(engine, tdb, 0) : null;
+  const sun = screened.length ? planets[0] ?? planet(engine, tdb, 0, directObliquity) : null;
   return {
     tdb,
+    direct_obliquity: directObliquity,
     planets: Object.fromEntries(physical.map(id => [id, planets[id].longitude_deg])),
+    latitudes: Object.fromEntries(physical.map(id => [id, planets[id].latitude_deg])),
     moon: b >= PLANETS.length ? moonAtEmission(engine, tdb) : null,
     solar: screened.some(id => solarProjection(sun, planets[id]).limb_offset_arcsec <= 30),
   };
@@ -65,12 +68,12 @@ function main() {
   const nativePath = path.join(path.dirname(entry), 'native', 'virgostars_ephemeris.node');
   const rows = JSON.parse(fs.readFileSync(0, 'utf8'));
   if (!Array.isArray(rows) || rows.length < 1 || rows.length > 3640) throw new Error('invalid reference sample count');
-  const samples = rows.map(({ a, b, tdb }) => {
+  const samples = rows.map(({ a, b, tdb, direct_obliquity = false }) => {
     if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || a >= b || b >= 14
-        || !Array.isArray(tdb) || tdb.length !== 3 || !tdb.every(Number.isFinite)) {
+        || typeof direct_obliquity !== 'boolean' || !Array.isArray(tdb) || ![3, 5].includes(tdb.length) || !tdb.every(Number.isFinite)) {
       throw new Error('invalid reference sample');
     }
-    return tdb.map(jd => probe(engine, jd, a, b));
+    return tdb.map(jd => probe(engine, jd, a, b, direct_obliquity));
   });
   console.log(JSON.stringify({ module_sha256: digest(entry), native_sha256: digest(nativePath), samples }));
 }

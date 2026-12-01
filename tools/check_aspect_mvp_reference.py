@@ -19,6 +19,8 @@ GM = (398600.435507 + 4902.800118) * SECONDS ** 2  # DE440/441 Earth+Moon, km³/
 # Numerical agreement screens chosen before running the reference sample.
 LIMITS = {"physical": (1.0, 120), "lunar_point": (5.0, 600)}
 LUNAR_FRAME = "Vondrak equator and direct obliquity of date with IAU 2006/2000A nutation"
+DIRECT_OBLIQUITY_FRAME = "Vondrak equator and separately fitted Vondrak obliquity of date"
+POLE_FIT_FRAME = "Vondrak fitted equator and ecliptic poles of date"
 # Vondrak, Capitaine & Wallace (2011), Eq. 10 and Table 3.
 # Period in Julian centuries, cosine and sine amplitudes in arcseconds.
 OBLIQUITY_TERMS = (
@@ -88,7 +90,7 @@ def measure(sample, limits, values):
             "within_limits": abs(arcsec) <= angular_limit and changes_sign}
 
 
-def plan(audit, erfa):
+def plan(audit, erfa, *, direct_obliquity=False):
     if (audit.get("kind") != "VSE-TT01_STRUCTURAL_AUDIT" or audit.get("time_scale") != "TT"
             or any(audit.get(k) is not v for k, v in STATUS.items())
             or not 1 <= len(audit["sample_plan"]) <= 3640):
@@ -107,7 +109,8 @@ def plan(audit, erfa):
         kind = "physical" if b < 10 else "lunar_point"
         margin = LIMITS[kind][1] / SECONDS
         points = (start - margin, (start + end) / 2, end + margin)
-        requests.append({"a": a, "b": b, "tdb": [tdb(jd, erfa) for jd in points]})
+        requests.append({"a": a, "b": b, "tdb": [tdb(jd, erfa) for jd in points],
+                         "direct_obliquity": direct_obliquity})
         epochs.append((kind, points))
     return requests, epochs
 
@@ -125,6 +128,7 @@ def compare(audit, result, requests, epochs, erfa, np):
         for jd, expected_tdb, observed in zip(times, expected["tdb"], samples, strict=True):
             physical = {int(key): lon for key, lon in observed["planets"].items()}
             if (not math.isclose(observed["tdb"], expected_tdb, rel_tol=0, abs_tol=0)
+                    or observed["direct_obliquity"] is not expected["direct_obliquity"]
                     or set(physical) != {index for index in (a, b) if index < 10}
                     or any(not 0 <= lon < 360 for lon in physical.values()) or type(observed["solar"]) is not bool):
                 raise ValueError("reference epoch or target does not match the sample")
@@ -144,12 +148,13 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--audit-sha256", required=True)
     parser.add_argument("--kernel-sha256", required=True)
+    parser.add_argument("--direct-obliquity", action="store_true", help="use the matched direct Vondrak fit")
     args = parser.parse_args()
     import erfa
     import numpy as np
 
     audit = parsed(pinned(args.audit, args.audit_sha256, 8 * 1024 * 1024))
-    requests, epochs = plan(audit, erfa)
+    requests, epochs = plan(audit, erfa, direct_obliquity=args.direct_obliquity)
     with args.kernel.open("rb") as file:
         kernel_sha = hashlib.file_digest(file, "sha256").hexdigest()
     if kernel_sha != args.kernel_sha256 or kernel_sha != audit["kernel_sha256"]:
@@ -172,6 +177,7 @@ def main():
         "reference_native_sha256": result["native_sha256"], "erfa_version": erfa.__version__,
         "time_scale": "TT", **STATUS, "sample_count": len(details), "outside_limits": differing,
         "lunar_reference_frame": LUNAR_FRAME,
+        "physical_reference_frame": DIRECT_OBLIQUITY_FRAME if args.direct_obliquity else POLE_FIT_FRAME,
         "solar_review": solar, "samples": details,
     }
     digest = new_json(args.report, report)

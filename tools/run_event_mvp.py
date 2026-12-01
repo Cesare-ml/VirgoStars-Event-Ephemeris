@@ -12,13 +12,13 @@ import re
 import subprocess
 import sys
 
-from assemble_event_mvp import PAD, RawDataset
+from assemble_event_mvp import EXTENDED_FORMAT, EXTENDED_RAW, FORMAT, LATITUDE_PAD, PAD, RAW, RawDataset
 from run_aspect_mvp import (
     DEFAULT_BACKEND, DEFAULT_KERNEL, DEFAULT_KERNEL_SHA, DEFAULT_REFERENCE, TOOLS, Runner,
-    checkpoint, checkout_identity, digest, make_bundles, prepare_python, scan, verify_report,
+    checkpoint, checkout_identity, digest, make_bundles, prepare_python, review_aspects, scan, verify_report,
     workflow_lock, write_json,
 )
-from verify_aspect_mvp_dataset import SHA, TICKS
+from verify_aspect_mvp_dataset import FULL_RANGES, SHA, TICKS
 from verify_event_mvp_packages import catalog
 
 GRIDS = (
@@ -30,16 +30,21 @@ GRIDS = (
 YEAR_FILE = re.compile(r"-?\d{4}\.json\.gz\Z", re.ASCII)
 
 
-def progress(root, first, last):
+def grid_directory(root, name, extended):
+    return root / (name.replace("tt-events-", "tt-events-v2-") if extended else name)
+
+
+def progress(root, first, last, extended):
+    pad = LATITUDE_PAD if extended else PAD
     for name, _, _, _ in GRIDS:
-        directory = root / name
+        directory = grid_directory(root, name, extended)
         count = 0
         if directory.is_dir():
             count = sum(YEAR_FILE.fullmatch(file.name) is not None
-                        and first - PAD <= int(file.name.split(".")[0]) <= last + PAD
+                        and first - pad <= int(file.name.split(".")[0]) <= last + pad
                         for file in directory.iterdir())
         state = "manifest complete" if (directory / "manifest.json").is_file() else "manifest pending"
-        print(f"{name}: {count}/{last - first + 1 + 2 * PAD} checkpoint years, {state}")
+        print(f"{directory.name}: {count}/{last - first + 1 + 2 * pad} checkpoint years, {state}")
     log = root / "event-workflow" / "run.log"
     if log.is_file():
         with log.open("rb") as file:
@@ -51,19 +56,21 @@ def progress(root, first, last):
 
 def scan_events(args, runner):
     result = []
+    format_name = EXTENDED_RAW if args.extended else RAW
+    options = ["--extended"] if args.extended else []
     for name, hours, _, ticks in GRIDS:
-        directory = args.root / name
+        directory = grid_directory(args.root, name, args.extended)
         path = directory / "manifest.json"
         if not path.is_file():
             runner.command(name, "node", TOOLS / "generate_event_mvp.cjs", "--backend", args.backend,
                            "--kernel", args.kernel, "--kernel-sha256", args.kernel_sha256,
                            "--output-dir", directory, "--start-year", args.start_year,
-                           "--end-year", args.end_year, "--step-hours", hours, "--jobs", args.jobs)
+                           "--end-year", args.end_year, "--step-hours", hours, "--jobs", args.jobs, *options)
         events = RawDataset.open(directory, digest(path), ticks)
-        if (events.run["start_year"], events.run["end_year"], events.run["provider"]["kernel_sha256"]) != (
-            args.start_year, args.end_year, args.kernel_sha256,
-        ):
-            raise ValueError(f"Existing event scan has a different range or kernel: {directory}")
+        if (events.run["format"] != format_name
+                or (events.run["start_year"], events.run["end_year"], events.run["provider"]["kernel_sha256"])
+                != (args.start_year, args.end_year, args.kernel_sha256)):
+            raise ValueError(f"Existing event scan has a different format, range or kernel: {directory}")
         runner.log(f"Found complete {name}. Manifest SHA-256 {events.digest}")
         result.append(events)
     return result
@@ -75,6 +82,7 @@ def code_for(findings):
 
 def run(args, work, runner):
     aspect = scan(args, args.root, "tt-3h", "3", runner)
+    fine = scan(args, args.root, "tt-90min", "1.5", runner) if args.extended else None
     events = scan_events(args, runner)
     shared = args.root / "workflow"
     shared.mkdir(exist_ok=True)
@@ -84,13 +92,16 @@ def run(args, work, runner):
     identity = {
         **checkout_identity(), **reference,
         "event_command_sha256": digest(Path(__file__)), "aspect_manifest_sha256": aspect.digest,
+        "aspect_fine_manifest_sha256": fine.digest if fine else None,
         "grids": [item.digest for item in events], "review_versions": packages, "review_python": str(python),
         "usno_sha256": digest(args.usno_2024) if args.usno_2024 else None,
     }
     job = work / hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:20]
     job.mkdir(exist_ok=True)
+    aspect_review = review_aspects(args, job, runner, aspect, fine, python, reference) if fine else None
+    format_name = EXTENDED_FORMAT if args.extended else FORMAT
     assembly_expected = {
-        "kind": "VSE-TE01_ASSEMBLY", "time_scale": "TT", "aspects_sha256": aspect.digest,
+        "kind": format_name + "_ASSEMBLY", "time_scale": "TT", "aspects_sha256": aspect.digest,
         "start_year": args.start_year, "end_year": args.end_year, "event_grid_sha256": identity["grids"],
     }
 
@@ -116,7 +127,7 @@ def run(args, work, runner):
         raise ValueError("catalog used a different grid result")
 
     reference_expected = {
-        **reference, "kind": "VSE-TE01_INDEPENDENT_SAMPLE", "time_scale": "TT",
+        **reference, "kind": format_name + "_INDEPENDENT_SAMPLE", "time_scale": "TT",
         "manifest_sha256": manifest_sha, "kernel_sha256": args.kernel_sha256,
     }
 
@@ -143,11 +154,12 @@ def run(args, work, runner):
     bundles = checkpoint(
         job, "packages-checkpoint",
         lambda attempt: make_bundles(attempt, aspect, python, target,
-                                     (aspect.run["start_year"], aspect.run["end_year"]) != (0, 2200),
+                                     (args.start_year, args.end_year) not in FULL_RANGES,
                                      runner, event_catalog=(output, manifest_sha)),
         runner,
     )
-    pending = code_for((*checked["findings"].values(), *discrepancies(compared)))
+    aspect_findings = aspect_review["findings"].values() if aspect_review else ()
+    pending = code_for((*checked["findings"].values(), *discrepancies(compared), *aspect_findings))
     summary = job / "summary.json"
     write_json(summary, {
         "state": "review_required" if pending else "checks_passed", "inputs": identity,
@@ -156,7 +168,7 @@ def run(args, work, runner):
         "accuracy_verified": False, "coverage_certified": False, "safe_to_import": False,
         "findings": checked["findings"], "reference_discrepancies": compared["outside_limits"],
         "reference_solar_review": compared["solar_review"],
-        "assembly": str(built["report"]), "reference": str(reference_report),
+        "assembly": str(built["report"]), "reference": str(reference_report), "aspect_review": aspect_review,
         "local_bundles": {key: str(path) for key, path in bundles.items()},
     })
     runner.log(f"Extended dataset summary and package paths: {summary}")
@@ -165,23 +177,27 @@ def run(args, work, runner):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    root = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "VirgoStars" / "AspectMVP"
-    for name, default in (("root", root), ("backend", DEFAULT_BACKEND), ("kernel", DEFAULT_KERNEL),
+    for name, default in (("root", None), ("backend", DEFAULT_BACKEND), ("kernel", DEFAULT_KERNEL),
                           ("reference-module", DEFAULT_REFERENCE), ("review-python", None), ("usno-2024", None)):
         parser.add_argument("--" + name, type=Path, default=default)
     parser.add_argument("--kernel-sha256", default=DEFAULT_KERNEL_SHA)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--start-year", type=int, default=0)
     parser.add_argument("--end-year", type=int, default=2200)
+    parser.add_argument("--extended", action="store_true", help="include speed peaks and latitude synods")
     parser.add_argument("--status", action="store_true")
     args = parser.parse_args()
-    if not 0 <= args.start_year <= args.end_year <= 2200 or not 1 <= args.jobs <= 16:
+    if not 0 <= args.start_year <= args.end_year <= 5000 or not 1 <= args.jobs <= 16:
         parser.error("invalid year range or worker count")
+    args.extended |= args.end_year > 2200
+    if args.root is None:
+        name = "AspectMVP5000" if args.extended else "AspectMVP"
+        args.root = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "VirgoStars" / name
     for key in ("root", "backend", "kernel", "reference_module", "review_python", "usno_2024"):
         if (path := getattr(args, key)) is not None:
             setattr(args, key, path.resolve())
     if args.status:
-        progress(args.root, args.start_year, args.end_year)
+        progress(args.root, args.start_year, args.end_year, args.extended)
         return 0
     if os.name != "nt" or sys.version_info < (3, 12) or not SHA.fullmatch(args.kernel_sha256):
         parser.error("the workflow requires Windows, Python 3.12+ and a lowercase kernel SHA-256")

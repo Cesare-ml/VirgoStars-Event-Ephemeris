@@ -185,7 +185,8 @@ export class TtAspectDataset {
   close(): void;
 }
 
-export type TtEventFamily = 'ingress' | 'station' | 'lunar_phase' | 'synod_phase' | 'apsis_conjunction';
+export type TtEventFamily = 'ingress' | 'station' | 'lunar_phase' | 'synod_phase' | 'apsis_conjunction'
+  | 'speed_peak' | 'latitude_synod_phase';
 export type TtMotionDirection = 'direct' | 'retrograde';
 export type TtEvent = { body: TtMvpBody; start_jd_tt: number; end_jd_tt: number } & (
   | { family: 'ingress'; sign_index: number; motion_after: TtMotionDirection }
@@ -194,6 +195,8 @@ export type TtEvent = { body: TtMvpBody; start_jd_tt: number; end_jd_tt: number 
       elongation_degrees: 0 | 90 | 180 | 270; cycle_stage: 'CRESC1' | 'CRESC2' | 'CAL1' | 'CAL2' }
   | { family: 'synod_phase'; phase: 'D1' | 'R2' | 'R3' | 'D4' }
   | { family: 'apsis_conjunction'; series_start_jd_tt: number; series_index: number; series_size: number }
+  | { family: 'speed_peak'; direction: TtMotionDirection; speed_degrees_per_day: number }
+  | { family: 'latitude_synod_phase'; phase: 'D1' | 'R2' | 'R3' | 'D4'; cycle_start_jd_tt: number }
 );
 export interface TtEventDatasetAudit extends TtAspectDatasetStatus {
   aspects_sha256: string;
@@ -201,7 +204,8 @@ export interface TtEventDatasetAudit extends TtAspectDatasetStatus {
   end_year: number;
   years: number;
   records: number;
-  families: Record<TtEventFamily, number>;
+  families: Record<Exclude<TtEventFamily, 'speed_peak' | 'latitude_synod_phase'>, number>
+    & Partial<Record<'speed_peak' | 'latitude_synod_phase', number>>;
 }
 export interface TtEventDatasetResult extends TtAspectDatasetStatus {
   aspects_sha256: string;

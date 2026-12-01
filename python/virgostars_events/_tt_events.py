@@ -12,7 +12,7 @@ from ._tt_aspects import TtAspectDataset, _decode_tt, _expected_tt_sha256
 
 
 class TtEventDataset:
-    """Query explicitly unreviewed VSE-TE01 events by bracket start."""
+    """Query explicitly unreviewed VSE-TE01 and VSE-TE02 events by bracket start."""
 
     def __init__(self, native: Any, digest: str, directory: Path) -> None:
         self._native = native

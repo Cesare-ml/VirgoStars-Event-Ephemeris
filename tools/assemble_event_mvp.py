@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CPAL-1.0
 # Copyright (c) 2026 Cesare-ml. Powered by VirgoStars; see LICENSE and NOTICE.
-"""Audit and assemble VSE-TE01 from the two checkpointed TT event scans."""
+"""Audit and assemble a TT event catalog from checkpointed scans."""
 
 import argparse
 from calendar import monthrange
@@ -19,12 +19,19 @@ from run_aspect_mvp import digest, write_json
 from verify_aspect_mvp_dataset import BODIES, Dataset, SHA, STATUS, TICKS, parsed, pinned
 
 FORMAT = "VSE-TE01"
+EXTENDED_FORMAT = "VSE-TE02"
 RAW = FORMAT + "-raw"
+EXTENDED_RAW = EXTENDED_FORMAT + "-raw"
 PAD = 3
+LATITUDE_PAD = 300
 MAX_BYTES = 512 * 1024
+MAX_MANIFEST = 1024 * 1024
+SPEED_SCALE = 10**9
+MAX_SPEED = 360 * SPEED_SCALE
 MAX_ROWS = 10_000
-INGRESS, STATION, LUNAR, SYNOD, APSIS = range(5)
-FAMILIES = ("ingress", "station", "lunar_phase", "synod_phase", "apsis_conjunction")
+INGRESS, STATION, LUNAR, SYNOD, APSIS, SPEED_PEAK, LATITUDE_SYNOD = range(7)
+FAMILIES = ("ingress", "station", "lunar_phase", "synod_phase", "apsis_conjunction",
+            "speed_peak", "latitude_synod_phase")
 GRID_TOLERANCE = 200
 JD_YEAR_ZERO = 1721059.5
 
@@ -42,9 +49,11 @@ def encoded(value):
     return (json.dumps(value, separators=(",", ":"), allow_nan=False) + "\n").encode()
 
 
-def store_new(path, data):
+def store_new(path, data, limit=MAX_BYTES):
+    if not 0 < len(data) <= limit:
+        raise ValueError(f"Oversized assembly output: {path}")
     if path.exists():
-        if pinned(path, hashlib.sha256(data).hexdigest(), MAX_BYTES) != data:
+        if pinned(path, hashlib.sha256(data).hexdigest(), limit) != data:
             raise ValueError(f"Existing output differs from this assembly: {path}")
         return
     with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False) as file:
@@ -56,7 +65,7 @@ def store_new(path, data):
         try:
             os.link(temporary, path)
         except FileExistsError:
-            if path.read_bytes() != data:
+            if pinned(path, hashlib.sha256(data).hexdigest(), limit) != data:
                 raise ValueError(f"Existing output differs from this assembly: {path}")
     finally:
         temporary.unlink()
@@ -75,8 +84,8 @@ def sorted_key(row):
     return start, body, family, code, width
 
 
-def valid_identity(body, family, code, *, raw):
-    if not 0 <= body < len(BODIES) or not 0 <= family < len(FAMILIES):
+def valid_identity(body, family, code, *, raw, extended=False):
+    if not 0 <= body < len(BODIES) or not 0 <= family < (len(FAMILIES) if extended else 5):
         return False
     if family == INGRESS:
         return 0 <= code < 24
@@ -87,24 +96,28 @@ def valid_identity(body, family, code, *, raw):
     if family == SYNOD:
         return ((2 <= body <= 9 and code in ((0, 2) if raw else (0, 1, 2, 3)))
                 or (body in (10, 11) and code == 0))
-    return body in (12, 13) and code == 0
+    if family == APSIS:
+        return body in (12, 13) and code == 0
+    if family == SPEED_PEAK:
+        return 0 <= body <= 9 and code in (0, 1)
+    return 1 <= body <= 9 and 0 <= code < 4
 
 
-def validate_rows(year, rows, *, raw):
+def validate_rows(year, rows, *, raw, extended=False):
     origin = year_tick(year)
     limit = year_tick(year + 1) - origin
     previous = None
     if not isinstance(rows, list) or not 0 < len(rows) <= MAX_ROWS:
         raise ValueError(f"{year}: invalid event record count")
     for row in rows:
-        if not isinstance(row, list) or len(row) not in ((5,) if raw else (5, 8)):
+        if not isinstance(row, list) or len(row) not in (5, 6, 8):
             raise ValueError(f"{year}: invalid event record length")
         if any(type(value) is not int for value in row):
             raise ValueError(f"{year}: invalid event record field")
         start, span, body, family, code = row[:5]
         key = sorted_key(row)
         if (not 0 <= start < limit or not 0 <= span <= 100 or start + span > limit
-                or not valid_identity(body, family, code, raw=raw)
+                or not valid_identity(body, family, code, raw=raw, extended=extended)
                 or previous is not None and key <= previous):
             raise ValueError(f"{year}: invalid, unordered or duplicate event record")
         previous = key
@@ -112,9 +125,16 @@ def validate_rows(year, rows, *, raw):
             if len(row) != 8:
                 raise ValueError(f"{year}: solar apsis event is missing series metadata")
             anchor, index, size = row[5:]
-            if not (year_tick(-3) <= anchor <= origin + start and 1 <= index <= size <= 100
+            if not (year_tick(-PAD) <= anchor <= origin + start and 1 <= index <= size <= 100
                     and (index == 1) == (anchor == origin + start)):
                 raise ValueError(f"{year}: invalid apsis series metadata")
+        elif family == SPEED_PEAK:
+            if len(row) != 6 or not 0 < abs(row[5]) <= MAX_SPEED or (row[5] < 0) != (code == 1):
+                raise ValueError(f"{year}: invalid signed longitude peak speed")
+        elif not raw and family == LATITUDE_SYNOD:
+            if (len(row) != 6 or not year_tick(-LATITUDE_PAD) <= row[5] <= origin + start
+                    or (row[5] == origin + start) != (code == 0)):
+                raise ValueError(f"{year}: invalid latitude synod anchor")
         elif len(row) != 5:
             raise ValueError(f"{year}: unexpected metadata on event")
 
@@ -129,17 +149,19 @@ class RawDataset:
 
     @classmethod
     def open(cls, directory, expected, step):
-        manifest = parsed(pinned(directory / "manifest.json", expected, MAX_BYTES))
-        if set(manifest) != {"format", "run_sha256", "years"} or manifest["format"] != RAW:
+        manifest = parsed(pinned(directory / "manifest.json", expected, MAX_MANIFEST))
+        if set(manifest) != {"format", "run_sha256", "years"} or manifest["format"] not in (RAW, EXTENDED_RAW):
             raise ValueError(f"invalid raw event manifest: {directory}")
         run = parsed(pinned(directory / "run.json", manifest["run_sha256"], 16 * 1024))
         first, last = run["start_year"], run["end_year"]
-        if (type(first) is not int or type(last) is not int or not 0 <= first <= last <= 2200
-                or run["format"] != RAW or run["time_scale"] != "TT" or run["pad_years"] != PAD
+        extended = manifest["format"] == EXTENDED_RAW
+        pad = LATITUDE_PAD if extended else PAD
+        if (type(first) is not int or type(last) is not int or not 0 <= first <= last <= (5000 if extended else 2200)
+                or run["format"] != manifest["format"] or run["time_scale"] != "TT" or run["pad_years"] != pad
                 or run["step_centiseconds"] != step):
             raise ValueError(f"invalid raw event run: {directory}")
         entries = manifest["years"]
-        if [part["year"] for part in entries] != list(range(first - PAD, last + PAD + 1)):
+        if [part["year"] for part in entries] != list(range(first - pad, last + pad + 1)):
             raise ValueError(f"invalid raw event year coverage: {directory}")
         for part in entries:
             if (set(part) != {"year", "sha256", "count"} or type(part["year"]) is not int
@@ -152,18 +174,19 @@ class RawDataset:
         year = part["year"]
         source = self.directory / shard_name(year)
         decoded = inflate(pinned(source, part["sha256"], MAX_BYTES))
-        if (set(decoded) != {"format", "year", "run_sha256", "rows"} or decoded["format"] != RAW
+        if (set(decoded) != {"format", "year", "run_sha256", "rows"} or decoded["format"] != self.run["format"]
                 or decoded["year"] != year or decoded["run_sha256"] != self.run_sha256
                 or len(decoded["rows"]) != part["count"]):
             raise ValueError(f"raw event shard identity mismatch: {source}")
-        validate_rows(year, decoded["rows"], raw=True)
+        validate_rows(year, decoded["rows"], raw=True, extended=self.run["format"] == EXTENDED_RAW)
         return decoded["rows"]
 
 
 def groups(rows, *, angular=False):
     result = defaultdict(list)
-    for start, width, body, family, code in rows:
-        if angular and family < LUNAR:
+    for row in rows:
+        start, width, body, family, code = row[:5]
+        if angular and not LUNAR <= family <= APSIS:
             continue
         if angular and family == SYNOD and body in (2, 3):
             code = 0  # Old VSE-TT01 has no inferior/superior label.
@@ -269,10 +292,55 @@ def attach_planetary_stations(by_year, transitions, first, last):
     return findings, additional_reversals
 
 
+def attach_latitude_synods(by_year, streams, first, last):
+    """Use the first latitude turn of the correct sign in each solar half-cycle."""
+    findings = []
+
+    def store(event, anchor):
+        year, row = event
+        if first <= year <= last:
+            by_year[year].append([*row, anchor])
+
+    def finding(event, reason):
+        year, row = event
+        if first <= year <= last:
+            findings.append({"body": BODIES[row[2]], "year": year,
+                             "jd_tt": JD_YEAR_ZERO + event_tick(event) / TICKS,
+                             "phase": ("D1", "R2", "R3", "D4")[row[4]], "reason": reason})
+
+    for stream in streams.values():
+        half = turn = anchor = None
+        for event in stream:
+            _, row = event
+            code = row[4]
+            if code in (1, 3):
+                if half is not None and code == half[1][4] + 1 and turn is None:
+                    turn = event
+                continue
+            if half is not None:
+                if half[1][4] == code:
+                    finding(event, "nonalternating_crossings")
+                elif turn is None:
+                    finding(half, "absent_latitude_turn")
+                elif anchor is not None:
+                    store(turn, anchor)
+            if code == 0:
+                anchor = event_tick(event)
+            if anchor is None:
+                finding(event, "absent_d1_anchor")
+            else:
+                store(event, anchor)
+            half, turn = event, None
+        if half is not None:
+            finding(half, "unclosed_half_cycle")
+    return findings
+
+
 def collect(scans, aspects):
     preferred = scans[-1]
     first, last = preferred.run["start_year"], preferred.run["end_year"]
     motions = defaultdict(list)
+    latitudes = defaultdict(list)
     series = defaultdict(list)
     by_year = {}
     counts = Counter()
@@ -290,7 +358,7 @@ def collect(scans, aspects):
             part = aspects.manifest["years"][year - aspects.run["start_year"]]
             audits.append(("aspect_source", compare(groups(source_angular(aspects.rows(part)), angular=True),
                                                    groups(rhs, angular=True))))
-            by_year[year] = rhs
+            by_year[year] = [row for row in rhs if row[3] != LATITUDE_SYNOD]
         for name, result in audits:
             for (body, family, code), side, (start, end) in result:
                 counts[name] += 1
@@ -301,7 +369,9 @@ def collect(scans, aspects):
                                      "start_jd_tt": JD_YEAR_ZERO + (year_tick(year) + start) / TICKS,
                                      "end_jd_tt": JD_YEAR_ZERO + (year_tick(year) + end) / TICKS})
         for row in rhs:
-            _, _, body, kind, code = row
+            _, _, body, kind, code = row[:5]
+            if kind == LATITUDE_SYNOD:
+                latitudes[body].append((year, row))
             if (kind == STATION or kind == SYNOD) and 2 <= body <= 9:
                 motions[body].append((year, row))
             if kind == APSIS:
@@ -312,7 +382,8 @@ def collect(scans, aspects):
                 moon = code
     label_series(series)
     cycles, secondary = attach_planetary_stations(by_year, motions, first, last)
-    return by_year, counts, by_comparison, examples, cycles, secondary
+    latitude_findings = attach_latitude_synods(by_year, latitudes, first, last)
+    return by_year, counts, by_comparison, examples, cycles, secondary, latitude_findings
 
 
 def source_identity(run):
@@ -332,7 +403,11 @@ def assemble(scans, aspects, output):
     provider = aspects.run["provider"]
     if any(provider.get(key) != value for key, value in preferred.run["provider"].items()):
         raise ValueError("aspect and event production providers differ")
-    by_year, issues, by_comparison, examples, cycles, secondary = collect(scans, aspects)
+    extended = preferred.run["format"] == EXTENDED_RAW
+    format_name = EXTENDED_FORMAT if extended else FORMAT
+    by_year, issues, by_comparison, examples, cycles, secondary, latitude_findings = collect(scans, aspects)
+    if extended:
+        issues["latitude_cycles"] = len(latitude_findings)
     output.mkdir(parents=True, exist_ok=True)
     records = Counter()
     by_body = defaultdict(Counter)
@@ -340,7 +415,7 @@ def assemble(scans, aspects, output):
     years = []
     for year, rows in by_year.items():
         rows.sort(key=sorted_key)
-        validate_rows(year, rows, raw=False)
+        validate_rows(year, rows, raw=False, extended=extended)
         for row in rows:
             name = FAMILIES[row[3]]
             records[name] += 1
@@ -352,14 +427,14 @@ def assemble(scans, aspects, output):
         store_new(file, gzip.compress(raw, compresslevel=6, mtime=0))
         years.append({"year": year, "sha256": digest(file), "count": len(rows)})
     manifest = {
-        "format": FORMAT, "time_scale": "TT", **STATUS, "start_year": first, "end_year": last,
+        "format": format_name, "time_scale": "TT", **STATUS, "start_year": first, "end_year": last,
         "aspects_sha256": aspects.digest, "event_grid_sha256": [scan.digest for scan in scans],
         "provider": provider, "years": years,
     }
     file = output / "manifest.json"
-    store_new(file, encoded(manifest))
+    store_new(file, encoded(manifest), MAX_MANIFEST)
     return {
-        "kind": "VSE-TE01_ASSEMBLY", "time_scale": "TT", **STATUS,
+        "kind": format_name + "_ASSEMBLY", "time_scale": "TT", **STATUS,
         "start_year": first, "end_year": last, "years": len(years),
         "manifest_sha256": digest(file), "aspects_sha256": aspects.digest,
         "event_grid_sha256": manifest["event_grid_sha256"],
@@ -368,6 +443,7 @@ def assemble(scans, aspects, output):
         "findings": {**issues, "synod_cycles": len(cycles)}, "examples": examples,
         "comparison_details": dict(by_comparison),
         "secondary_reversals_in_synod_cycles": dict(secondary), "synod_cycle_examples": cycles[:100],
+        "latitude_cycle_examples": latitude_findings[:100],
     }
 
 

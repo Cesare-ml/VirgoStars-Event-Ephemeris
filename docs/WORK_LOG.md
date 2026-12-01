@@ -2529,3 +2529,29 @@ root member. Included that file explicitly in the source distribution and
 added a pre-extraction check for declared license files. Five source archive
 tests passed. The corrected archive builds a wheel offline and passes strict
 Twine checks. The published wheel and both TT data manifests are unchanged.
+
+## 2026-12-01 — Expand the TT event catalog through astronomical year 5000
+
+Based on main e0541553a85e80da7867009a3cd926a3839ce5ee. VSE-TE02 adds
+signed longitudinal speed peaks and latitude synod phases while keeping
+the VSE-TE01 reader and packaged 0000–2200 catalog available. The motion
+scanner uses separate derivative windows for latitude and longitude.
+The first 90-minute derivative stencil for longitudinal acceleration
+showed spurious roots on nearly flat curves. The 12-hour stencil and
+two-sided acceleration check resolve those false peaks in the regression
+samples. The generator keeps annual checkpoints and the original
+snapshot digests. Both bindings use the shared Rust decoder.
+
+The two complete aspect scans have 10,014,430 records apiece across
+5,001 years and zero grid mismatches. All 3,465 stratified reference
+samples passed with the direct Vondrák obliquity convention in the
+independent DE441 reader. With the pole-fit convention, one
+Neptune–Pluto sextile of 4306 crossed 125 to 126 seconds before the
+stored midpoint. The longitude residual at the midpoint fell from
+0.085 to 0.000029 arcseconds with the direct fit. The full audit
+contains 10,519 solar and 60 near-tangency flags.
+
+The Windows locked workspace formatting, Clippy, tests and release
+build passed. Synthetic scans exercise both speed directions and
+latitude cycle assembly across year boundaries. See
+[TT event contract and runbook](TT_EVENT_MVP.md).
