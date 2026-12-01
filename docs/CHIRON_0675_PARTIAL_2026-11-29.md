@@ -1,5 +1,9 @@
 # Partial local Chiron scan in astronomical year 0675
 
+For a later model-dependent investigation of the first three days, see
+[the 675 boundary comparison](CHIRON_675_FIRST_DAYS_2026-12-01.md). It does
+not establish scientifically reviewed coverage or a stable correction.
+
 The installed local Swiss Chiron data reports a lower boundary of Julian date
 1967601.5, corresponding to 0675-01-04 00:00 under the proleptic Gregorian
 convention. This is a local engine message, not a proof of historical orbit

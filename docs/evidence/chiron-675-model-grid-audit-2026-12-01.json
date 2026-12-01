@@ -1,0 +1,125 @@
+{
+  "accuracy_verified": false,
+  "candidate_search_end_exclusive_jd_tt": 1967601.5,
+  "coordinates": "geocentric apparent ecliptic-of-date as reported; model conventions not fully reconciled",
+  "coverage_certified": false,
+  "input_sha256": {
+    "astorb": "ca52508dde3d64618cf5d659459eb751fece32656c09d52537a4d9ed575f3bd4",
+    "mpcorb": "d4b51c0ead6dc9ebecc4ec80adc9f52455cb1ce8794041d48f4ac4a1c7342108",
+    "partners": "d94b3e78bff822d9fd994dd3c560c87cdf3163a754347747adab579e554fdab9",
+    "sun": "b9f94fd78845020ed3bcdc3c082538c65f63f51a73a646b7a73b389fc3f2c5b3",
+    "swiss": "71046a8a0e54aa1b6f9682dccf2485501d50d927e903d642bd1eb2d3a17a9928"
+  },
+  "kind": "CHIRON_675_BOUNDARY_MODEL_GRID_NOT_VALIDATION",
+  "limitations": "Mixed-provider finite 12-hour grids and different orbit fits, ephemerides and possible frame corrections; sign changes are unreviewed candidate intervals, not exact or certified events. Tangencies and multiple crossings may be missed.",
+  "models": {
+    "ASTORB": {
+      "bracket_count": 3,
+      "brackets": [
+        {
+          "body": "Moon",
+          "directed_target_deg": 60,
+          "end_jd_tt": 1967600.5,
+          "end_residual_deg": -5.881865591819292,
+          "start_jd_tt": 1967600.0,
+          "start_residual_deg": 0.7115896350012179
+        },
+        {
+          "body": "true Node",
+          "directed_target_deg": 120,
+          "end_jd_tt": 1967600.0,
+          "end_residual_deg": 0.09639628137756517,
+          "start_jd_tt": 1967599.5,
+          "start_residual_deg": -0.015380052882818518
+        },
+        {
+          "body": "true Node Sud",
+          "directed_target_deg": 300,
+          "end_jd_tt": 1967600.0,
+          "end_residual_deg": 0.09639628137756517,
+          "start_jd_tt": 1967599.5,
+          "start_residual_deg": -0.01538005288284694
+        }
+      ],
+      "exact_grid_zeros": []
+    },
+    "MPCORB": {
+      "bracket_count": 1,
+      "brackets": [
+        {
+          "body": "Moon",
+          "directed_target_deg": 60,
+          "end_jd_tt": 1967599.5,
+          "end_residual_deg": -2.3366069786634114,
+          "start_jd_tt": 1967599.0,
+          "start_residual_deg": 4.336815692488329
+        }
+      ],
+      "exact_grid_zeros": []
+    }
+  },
+  "safe_to_import": false,
+  "samples": [
+    {
+      "astorb_minus_mpcorb_deg": 9.69668925000002,
+      "jd_tt": 1967598.5,
+      "local_chiron_status": "provider_out_of_range",
+      "sun_miriade_minus_swiss_arcsec": 2.0093050062314433
+    },
+    {
+      "astorb_minus_mpcorb_deg": 9.69115916388887,
+      "jd_tt": 1967599.0,
+      "local_chiron_status": "provider_out_of_range",
+      "sun_miriade_minus_swiss_arcsec": 2.009371313920383
+    },
+    {
+      "astorb_minus_mpcorb_deg": 9.68566043333334,
+      "jd_tt": 1967599.5,
+      "local_chiron_status": "provider_out_of_range",
+      "sun_miriade_minus_swiss_arcsec": 2.0094573063943244
+    },
+    {
+      "astorb_minus_mpcorb_deg": 9.680193252777826,
+      "jd_tt": 1967600.0,
+      "local_chiron_status": "provider_out_of_range",
+      "sun_miriade_minus_swiss_arcsec": 2.009533685259157
+    },
+    {
+      "astorb_minus_mpcorb_deg": 9.674757808333311,
+      "jd_tt": 1967600.5,
+      "local_chiron_status": "provider_out_of_range",
+      "sun_miriade_minus_swiss_arcsec": 2.0095686146305525
+    },
+    {
+      "astorb_minus_mpcorb_deg": 9.669354300000009,
+      "jd_tt": 1967601.0,
+      "local_chiron_status": "provider_out_of_range",
+      "sun_miriade_minus_swiss_arcsec": 2.009559831230945
+    },
+    {
+      "astorb_minus_mpcorb_deg": 9.663982913888844,
+      "astorb_minus_swiss_deg": 10.862325861028012,
+      "jd_tt": 1967601.5,
+      "local_chiron_status": "returned",
+      "mpcorb_minus_swiss_deg": 1.1983429471391673,
+      "sun_miriade_minus_swiss_arcsec": 2.009493957370978
+    },
+    {
+      "astorb_minus_mpcorb_deg": 9.658643833333372,
+      "astorb_minus_swiss_deg": 10.85636996071247,
+      "jd_tt": 1967602.0,
+      "local_chiron_status": "returned",
+      "mpcorb_minus_swiss_deg": 1.1977261273790987,
+      "sun_miriade_minus_swiss_arcsec": 2.0093736518902006
+    },
+    {
+      "astorb_minus_mpcorb_deg": 9.653337244444401,
+      "astorb_minus_swiss_deg": 10.850451034341177,
+      "jd_tt": 1967602.5,
+      "local_chiron_status": "returned",
+      "mpcorb_minus_swiss_deg": 1.1971137898967754,
+      "sun_miriade_minus_swiss_arcsec": 2.009233360399776
+    }
+  ],
+  "time_scale": "TT"
+}
