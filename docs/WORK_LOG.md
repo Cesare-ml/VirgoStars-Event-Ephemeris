@@ -2555,3 +2555,26 @@ The Windows locked workspace formatting, Clippy, tests and release
 build passed. Synthetic scans exercise both speed directions and
 latitude cycle assembly across year boundaries. See
 [TT event contract and runbook](TT_EVENT_MVP.md).
+
+The final extended catalog contains 3,238,500 events, including 187,502
+signed longitude speed peaks and 397,509 latitude synod phases.
+Its manifest SHA-256 is
+`14f4595213f61e6c21ffcdecdebb341fe51b25ce1f5a3232556b0332a46ef618`.
+The linked aspect manifest SHA-256 is
+`d29d48e56984323ab2e268b094aa3a2510ec47d63618c7c09b1dca7d41737af3`.
+
+The motion review screened 151 short physical pairs. It removed 68
+pairs behind the solar disk where the matched reference maintained
+the same direction, and two pairs whose numerical brackets touched.
+The final catalog excludes all 16 disputed raw candidates from the two
+finest grids. The assembly reported zero incomplete latitude or
+longitudinal synod cycles. The audit retains its raw grid differences and
+the aspect solar and tangency flags.
+
+All 672 independently sampled events were within their documented
+margins, including eight flagged solar cases. The maximum difference
+in the 110 sampled peak speeds was 0.000001603 degrees per day. The
+largest offset from the USNO minute-resolution data for the 50 Moon
+phases of 2024 was 39.83 seconds. Both new readers also opened the
+complete VSE-TE01 snapshot and its linked aspects. Ran seven JavaScript
+tests and 24 Python tests in the relevant suites.
