@@ -1,5 +1,8 @@
 # Chiron: small Gaussian covariance ensemble and numerical sensitivity
 
+For a subsequent single-particle and checkpoint-schedule comparison of the
+worst sample, see [the isolated-particle diagnostic](CHIRON_ISOLATED_CONVERGENCE_2026-12-01.md).
+
 This is an exploratory numerical diagnostic, not validation of historical
 Chiron events or a physical confidence interval. The local MPC orbit snapshot
 and covariance are the same pinned inputs used by the
