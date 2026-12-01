@@ -2413,3 +2413,39 @@ cases passed. `tools/Test-AspectMvpPackages.ps1 -AllowPartial` passed on both
 real multi-year runs with the dataset inside the wheel and tarball. The
 full-range scan and scientific review remain outstanding. External inputs
 and generated annual files stay local. No package or dataset was published.
+
+## 2026-12-01 — Run and resume the aspect MVP with one command
+
+From main merge 8483d67d71f18bd9d30fd711f974e29fbdc4d726, added
+the Windows operator command in tools/run_aspect_mvp.py and documented it
+in the [runbook](ASPECT_MVP_RUNBOOK.md). It adopts existing validated
+manifests, resumes either grid from the annual files, authenticates
+completed phase outputs and installs both local packages for query tests.
+The inputs keep the TT Gregorian interval, geocentric apparent ecliptic of
+date for physical bodies and osculating lunar points. Aspect targets are
+in degrees and event times are stored as brackets in JD TT. Chiron is
+outside the 14-body and lunar-point MVP. The generator is unchanged so it
+can reuse the maintainer's existing shards.
+
+The maintainer's four-worker primary scan finished in 251 seconds from
+the run descriptor and covered all 2,201 years with 4,407,492 records.
+The separately implemented Python structural audit read all files and
+checked the three sampled 1993 Horizons intervals. The reference check
+using VirgoStars-Ephemeris and ERFA with shared DE441 examined 3,462
+samples and flagged eight event records corresponding to four crossings
+with antipodal lunar nodes. The angular residuals are within 5 arcseconds
+but the shifts exceed the 600-second reference window. The full primary
+manifest SHA-256 is
+128051a424024a4b6e65e93689ba1f043bf511a87e263bf12e964d7e970e923d.
+
+Windows checks passed offline in tools/validate_rust.py.
+Python unittest discovery passed 6/6 in test_run_aspect_mvp.py and
+4/4 in test_verify_aspect_mvp_dataset.py. A real 0000–0001 run adopted
+the saved first annual file, produced both grids, found no grid
+differences, installed both local packages and returned code 2 for
+the reference discrepancies. A replay reused both manifests and the
+three completed phases. An OS lock prevented a second workflow on the
+same folder. A real partial Python environment recovered pip in place.
+tools/Test-AspectMvpPackages.ps1 also passed for both installed packages
+on the full primary dataset. The 90-minute full-span comparison and
+scientific review are still pending. All data and binaries stayed local.
