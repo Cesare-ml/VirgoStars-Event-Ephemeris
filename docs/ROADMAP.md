@@ -1,9 +1,9 @@
 # Roadmap and agent task queue
 
-**2026-12-01, MVP degli aspetti 0000–2200 senza Chirone.** Il generatore TT
-con ripresa annuale, il lettore Rust con binding e i test di integrazione
-locale sono disponibili nel sorgente. Il calcolo integrale e la revisione
-dei risultati restano da eseguire prima della distribuzione stabile.
+**2026-12-01, MVP degli aspetti 0000–2200 senza Chirone.** La prima
+scansione TT a tre ore è completa. Il comando unico di generazione e verifica
+riusa i file annuali, controlla il dataset e prova i pacchetti locali. Restano
+la scansione a 90 minuti sull'intero intervallo e la revisione scientifica.
 [Istruzioni di generazione e verifica](ASPECT_MVP_RUNBOOK.md)
 
 **2026-11-29:** the Rust core has an explicitly caller-declared, half-open

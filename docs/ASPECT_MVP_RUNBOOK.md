@@ -11,6 +11,47 @@ intervallo equivalente agli anni indicati nel calendario gregoriano
 prolettico. Rigenera tutti gli anni con lo stesso modello. I file storici
 con date senza scala documentata si consultano con la loro API separata.
 
+## Procedura completa con un comando
+
+Il comando seguente si esegue dalla radice del repository su Windows x64.
+
+```powershell
+py -3.12 tools/run_aspect_mvp.py --jobs 4
+```
+
+Il comando usa la cartella `%LOCALAPPDATA%\VirgoStars\AspectMVP` e adotta la
+scansione a 3 ore già presente in `tt-3h`. Se la scansione è ancora in corso
+nella stessa cartella, attende il processo già avviato. Avvia la scansione
+a 90 minuti in `tt-90min`, confronta i dataset, esegue il controllo con il
+secondo motore e prepara e installa i bundle locali npm e Python. Serve un
+binding di sviluppo VirgoStars-Ephemeris già compilato. Per percorsi diversi
+usa `--root`, `--backend`, `--kernel`, `--kernel-sha256` e
+`--reference-module`. Il comando prepara un ambiente Python locale con gli
+strumenti di verifica e build. Puoi riusarne uno già configurato con
+`--review-python`.
+
+Rilancia lo stesso comando dopo un'interruzione. I file annuali completati
+restano al loro posto. Con gli stessi input e sorgenti, il comando verifica
+gli hash e riusa le fasi concluse. Un tentativo interrotto rimane nella sua
+cartella. Il comando seguente mostra l'avanzamento da un altro terminale.
+
+```powershell
+py -3.12 tools/run_aspect_mvp.py --status
+```
+
+`workflow/run.log` registra le fasi e il tempo di esecuzione. Il comando
+stampa il percorso di `summary.json` con i riferimenti ai due rapporti e
+ai pacchetti locali. Il codice di uscita **0** indica i controlli superati,
+**2** indica elaborazione terminata con segnalazioni scientifiche da
+rivedere e **1** indica un problema tecnico. I bundle locali restano
+consultabili anche quando il rapporto contiene segnalazioni.
+
+La scansione a 3 ore lanciata dal manutentore si è conclusa in 4 minuti
+e 11 secondi con quattro processi. L'audit ha letto 4.407.492 record nei
+2.201 anni. Sul piano di riferimento di questa scansione sono stati
+controllati 3.462 campioni. Otto record relativi a quattro attraversamenti
+con i nodi antipodali sono risultati fuori dal margine temporale fissato.
+
 ## Generazione su Windows
 
 Apri PowerShell nella radice di questo repository. Servono Node.js 20.10 o

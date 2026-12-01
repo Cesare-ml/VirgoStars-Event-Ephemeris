@@ -16,11 +16,11 @@ The Python package includes third-party Rust dependency notices generated from
 the locked Windows x64, Linux x64, macOS x64 and macOS arm64 dependency graphs;
 other distribution targets require separate notice and build verification.
 
-The [aspect dataset MVP runbook](docs/ASPECT_MVP_RUNBOOK.md) runs the
-0000–2200 TT generator for the five major aspects without Chiron, audits its
-annual files and checks data-bearing local npm and Python installations.
-The source tree exposes the generated numerical intervals through the
-Rust-backed `TtAspectDataset` API.
+The [aspect dataset MVP runbook](docs/ASPECT_MVP_RUNBOOK.md) provides one
+resumable Windows command for the 0000–2200 TT scans of the five major aspects
+without Chiron, dataset and reference checks, and data-bearing local npm and
+Python installations. The Rust-backed `TtAspectDataset` API exposes the
+generated intervals.
 
 For a source distribution, the raw `maturin sdist` retains a workspace lockfile
 that cannot be used with the reduced workspace and `--locked`. With Python 3.12+
