@@ -14,7 +14,7 @@ from assemble_event_mvp import (
     inflate, shard_name, validate_rows, year_tick,
 )
 from run_aspect_mvp import write_json
-from verify_aspect_mvp_dataset import BODIES, SHA, STATUS, TICKS, parsed, pinned
+from verify_aspect_mvp_dataset import BODIES, FIRST_YEAR, LAST_YEAR, SHA, STATUS, TICKS, parsed, pinned
 
 
 def catalog(directory, expected_sha, aspects_sha=None):
@@ -25,7 +25,7 @@ def catalog(directory, expected_sha, aspects_sha=None):
     if (manifest["format"] not in (FORMAT, EXTENDED_FORMAT) or manifest["time_scale"] != "TT"
             or any(manifest.get(flag) is not value for flag, value in STATUS.items())
             or type(first) is not int or type(last) is not int
-            or not 0 <= first <= last <= (5000 if extended else 2200)
+            or not (FIRST_YEAR if extended else 0) <= first <= last <= (LAST_YEAR if extended else 2200)
             or not SHA.fullmatch(manifest["aspects_sha256"])
             or aspects_sha is not None and manifest["aspects_sha256"] != aspects_sha
             or [part["year"] for part in manifest["years"]] != list(range(first, last + 1))):
@@ -33,7 +33,7 @@ def catalog(directory, expected_sha, aspects_sha=None):
     return raw, manifest
 
 
-def read_year(directory, part, format_name=FORMAT):
+def read_year(directory, part, format_name=FORMAT, *, first_year=0):
     year = part["year"]
     if type(year) is not int or type(part["count"]) is not int:
         raise ValueError("invalid event catalog year or count")
@@ -41,7 +41,9 @@ def read_year(directory, part, format_name=FORMAT):
     data = inflate(source)
     if set(data) != {"year", "rows"} or data["year"] != year or len(data["rows"]) != part["count"]:
         raise ValueError("invalid event shard year or count")
-    validate_rows(year, data["rows"], raw=False, extended=format_name == EXTENDED_FORMAT)
+    validate_rows(
+        year, data["rows"], raw=False, extended=format_name == EXTENDED_FORMAT, first_year=first_year,
+    )
     return source, data["rows"]
 
 
@@ -84,7 +86,7 @@ def stage(directory, expected_sha, aspects_sha, stage_to, report):
     query_years = {first, (first + last) // 2, last}
     for part in manifest["years"]:
         year = part["year"]
-        source, rows = read_year(directory, part, manifest["format"])
+        source, rows = read_year(directory, part, manifest["format"], first_year=first)
         (stage_to / shard_name(year)).write_bytes(source)
         counts.update(FAMILIES[row[3]] for row in rows)
         for row in rows:

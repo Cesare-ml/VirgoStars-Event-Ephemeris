@@ -2578,3 +2578,28 @@ largest offset from the USNO minute-resolution data for the 50 Moon
 phases of 2024 was 39.83 seconds. Both new readers also opened the
 complete VSE-TE01 snapshot and its linked aspects. Ran seven JavaScript
 tests and 24 Python tests in the relevant suites.
+
+## 2026-12-01 — Extend the TT event catalog from astronomical year −5000 to 5000
+
+Based on main 8a7434033e304fd473d6b024964028df3044502b. Signed annual
+indexes and TT Julian Dates work in the existing aspect and extended
+event readers. The annual filename convention uses a sign followed
+by four digits for negative years. Latitude and apsis anchors can
+start in the ancient input padding.
+
+The generators authenticate and reuse compatible recorded annual scans
+from the local 0000–5000 run. They check the exact kernel and provider,
+runtime, cadence and scan algorithm before rebinding a year to the new
+manifest. Years that contained only latitude context are scanned for
+the full event set when they enter the output interval. Generation
+continues with immutable annual checkpoints.
+
+The Windows locked Rust format, Clippy, tests and release build passed.
+JavaScript regressions verify the signed calendar and checkpoint
+authentication. The Python tests check that ancient cycle anchors
+stay inside the input padding. An independent comparison checked
+1,987 aspect records from −5000, −4800, −4714, −4713 and −4000,
+including epochs on both sides of Julian Date zero. All were within
+the original angular and timing limits. The Swiss development provider
+and independent DE441 reader both covered the ancient padding at
+year −5300.

@@ -5,7 +5,10 @@
 //! Offline VSE-TE01 and VSE-TE02 TT event reader. Positions and events are computed by
 //! development tools. Runtime access authenticates the manifest and shards.
 
-use crate::tt_aspects::{is_sha, january1, read_pinned, TtAspectDataset, BODIES};
+use crate::tt_aspects::{
+    is_sha, january1, read_pinned, year_label, TtAspectDataset, BODIES, FIRST_YEAR, LAST_YEAR,
+    MAX_MANIFEST,
+};
 use flate2::bufread::GzDecoder;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -18,8 +21,8 @@ const EXTENDED_FORMAT: &str = "VSE-TE02";
 const DAY: i64 = 8_640_000;
 const ORIGIN: f64 = 1_721_059.5;
 const MAX_BYTES: usize = 512 * 1024;
-const MAX_MANIFEST: usize = 1024 * 1024;
-const EARLIEST_LATITUDE_ANCHOR: i64 = -109_572 * DAY; // Jan 1 of astronomical year -300.
+const APSIS_PAD_YEARS: i16 = 3;
+const LATITUDE_PAD_YEARS: i16 = 300;
 const SPEED_SCALE: i64 = 1_000_000_000;
 const MAX_SPEED: i64 = 360 * SPEED_SCALE;
 const MAX_ROWS: usize = 10_000;
@@ -101,8 +104,8 @@ pub struct TtEvent {
 struct Manifest {
     format: String,
     time_scale: String,
-    start_year: u16,
-    end_year: u16,
+    start_year: i16,
+    end_year: i16,
     accuracy_verified: bool,
     coverage_certified: bool,
     safe_to_import: bool,
@@ -115,7 +118,7 @@ struct Manifest {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Shard {
-    year: u16,
+    year: i16,
     sha256: String,
     count: usize,
 }
@@ -123,7 +126,7 @@ struct Shard {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Year {
-    year: u16,
+    year: i16,
     rows: Vec<Vec<i64>>,
 }
 
@@ -161,7 +164,13 @@ fn jd_from_tick(tick: i64) -> f64 {
 }
 
 impl Row {
-    fn parse(raw: &[i64], origin: f64, next: f64, extended: bool) -> Result<Self, String> {
+    fn parse(
+        raw: &[i64],
+        origin: f64,
+        next: f64,
+        extended: bool,
+        first_year: i16,
+    ) -> Result<Self, String> {
         let [start, width, body, family, code, extra @ ..] = raw else {
             return Err("short TT event row".into());
         };
@@ -184,9 +193,15 @@ impl Row {
             _ => return Err("invalid TT event family or code".into()),
         };
         let absolute = absolute_tick(origin, *start);
+        let apsis_floor = if first_year < 0 {
+            absolute_tick(january1(first_year - APSIS_PAD_YEARS), 0)
+        } else {
+            -1096 * DAY
+        };
+        let latitude_floor = absolute_tick(january1(first_year.min(0) - LATITUDE_PAD_YEARS), 0);
         let metadata = match (family, extra) {
             (TtEventFamily::ApsisConjunction, [first, index, size])
-                if (-1096 * DAY..=absolute).contains(first)
+                if (apsis_floor..=absolute).contains(first)
                     && (1..=100).contains(size)
                     && (1..=*size).contains(index)
                     && (*index == 1) == (*first == absolute) =>
@@ -206,7 +221,7 @@ impl Row {
                 Metadata::Speed(*speed)
             }
             (TtEventFamily::LatitudeSynodPhase, [anchor])
-                if (EARLIEST_LATITUDE_ANCHOR..=absolute).contains(anchor)
+                if (latitude_floor..=absolute).contains(anchor)
                     && (*anchor == absolute) == (*code == 0) =>
             {
                 Metadata::LatitudeAnchor(*anchor)
@@ -326,7 +341,8 @@ impl TtEventDataset {
         if (!extended && manifest.format != FORMAT)
             || manifest.time_scale != "TT"
             || manifest.start_year > manifest.end_year
-            || manifest.end_year > if extended { 5000 } else { 2200 }
+            || manifest.start_year < if extended { FIRST_YEAR } else { 0 }
+            || manifest.end_year > if extended { LAST_YEAR } else { 2200 }
             || manifest.accuracy_verified
             || manifest.coverage_certified
             || manifest.safe_to_import
@@ -360,7 +376,9 @@ impl TtEventDataset {
     }
 
     fn rows(&self, part: &Shard) -> Result<Vec<Row>, String> {
-        let file = self.directory.join(format!("{:04}.json.gz", part.year));
+        let file = self
+            .directory
+            .join(format!("{}.json.gz", year_label(part.year)));
         let bytes = read_pinned(&file, &part.sha256, MAX_BYTES)?;
         let mut decoder = GzDecoder::new(bytes.as_slice());
         let mut decoded = Vec::new();
@@ -380,7 +398,15 @@ impl TtEventDataset {
         let rows: Vec<Row> = year
             .rows
             .iter()
-            .map(|row| Row::parse(row, origin, next, self.manifest.format == EXTENDED_FORMAT))
+            .map(|row| {
+                Row::parse(
+                    row,
+                    origin,
+                    next,
+                    self.manifest.format == EXTENDED_FORMAT,
+                    self.manifest.start_year,
+                )
+            })
             .collect::<Result<_, _>>()?;
         if rows.windows(2).any(|pair| pair[0].key() >= pair[1].key()) {
             return Err("unsorted or duplicate TT event rows".into());

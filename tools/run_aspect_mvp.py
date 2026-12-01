@@ -17,7 +17,7 @@ import sys
 import tempfile
 import time
 
-from verify_aspect_mvp_dataset import FULL_RANGES, Dataset, STATUS, TICKS
+from verify_aspect_mvp_dataset import FIRST_YEAR, FULL_RANGES, LAST_YEAR, Dataset, STATUS, TICKS
 
 TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parent
@@ -26,13 +26,25 @@ DEFAULT_BACKEND = Path(r"D:\GitHub\virgo-stars\backend\package.json")
 DEFAULT_REFERENCE = Path(r"D:\GitHub\VirgoStars-Ephemeris\bindings\node\index.js")
 DEFAULT_KERNEL_SHA = "476096486def4e41bfceb29aa27f50784da0bce318902bcf7b88caad058cd4da"
 SHA = re.compile(r"[a-f0-9]{64}\Z")
-YEAR_FILE = re.compile(r"(\d{4})\.vst\Z", re.ASCII)
+YEAR_FILE = re.compile(r"(-?\d{4})\.vst\Z", re.ASCII)
 REVIEW_DEPENDENCIES = ("pyerfa==2.0.1.5", "wheel==0.45.1", "maturin==1.10.2")
 
 
 def digest(path):
     with path.open("rb") as file:
         return hashlib.file_digest(file, "sha256").hexdigest()
+
+
+def default_root(first_year, extended):
+    name = "AspectMVP10000" if first_year < 0 else "AspectMVP5000" if extended else "AspectMVP"
+    return Path(os.environ.get("LOCALAPPDATA", Path.home())) / "VirgoStars" / name
+
+
+def reuse_arguments(root, name):
+    if root is None:
+        return []
+    source = root / name
+    return ["--reuse-dir", source, "--reuse-sha256", digest(source / "manifest.json")]
 
 
 def read_json(path, limit=8 * 1024 * 1024):
@@ -191,8 +203,9 @@ def scan(args, root, name, hours, runner):
             runner.command(name, "node", TOOLS / "generate_aspect_mvp.cjs",
                            "--backend", args.backend, "--kernel", args.kernel,
                            "--kernel-sha256", args.kernel_sha256, "--output-dir", directory,
-                           "--start-year", args.start_year, "--end-year", args.end_year,
-                           "--step-hours", hours, "--jobs", args.jobs)
+                           f"--start-year={args.start_year}", f"--end-year={args.end_year}",
+                           "--step-hours", hours, "--jobs", args.jobs,
+                           *reuse_arguments(args.reuse_root, name))
             break
         runner.log(f"Waiting for the generator already writing {directory}")
         display_progress(directory, args.start_year, args.end_year, runner.log)
@@ -359,7 +372,7 @@ def review_aspects(args, job, runner, primary, fine, python, reference_hashes):
 
     def reference_step(attempt):
         path = attempt / "reference.json"
-        matched_frame = args.end_year > 2200 or getattr(args, "extended", False)
+        matched_frame = args.start_year < 0 or args.end_year > 2200 or getattr(args, "extended", False)
         frame_args = ["--direct-obliquity"] if matched_frame else []
         code = runner.command("independent reference samples", python, TOOLS / "check_aspect_mvp_reference.py",
                               "--audit", audit_path, "--audit-sha256", reference_expected["audit_sha256"],
@@ -413,6 +426,7 @@ def run(args, work, runner):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, help="directory containing tt-3h and tt-90min")
+    parser.add_argument("--reuse-root", type=Path, help="root of an existing compatible scan")
     parser.add_argument("--backend", type=Path, default=DEFAULT_BACKEND)
     parser.add_argument("--kernel", type=Path, default=DEFAULT_KERNEL)
     parser.add_argument("--kernel-sha256", default=DEFAULT_KERNEL_SHA)
@@ -423,18 +437,17 @@ def main(argv=None):
     parser.add_argument("--end-year", type=int, default=2200)
     parser.add_argument("--status", action="store_true", help="read checkpoint progress only")
     args = parser.parse_args(argv)
-    if not 0 <= args.start_year <= args.end_year <= 5000 or not 1 <= args.jobs <= 16:
+    if not FIRST_YEAR <= args.start_year <= args.end_year <= LAST_YEAR or not 1 <= args.jobs <= 16:
         parser.error("invalid year range or worker count")
     if args.root is None:
-        name = "AspectMVP5000" if args.end_year > 2200 else "AspectMVP"
-        args.root = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "VirgoStars" / name
+        args.root = default_root(args.start_year, args.end_year > 2200)
     args.root = args.root.resolve()
     if args.status:
         status(args.root, args.start_year, args.end_year)
         return 0
     if os.name != "nt" or sys.version_info < (3, 12) or not SHA.fullmatch(args.kernel_sha256):
         parser.error("the workflow requires Windows, Python 3.12+ and a lowercase kernel SHA-256")
-    for name in ("backend", "kernel", "reference_module", "review_python"):
+    for name in ("backend", "kernel", "reference_module", "review_python", "reuse_root"):
         path = getattr(args, name)
         if path is not None:
             setattr(args, name, path.resolve())

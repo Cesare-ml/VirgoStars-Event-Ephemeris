@@ -11,13 +11,13 @@ const { createRequire } = require('node:module');
 const path = require('node:path');
 const { parseArgs } = require('node:util');
 const { gunzipSync, gzipSync } = require('node:zlib');
+const { FIRST_YEAR, LAST_YEAR, MAX_MANIFEST, openReuse, yearLabel } = require('./tt_mvp_reuse.cjs');
 const { DAY, swissProvider } = require('./aspect_mvp_scan.cjs');
 const { PAD_YEARS, LATITUDE_PAD_YEARS, scanYear } = require('./event_mvp_scan.cjs');
 
 const FORMAT = 'VSE-TE01-raw';
 const EXTENDED = 'VSE-TE02-raw';
 const MAX_BYTES = 512 * 1024;
-const MAX_MANIFEST = 1024 * 1024;
 const SHA = /^[a-f0-9]{64}$/;
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => Buffer.from(JSON.stringify(value) + '\n');
@@ -73,17 +73,25 @@ function openSwiss(backend) {
 }
 
 function shardName(year) {
-  return (year < 0 ? '-' : '') + String(Math.abs(year)).padStart(4, '0') + '.json.gz';
+  return yearLabel(year) + '.json.gz';
+}
+
+function decodeShard(bytes, year, runSha, format) {
+  const part = JSON.parse(gunzipSync(bytes, { maxOutputLength: MAX_BYTES }));
+  if (part.format !== format || part.year !== year || part.run_sha256 !== runSha
+      || !Array.isArray(part.rows) || part.rows.length < 1 || part.rows.length > 10_000) {
+    throw new Error('invalid annual checkpoint: ' + year);
+  }
+  return part;
 }
 
 function inspectShard(file, year, runSha, format) {
   const bytes = bounded(file, MAX_BYTES);
-  const part = JSON.parse(gunzipSync(bytes, { maxOutputLength: MAX_BYTES }));
-  if (part.format !== format || part.year !== year || part.run_sha256 !== runSha
-      || !Array.isArray(part.rows) || part.rows.length < 1 || part.rows.length > 10_000) {
-    throw new Error('invalid annual checkpoint: ' + file);
-  }
-  return { year, sha256: sha(bytes), count: part.rows.length };
+  return { year, sha256: sha(bytes), count: decodeShard(bytes, year, runSha, format).rows.length };
+}
+
+function latitudeOnly(year, first, last) {
+  return year < first - PAD_YEARS || year > last + PAD_YEARS;
 }
 
 function generate(task, progress) {
@@ -98,8 +106,9 @@ function generate(task, progress) {
   const position = swissProvider(swiss);
   for (const year of task.years) {
     const extended = task.format === EXTENDED;
-    const latitudeOnly = year < task.first - PAD_YEARS || year > task.last + PAD_YEARS;
-    const rows = scanYear(position, year, task.step, { extended, latitudeOnly });
+    const rows = scanYear(position, year, task.step, {
+      extended, latitudeOnly: latitudeOnly(year, task.first, task.last),
+    });
     const part = { format: task.format, year, run_sha256: task.runSha, rows };
     writeOnce(path.join(task.output, shardName(year)), gzipSync(json(part)));
     progress(year);
@@ -134,19 +143,20 @@ function options(args) {
     'kernel-sha256': { type: 'string' }, 'output-dir': { type: 'string' },
     'start-year': { type: 'string', default: '0' }, 'end-year': { type: 'string', default: '2200' },
     'extended': { type: 'boolean' },
+    'reuse-dir': { type: 'string' }, 'reuse-sha256': { type: 'string' },
     'step-hours': { type: 'string', default: '1.5' }, jobs: { type: 'string', default: '4' },
   } });
   for (const name of ['backend', 'kernel', 'output-dir']) {
     if (!path.isAbsolute(values[name] || '')) throw new Error('--' + name + ' requires an absolute path');
   }
   const integers = ['start-year', 'end-year', 'jobs'].map(name => {
-    if (!/^\d+$/.test(values[name])) throw new Error('invalid --' + name);
+    if (!/^-?\d+$/.test(values[name])) throw new Error('invalid --' + name);
     return Number(values[name]);
   });
   const [first, last, jobs] = integers;
   const step = { '3': DAY / 8, '1.5': DAY / 16, '0.75': DAY / 32, '0.375': DAY / 64 }[values['step-hours']];
   if (!SHA.test(values['kernel-sha256'] || '') || path.basename(values.kernel).toLowerCase() !== 'de441.eph'
-      || !(0 <= first && first <= last && last <= 5000 && 1 <= jobs && jobs <= 16) || !step) {
+      || !(FIRST_YEAR <= first && first <= last && last <= LAST_YEAR && 1 <= jobs && jobs <= 16) || !step) {
     throw new Error('invalid kernel identity, range, grid or job count');
   }
   return { ...values, first, last, step, jobs };
@@ -159,7 +169,7 @@ async function main(args) {
   const kernelHash = await fileDigest(kernel);
   if (kernelHash !== cli['kernel-sha256']) throw new Error('ephemeris file SHA-256 mismatch');
   const { provider } = openSwiss(backend);
-  const extended = cli.extended || cli.last > 2200;
+  const extended = cli.extended || cli.first < 0 || cli.last > 2200;
   const format = extended ? EXTENDED : FORMAT;
   const pad = extended ? LATITUDE_PAD_YEARS : PAD_YEARS;
   const run = {
@@ -168,9 +178,10 @@ async function main(args) {
     provider: { ...provider, kernel_sha256: kernelHash },
     runtime: { node: process.version, zlib: process.versions.zlib, platform: process.platform, arch: process.arch },
     generator_sha256: Object.fromEntries(
-      ['generate_event_mvp.cjs', 'event_mvp_scan.cjs', 'aspect_mvp_scan.cjs', 'probe_outer_virgostars.cjs']
+      ['generate_event_mvp.cjs', 'event_mvp_scan.cjs', 'aspect_mvp_scan.cjs', 'probe_outer_virgostars.cjs', 'tt_mvp_reuse.cjs']
         .map(name => [name, sha(bounded(path.join(__dirname, name), MAX_BYTES))])),
   };
+  const reuse = openReuse(cli, run, bounded, 'generate_event_mvp.cjs');
   const output = cli['output-dir'];
   fs.mkdirSync(output, { recursive: true });
   const runBytes = json(run);
@@ -178,12 +189,26 @@ async function main(args) {
   writeOnce(path.join(output, 'run.json'), runBytes);
   const years = Array.from({ length: cli.last - cli.first + 1 + 2 * pad },
     (_, index) => cli.first - pad + index);
+  let reused = 0;
   const missing = years.filter(year => {
-    const file = path.join(output, shardName(year));
-    if (!fs.existsSync(file)) return true;
-    inspectShard(file, year, runSha, format);
+    const filename = shardName(year);
+    const file = path.join(output, filename);
+    if (fs.existsSync(file)) {
+      inspectShard(file, year, runSha, format);
+      return false;
+    }
+    if (!reuse || latitudeOnly(year, cli.first, cli.last)
+        !== latitudeOnly(year, reuse.run.start_year, reuse.run.end_year)) return true;
+    const source = reuse.read(year, filename, MAX_BYTES);
+    if (!source) return true;
+    const part = decodeShard(source.bytes, year, reuse.runSha, format);
+    if (part.rows.length !== source.count) throw new Error('reusable event count mismatch: ' + year);
+    part.run_sha256 = runSha;
+    writeOnce(file, gzipSync(json(part)));
+    reused++;
     return false;
   });
+  if (reused) console.log('Reused ' + reused + ' authenticated event years.');
   let done = years.length - missing.length;
   console.log('TT event scan, ' + done + '/' + years.length + ' checkpoint years already present.');
   if (missing.length) {

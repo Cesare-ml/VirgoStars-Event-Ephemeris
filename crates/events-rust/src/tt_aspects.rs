@@ -17,7 +17,9 @@ const HEADER: usize = 44;
 const WIDTH: usize = 8;
 const DAY: u32 = 8_640_000;
 const MAX_SHARD: usize = 512 * 1024;
-const MAX_MANIFEST: usize = 1024 * 1024;
+pub(super) const MAX_MANIFEST: usize = 2 * 1024 * 1024;
+pub(super) const FIRST_YEAR: i16 = -5000;
+pub(super) const LAST_YEAR: i16 = 5000;
 const MAX_ROWS: usize = 50_000;
 const MAX_QUERY: usize = 10_000;
 const TARGETS: [u16; 8] = [0, 60, 90, 120, 180, 240, 270, 300];
@@ -60,7 +62,7 @@ struct Manifest {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Shard {
-    year: u16,
+    year: i16,
     sha256: String,
     count: usize,
 }
@@ -69,8 +71,8 @@ struct Shard {
 struct Run {
     format: String,
     time_scale: String,
-    start_year: u16,
-    end_year: u16,
+    start_year: i16,
+    end_year: i16,
     step_centiseconds: u32,
     bodies: [String; 14],
     targets_degrees: [u16; 8],
@@ -123,10 +125,20 @@ pub struct TtAspectDataset {
     run: Run,
 }
 
-/// Midnight JD TT of January 1 for the proleptic Gregorian year.
-pub fn january1(year: u16) -> f64 {
-    let year = u32::from(year);
-    1_721_059.5 + f64::from(365 * year + year.div_ceil(4) - year.div_ceil(100) + year.div_ceil(400))
+/// Midnight JD TT of January 1 in the astronomical proleptic Gregorian calendar.
+pub fn january1(year: impl Into<i32>) -> f64 {
+    let year = i64::from(year.into());
+    let days = 365 * year + (year + 3).div_euclid(4) - (year + 99).div_euclid(100)
+        + (year + 399).div_euclid(400);
+    1_721_059.5 + days as f64
+}
+
+pub(super) fn year_label(year: i16) -> String {
+    format!(
+        "{}{:04}",
+        if year < 0 { "-" } else { "" },
+        year.unsigned_abs()
+    )
 }
 
 pub(super) fn is_sha(value: &str) -> bool {
@@ -155,7 +167,8 @@ fn check_run(run: &Run, manifest: &Manifest) -> Result<(), String> {
         || run.format != FORMAT
         || run.time_scale != "TT"
         || run.start_year > run.end_year
-        || run.end_year > 5000
+        || run.start_year < FIRST_YEAR
+        || run.end_year > LAST_YEAR
         || ![DAY / 8, DAY / 16].contains(&run.step_centiseconds)
         || run.bodies.iter().map(String::as_str).ne(BODIES)
         || run.targets_degrees != TARGETS
@@ -196,7 +209,7 @@ fn decode_rows(bytes: &[u8], run_sha: &str, part: &Shard) -> Result<Vec<Row>, St
             .map(|b| format!("{b:02x}"))
             .collect::<String>()
             != run_sha
-        || u16::from_le_bytes([bytes[40], bytes[41]]) != part.year
+        || i16::from_le_bytes([bytes[40], bytes[41]]) != part.year
         || usize::from(u16::from_le_bytes([bytes[42], bytes[43]])) != part.count
     {
         return Err(format!("invalid VSE-TT01 header for {}", part.year));
@@ -267,7 +280,7 @@ impl TtAspectDataset {
     }
 
     fn rows(&self, part: &Shard) -> Result<Vec<Row>, String> {
-        let file = self.dir.join(format!("{:04}.vst", part.year));
+        let file = self.dir.join(format!("{}.vst", year_label(part.year)));
         decode_rows(
             &read_pinned(&file, &part.sha256, MAX_SHARD)?,
             &self.manifest.run_sha256,

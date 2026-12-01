@@ -20,8 +20,8 @@ generated intervals.
 
 The TT event catalog also includes sign ingresses, stations, lunar phases,
 planetary synod phases and solar apsis conjunction series. The development
-workflow generates a local VSE-TE02 catalog for 0000–5000 with signed
-longitude speed peaks and latitude synod phases. See the [TT event
+workflow generates a local VSE-TE02 catalog for astronomical years
+−5000–5000 with signed longitude speed peaks and latitude synod phases. See the [TT event
 catalog](docs/TT_EVENT_MVP.md).
 
 For a source distribution, the raw `maturin sdist` retains a workspace lockfile

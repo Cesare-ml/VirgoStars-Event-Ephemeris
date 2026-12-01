@@ -19,7 +19,9 @@ import tempfile
 import zlib
 
 from run_aspect_mvp import digest, write_json
-from verify_aspect_mvp_dataset import BODIES, Dataset, SHA, STATUS, TICKS, parsed, pinned
+from verify_aspect_mvp_dataset import (
+    BODIES, FIRST_YEAR, LAST_YEAR, MAX_MANIFEST, Dataset, SHA, STATUS, TICKS, january1, parsed, pinned, year_label,
+)
 
 FORMAT = "VSE-TE01"
 EXTENDED_FORMAT = "VSE-TE02"
@@ -28,7 +30,6 @@ EXTENDED_RAW = EXTENDED_FORMAT + "-raw"
 PAD = 3
 LATITUDE_PAD = 300
 MAX_BYTES = 512 * 1024
-MAX_MANIFEST = 1024 * 1024
 SPEED_SCALE = 10**9
 MAX_SPEED = 360 * SPEED_SCALE
 MAX_ROWS = 10_000
@@ -44,12 +45,11 @@ JD_YEAR_ZERO = 1721059.5
 
 
 def year_tick(year):
-    days = 365 * year + (year + 3) // 4 - (year + 99) // 100 + (year + 399) // 400
-    return days * TICKS
+    return int(january1(year) - JD_YEAR_ZERO) * TICKS
 
 
 def shard_name(year):
-    return f"{'-' if year < 0 else ''}{abs(year):04d}.json.gz"
+    return year_label(year) + ".json.gz"
 
 
 def encoded(value):
@@ -110,7 +110,7 @@ def valid_identity(body, family, code, *, raw, extended=False):
     return 1 <= body <= 9 and 0 <= code < 4
 
 
-def validate_rows(year, rows, *, raw, extended=False):
+def validate_rows(year, rows, *, raw, extended=False, first_year=0):
     origin = year_tick(year)
     limit = year_tick(year + 1) - origin
     previous = None
@@ -132,14 +132,14 @@ def validate_rows(year, rows, *, raw, extended=False):
             if len(row) != 8:
                 raise ValueError(f"{year}: solar apsis event is missing series metadata")
             anchor, index, size = row[5:]
-            if not (year_tick(-PAD) <= anchor <= origin + start and 1 <= index <= size <= 100
+            if not (year_tick(min(first_year, 0) - PAD) <= anchor <= origin + start and 1 <= index <= size <= 100
                     and (index == 1) == (anchor == origin + start)):
                 raise ValueError(f"{year}: invalid apsis series metadata")
         elif family == SPEED_PEAK:
             if len(row) != 6 or not 0 < abs(row[5]) <= MAX_SPEED or (row[5] < 0) != (code == 1):
                 raise ValueError(f"{year}: invalid signed longitude peak speed")
         elif not raw and family == LATITUDE_SYNOD:
-            if (len(row) != 6 or not year_tick(-LATITUDE_PAD) <= row[5] <= origin + start
+            if (len(row) != 6 or not year_tick(min(first_year, 0) - LATITUDE_PAD) <= row[5] <= origin + start
                     or (row[5] == origin + start) != (code == 0)):
                 raise ValueError(f"{year}: invalid latitude synod anchor")
         elif len(row) != 5:
@@ -163,7 +163,7 @@ class RawDataset:
         first, last = run["start_year"], run["end_year"]
         extended = manifest["format"] == EXTENDED_RAW
         pad = LATITUDE_PAD if extended else PAD
-        if (type(first) is not int or type(last) is not int or not 0 <= first <= last <= (5000 if extended else 2200)
+        if (type(first) is not int or type(last) is not int or not (FIRST_YEAR if extended else 0) <= first <= last <= (LAST_YEAR if extended else 2200)
                 or run["format"] != manifest["format"] or run["time_scale"] != "TT" or run["pad_years"] != pad
                 or run["step_centiseconds"] != step):
             raise ValueError(f"invalid raw event run: {directory}")
@@ -497,7 +497,7 @@ def collect(scans, aspects, reference=None, kernel=None):
 
 
 def source_identity(run):
-    result = {key: val for key, val in run.items() if key not in ("step_centiseconds", "generator_sha256")}
+    result = {key: val for key, val in run.items() if key not in ("step_centiseconds", "generator_sha256", "reused_manifest_sha256")}
     result["algorithms"] = {key: sha for key, sha in run["generator_sha256"].items()
                             if key != "generate_event_mvp.cjs"}
     return result
@@ -529,7 +529,7 @@ def assemble(scans, aspects, output, reference=None, kernel=None):
     years = []
     for year, rows in by_year.items():
         rows.sort(key=sorted_key)
-        validate_rows(year, rows, raw=False, extended=extended)
+        validate_rows(year, rows, raw=False, extended=extended, first_year=first)
         for row in rows:
             name = FAMILIES[row[3]]
             records[name] += 1
