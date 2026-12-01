@@ -2197,3 +2197,27 @@ A fresh offline wheel built from sdist passed `tools/validate_python_mvp.py`
 local build checks, not a package publication. Chiron pre-675, historical time
 scales, whole-bracket solar checks, coverage certification and scientific
 review remain open.
+
+## 2026-12-01 — Historical numeric labels and a conditional Rome fold
+
+Based on main merge `b93e81ad5e6299208827324bf222a50b1432afde`, an
+authenticated compact-archive scan found 9 historical and 3 recovered source
+occurrences in hypothetical Rome repeated wall-clock hours during 1970–2025;
+no occurrences fell in hypothetical gaps. All 12 samples were checked against
+the local original source rows. Under the local Swiss/DE441 model, six
+planetary controls lie substantially closer to their requested angular aspects
+at the recorded numeric label treated as UT than at that label minus either
+Rome fold offset. A post-hoc Moon–Mercury sample was also checked at all
+three UT instants with NASA/JPL Horizons. These measurements do not identify
+the original generation timezone, establish ancient time scales, certify
+event times or authorize altering any source data. Source inputs, kernel and
+raw Horizons responses remain local; small derived summaries are committed.
+See [HISTORICAL_WALL_TIME_FOLDS_2026-12-01.md](HISTORICAL_WALL_TIME_FOLDS_2026-12-01.md).
+
+Windows local `python tools/validate_rust.py` passed offline format, Clippy,
+workspace tests and release build. The Node transition/model tests passed 4/4;
+the Python wall-clock/reference/evidence tests passed 4/4. The archive scan
+and actual local model comparison ran against the pinned owner data, and the
+post-hoc Horizons response metadata and all three epochs were checked. No
+package, dataset or production release was published; historical timezone
+provenance, ancient ΔT and Chiron remain open.

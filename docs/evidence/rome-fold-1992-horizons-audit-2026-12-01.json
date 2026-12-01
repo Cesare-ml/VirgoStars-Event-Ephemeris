@@ -1,0 +1,33 @@
+{
+  "accuracy_verified": false,
+  "coverage_certified": false,
+  "kind": "POST_HOC_1992_FOLD_HORIZONS_COMPARISON_NOT_TIME_PROVENANCE",
+  "label": "1992-09-27 02:48:25",
+  "limitations": "Post-hoc one-event comparison; shared DE441 and different frame/time conventions; angular residuals are not event-time errors or source provenance.",
+  "mercury_sha256": "690dc43773aed96d8f306c23fa95431354543f7b9afa0429b66b564a067838e3",
+  "model_sha256": "585c62198b6b8a5d1e522cc2b1f8b23466d4db4358a07aa918a33ee8cbbad3a8",
+  "moon_sha256": "19f356d4d46831aae8fad8dde0283787f0dfa9001b283c9ec49b1805baa0f2cc",
+  "safe_to_import": false,
+  "samples": [
+    {
+      "horizons_signed_moon_minus_mercury_arcsec": -3946.577400000001,
+      "jd_ut": "2448892.53362269",
+      "subtract_seconds_from_numeric_label": 7200,
+      "swiss_absolute_residual_arcsec": 3946.7351124480047
+    },
+    {
+      "horizons_signed_moon_minus_mercury_arcsec": -1972.6001999999994,
+      "jd_ut": "2448892.57528935",
+      "subtract_seconds_from_numeric_label": 3600,
+      "swiss_absolute_residual_arcsec": 1972.757207390896
+    },
+    {
+      "horizons_signed_moon_minus_mercury_arcsec": -0.3801600000429062,
+      "jd_ut": "2448892.61695602",
+      "subtract_seconds_from_numeric_label": 0,
+      "swiss_absolute_residual_arcsec": 0.5371645951981918
+    }
+  ],
+  "target": "Moon and Mercury centers; Earth geocenter",
+  "time_scale": "UT (Horizons modern UTC convention)"
+}

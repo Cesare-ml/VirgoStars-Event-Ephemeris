@@ -1,0 +1,129 @@
+{
+  "accuracy_verified": false,
+  "archive_occurrences_verified": 4623698,
+  "archive_sha256": "727161904c2014c00e7d222225535b5fc6d51bc9ffbb797ecf7119d704179fee",
+  "considered_occurrences": {
+    "historical": 118261,
+    "recovered": 2191
+  },
+  "counts": {
+    "historical:fold": 9,
+    "historical:gap": 0,
+    "recovered:fold": 3,
+    "recovered:gap": 0
+  },
+  "coverage_certified": false,
+  "encoding": "assumed UTC/POSIX solely to order original offset-free labels; no time-zone conversion",
+  "first_examples": [
+    {
+      "kind": "fold",
+      "origin": "historical",
+      "source_occurrence": 0,
+      "source_row": 2363,
+      "source_sha256": "3421fc4be85f39a66d8bbf2df9676d94633fccb124a944459d6b62dc452623a5",
+      "time_us_numeric_label": 370407031000000
+    },
+    {
+      "kind": "fold",
+      "origin": "historical",
+      "source_occurrence": 0,
+      "source_row": 2379,
+      "source_sha256": "3421fc4be85f39a66d8bbf2df9676d94633fccb124a944459d6b62dc452623a5",
+      "time_us_numeric_label": 370407031000000
+    },
+    {
+      "kind": "fold",
+      "origin": "historical",
+      "source_occurrence": 0,
+      "source_row": 655,
+      "source_sha256": "cf4eb3285541458dcc905eb3beb3b185da62b610826495eb1eb5dcdda99cbdcb",
+      "time_us_numeric_label": 496810131000000
+    },
+    {
+      "kind": "fold",
+      "origin": "historical",
+      "source_occurrence": 0,
+      "source_row": 2714,
+      "source_sha256": "1c148ae90ac41a26c529197aa402dce5d0b14ee40203efeaae0ade0f09837aec",
+      "time_us_numeric_label": 591156686000000
+    },
+    {
+      "kind": "fold",
+      "origin": "historical",
+      "source_occurrence": 0,
+      "source_row": 2451,
+      "source_sha256": "0e79a1c5751cf40929de6e11188d56ef7cf1aab2271d280ab6f77558db7066aa",
+      "time_us_numeric_label": 622608606000000
+    },
+    {
+      "kind": "fold",
+      "origin": "historical",
+      "source_occurrence": 0,
+      "source_row": 9,
+      "source_sha256": "ec7d4d3458b8f76b13387082d64bf77234640a3a36fda5b687643b3e57c803cb",
+      "time_us_numeric_label": 717562105000000
+    },
+    {
+      "kind": "fold",
+      "origin": "historical",
+      "source_occurrence": 0,
+      "source_row": 1619,
+      "source_sha256": "02e19bbbdf64e31527c3e5fe7c203bb20da4b2e5dd9b98eb7bb10f507d6c8f45",
+      "time_us_numeric_label": 1035685224000000
+    },
+    {
+      "kind": "fold",
+      "origin": "historical",
+      "source_occurrence": 0,
+      "source_row": 1829,
+      "source_sha256": "02e19bbbdf64e31527c3e5fe7c203bb20da4b2e5dd9b98eb7bb10f507d6c8f45",
+      "time_us_numeric_label": 1035685224000000
+    },
+    {
+      "kind": "fold",
+      "origin": "historical",
+      "source_occurrence": 0,
+      "source_row": 1168,
+      "source_sha256": "8f9b80c208bcb816324f924ac3035cda2668683a84dea9e4fa5198e91ca653a1",
+      "time_us_numeric_label": 1067136163000000
+    },
+    {
+      "kind": "fold",
+      "origin": "recovered",
+      "source_occurrence": 0,
+      "source_row": 1796,
+      "source_sha256": "fc4df2d3a70c45caa8d24a957d14c89a48753c169d9a15ef20b0649be40e9c7b",
+      "time_us_numeric_label": 1540693489000000
+    },
+    {
+      "kind": "fold",
+      "origin": "recovered",
+      "source_occurrence": 0,
+      "source_row": 1797,
+      "source_sha256": "fc4df2d3a70c45caa8d24a957d14c89a48753c169d9a15ef20b0649be40e9c7b",
+      "time_us_numeric_label": 1540693489000000
+    },
+    {
+      "kind": "fold",
+      "origin": "recovered",
+      "source_occurrence": 0,
+      "source_row": 1798,
+      "source_sha256": "fc4df2d3a70c45caa8d24a957d14c89a48753c169d9a15ef20b0649be40e9c7b",
+      "time_us_numeric_label": 1540695120000000
+    }
+  ],
+  "kind": "HISTORICAL_WALL_LABELS_AGAINST_HYPOTHETICAL_ROME_TRANSITIONS",
+  "limitations": "Gap/fold counts are properties of a hypothetical timezone interpretation; they do not prove source timezone, TT/UT model, event correctness, or coverage.",
+  "manifest_sha256": "e7b31889d0eea965df55a60a7c882c86c298b6e437de6e6536acdcce1bb00fcb",
+  "range": "1970-01-01 through 2025-12-31 numeric Gregorian labels",
+  "safe_to_import": false,
+  "source_counts": {
+    "historical:fold": 7,
+    "historical:gap": 0,
+    "recovered:fold": 1,
+    "recovered:gap": 0
+  },
+  "timezone_hypothesis": "Europe/Rome tzdb 2025b; not evidence of generator execution zone",
+  "transition_plan_sha256": "2819f1c50556471a2367f47467c55d4550ea2ed37ec2ddcfef2030bc920f80ef",
+  "transition_window_count": 112
+}
