@@ -67,6 +67,27 @@ than 10,000 grouped matches rather than truncating. No event data is bundled
 or coverage certified. The new APIs are source-only and have not been
 published in a new npm version; the candidate native binary is Windows x64 only.
 
+## Experimental TT research brackets
+
+`TtCandidateReport` reads a separately supplied, hash-verified Uranus–Neptune
+research scan; its bounds are Julian Dates **TT**, not UTC timestamps. The
+native binary includes a compact, explicitly unreviewed solar midpoint screen
+for one exact scan digest. Each returned `solar_screen` is
+`solar_projection_needs_review`, `unreviewed_no_solar_flag`, or `unavailable`
+when the input is not the screened scan. A missing flag does not certify
+visibility, an entire bracket, an event time or completeness. The 30″ limb
+guard is a screening heuristic. The scan itself is not included.
+
+```js
+const { TtCandidateReport } = require('vs-event-ephemeris');
+const report = new TtCandidateReport('local-report.json', '<64-digit SHA-256>',
+  { allowUnreviewed: true });
+try {
+  const result = report.betweenTtJd(2033492.4, 2033492.5, 120);
+  console.log(result.candidates.map(c => c.solar_screen));
+} finally { report.close(); }
+```
+
 Source and issue tracker: https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris
 
 The code is CPAL-1.0; the package contains LICENSE, NOTICE and the Rust

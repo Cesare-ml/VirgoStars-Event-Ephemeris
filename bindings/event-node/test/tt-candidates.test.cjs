@@ -8,9 +8,23 @@ const {TtCandidateReport}=require('../index.js');
 if (process.env.VSEPH_TT_CANDIDATES) test('reads the optional local unreviewed research scan',()=>{
   const reader=new TtCandidateReport(process.env.VSEPH_TT_CANDIDATES,
     '40d6437132c5f3559c528d101ac7a045f7c9fb27993055d7b8bdb6f398f67494',{allowUnreviewed:true});
-  assert.equal(reader.betweenTtJd(1721059.5,2524958.5).candidates.length,660);
+  const rows=reader.betweenTtJd(1721059.5,2524958.5).candidates;
+  assert.equal(rows.length,660);assert.equal(rows[261].candidate_index,261);
+  assert.equal(rows[261].solar_screen.status,'solar_projection_needs_review');
+  assert.equal(rows[0].solar_screen.status,'unreviewed_no_solar_flag');
+  assert.equal(rows[261].solar_screen.physical_occultation_verified,false);
+  const filtered=reader.betweenTtJd(2033492.4,2033492.5,120).candidates;
+  assert.equal(filtered.length,1);assert.equal(filtered[0].candidate_index,261);
+  assert.equal(filtered[0].solar_screen.status,'solar_projection_needs_review');
   assert.equal(reader.betweenTtJd(2449000,2449400,0).candidates.length,3);
   reader.close();
+  if(process.env.VSEPH_TT_HALFDAY_CANDIDATES){
+    const half=new TtCandidateReport(process.env.VSEPH_TT_HALFDAY_CANDIDATES,
+      '1701b51aeb97ba3d12fa2d2c4c0da4cafbcbbe4050d42973357b747b45b3ca15',{allowUnreviewed:true});
+    const other=half.betweenTtJd(1721059.5,2524958.5).candidates;
+    assert.equal(other.length,660);assert.equal(other[261].solar_screen.status,'unavailable');
+    assert.equal(other[261].solar_screen.evidence_sha256,null);half.close();
+  }
 });
 
 test('reads authenticated unreviewed TT intervals and preserves snapshot',()=>{
@@ -28,6 +42,9 @@ test('reads authenticated unreviewed TT intervals and preserves snapshot',()=>{
     fs.writeFileSync(file,'changed');
     const result=reader.betweenTtJd(2449000,2449001,0);
     assert.equal(result.candidates.length,1);assert.equal(result.time_scale,'TT');
+    assert.equal(result.candidates[0].candidate_index,0);
+    assert.equal(result.candidates[0].solar_screen.status,'unavailable');
+    assert.equal(result.candidates[0].solar_screen.evidence_sha256,null);
     assert.equal(result.coverage_certified,false);assert.equal(result.accuracy_verified,false);
     assert.equal(reader.betweenTtJd(2448999,2449000).candidates.length,0);
     assert.equal(reader.betweenTtJd(2449000,2449001,60).candidates.length,0);
@@ -35,4 +52,24 @@ test('reads authenticated unreviewed TT intervals and preserves snapshot',()=>{
     reader.close();assert.throws(()=>reader.betweenTtJd(2449000,2449001),/closed/);
     assert.throws(()=>new TtCandidateReport(file,sha,{allowUnreviewed:true}),/SHA-256 mismatch/);
   } finally {fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('rejects fabricated or unbound solar screening',()=>{
+  const indexPath=require.resolve('../index.js'),nativePath=require.resolve('../native/virgostars_events.node');
+  const oldIndex=require.cache[indexPath],oldNative=require.cache[nativePath],sha='c'.repeat(64);let payload;
+  class FakeReader{betweenTtJd(){return JSON.stringify(payload);}}
+  try{
+    delete require.cache[indexPath];require.cache[nativePath]={id:nativePath,filename:nativePath,loaded:true,exports:{NativeTtCandidateReport:FakeReader}};
+    const Reader=require('../index.js').TtCandidateReport;const reader=new Reader('ignored',sha,{allowUnreviewed:true});
+    const valid=()=>({sha256:sha,time_scale:'TT',accuracy_verified:false,coverage_certified:false,safe_to_import:false,
+      file_use_not_independently_verified:true,candidates:[{candidate_index:0,target_degrees:0,start_jd_tt:2449000,end_jd_tt:2449000.000005,solar_screen:{status:'unavailable',scope:null,
+        evidence_sha256:null,limb_guard_arcsec:null,physical_occultation_verified:false}}]});
+    for(const field of ['status','scope','evidence_sha256','physical_occultation_verified']){
+      payload=valid();payload.candidates[0].solar_screen[field]=field==='physical_occultation_verified'?true:'false';
+      assert.throws(()=>reader.betweenTtJd(2449000,2449001),undefined,field);
+    }
+    payload=valid();delete payload.candidates[0].solar_screen.evidence_sha256;
+    assert.throws(()=>reader.betweenTtJd(2449000,2449001));
+    reader.close();
+  }finally{require.cache[indexPath]=oldIndex;require.cache[nativePath]=oldNative;}
 });

@@ -227,6 +227,29 @@ class TtCandidateReport {
     if (!result || result.sha256 !== this.#sha256 || result.time_scale !== 'TT' || result.accuracy_verified !== false ||
         result.coverage_certified !== false || result.safe_to_import !== false || result.file_use_not_independently_verified !== true ||
         !Array.isArray(result.candidates) || result.candidates.length > 10000) throw new Error('invalid native TT report response');
+    const scan='40d6437132c5f3559c528d101ac7a045f7c9fb27993055d7b8bdb6f398f67494';
+    const evidence='b81eda7567187fe165beff980eda289956955e5a48610f406f431b8c2c85c4fd';
+    let previous=-1;
+    for (const candidate of result.candidates) {
+      if (!candidate || !Number.isInteger(candidate.candidate_index) || candidate.candidate_index<=previous || candidate.candidate_index>=100000)
+        throw new Error('invalid native TT candidate index');
+      if (![0,60,90,120,180,240,270,300].includes(candidate.target_degrees) ||
+          (targetDegrees!==undefined && candidate.target_degrees!==targetDegrees) ||
+          !Number.isFinite(candidate.start_jd_tt) || !Number.isFinite(candidate.end_jd_tt) ||
+          !(1721059.5<=candidate.start_jd_tt && candidate.start_jd_tt<candidate.end_jd_tt && candidate.end_jd_tt<=2524958.5) ||
+          candidate.start_jd_tt>=end || candidate.end_jd_tt<start) throw new Error('native TT candidate violates query');
+      const index=candidate.candidate_index,screen=candidate.solar_screen;previous=index;
+      if (!screen || typeof screen!=='object' || Object.keys(screen).sort().join(',')!==
+          'evidence_sha256,limb_guard_arcsec,physical_occultation_verified,scope,status' ||
+          screen.physical_occultation_verified!==false) throw new Error('invalid native solar screening');
+      if (this.#sha256===scan) {
+        const status=index===261?'solar_projection_needs_review':'unreviewed_no_solar_flag';
+        if (index>=660||screen.status!==status||screen.scope!=='candidate_midpoint'||screen.evidence_sha256!==evidence||screen.limb_guard_arcsec!==30)
+          throw new Error('invalid digest-bound solar screening');
+      } else if (screen.status!=='unavailable'||screen.scope!==null||screen.evidence_sha256!==null||screen.limb_guard_arcsec!==null) {
+        throw new Error('solar screening is unavailable for this scan');
+      }
+    }
     return result;
   }
   close() { this.#reader = null; }

@@ -1,5 +1,27 @@
 # Experimental TT candidate report reader
 
+## Digest-bound solar midpoint screen
+
+The compiled Rust reader embeds a small project-generated screening sidecar,
+derived from the [660-candidate planetary cross-check](OUTER_TT_PLANETARY_CROSSCHECK_2026-12-01.md).
+It applies **only** when the authenticated input bytes have SHA-256
+`40d6437132c5f3559c528d101ac7a045f7c9fb27993055d7b8bdb6f398f67494`.
+It records a midpoint screen, not an event dataset. Each candidate includes
+its original `candidate_index` and `solar_screen`: candidate 261 receives
+`solar_projection_needs_review`; the other 659 receive
+`unreviewed_no_solar_flag`. The latter does not certify the full bracket,
+visibility, timing accuracy or completeness. The 30″ limb band is heuristic.
+`physical_occultation_verified` remains false. For any other scan digest,
+every annotation explicitly says `unavailable` and has no evidence hash or
+scope; the screen must not be transferred to a similar or half-day scan.
+
+The compact sidecar is generated from the pinned evidence by
+`tools/export_tt_solar_screen.py`, has SHA-256
+`f1f0e915f0672be97d9d2578dab89ab5eba1c6741aaaff0009b696c5aafcd626`, and is
+included in source distributions and embedded in native bindings. It contains
+no event dates, raw Horizons responses, ephemeris kernel or third-party code.
+The full cross-check and its scientific limitations remain separately linked.
+
 This development API reads the particular **unreviewed** Uranus–Neptune scan
 described in [the research report](OUTER_TT_RECOVERY_2026-12-01.md). It does
 not include or download the report, ephemeris kernel or Swiss software. Supply
@@ -52,5 +74,6 @@ its formatting, workspace Clippy, tests and release build passed. Node's
 separate crate also passed Clippy without suppressing warnings. Synthetic Python
 and Node native tests passed in isolated directories. With `VSEPH_TT_CANDIDATES`
 pointing to the owner-local report, the Rust, Python and Node tests each read
-660 brackets and the three 1993 conjunction candidates. No package install,
-publication, independent kernel validation or scientific review is implied.
+660 brackets and the three 1993 conjunction candidates. That earlier checkpoint
+did not include a package install, independent kernel validation or scientific
+review; later package checks do not certify the underlying data either.

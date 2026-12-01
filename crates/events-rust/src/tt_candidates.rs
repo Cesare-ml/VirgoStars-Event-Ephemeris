@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: CPAL-1.0
  * Copyright (c) 2026 Cesare-ml. Powered by VirgoStars; see LICENSE and NOTICE.
- * Modification (2026-12-01): read unreviewed TT research brackets. */
+ * Modification (2026-12-01): read unreviewed TT research brackets and
+ * attach a digest-bound, unreviewed solar midpoint screen. */
 //! Reader for the specific unreviewed Uranus–Neptune research scan report.
 //!
 //! This is not a dataset release. Hash verification establishes byte identity,
@@ -19,6 +20,11 @@ const MAX_CANDIDATES: usize = 100_000;
 const START: f64 = 1_721_059.5;
 const END: f64 = 2_524_958.5;
 const TARGETS: [u16; 8] = [0, 60, 90, 120, 180, 240, 270, 300];
+const SCREEN_SCAN_SHA256: &str = "40d6437132c5f3559c528d101ac7a045f7c9fb27993055d7b8bdb6f398f67494";
+const SCREEN_EVIDENCE_SHA256: &str =
+    "b81eda7567187fe165beff980eda289956955e5a48610f406f431b8c2c85c4fd";
+const SCREEN_SHA256: &str = "f1f0e915f0672be97d9d2578dab89ab5eba1c6741aaaff0009b696c5aafcd626";
+const SCREEN_BYTES: &[u8] = include_bytes!("../data/outer-tt-solar-screen.json");
 
 /// A sampled sign-change bracket, not an exact event timestamp.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
@@ -53,11 +59,55 @@ struct Report {
     limitations: String,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct EmbeddedScreen {
+    kind: String,
+    scan_sha256: String,
+    evidence_sha256: String,
+    candidate_count: usize,
+    flagged_indices: Vec<usize>,
+    limb_guard_arcsec: u16,
+    scope: String,
+    accuracy_verified: bool,
+    coverage_certified: bool,
+    safe_to_import: bool,
+}
+
+/// A research screen at one midpoint, not a physical visibility guarantee.
+#[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum SolarScreenStatus {
+    Unavailable,
+    SolarProjectionNeedsReview,
+    UnreviewedNoSolarFlag,
+}
+
+/// A digest-bound annotation. No variant certifies an event or its coverage.
+#[derive(Clone, Debug, Serialize)]
+pub struct SolarScreen {
+    pub status: SolarScreenStatus,
+    pub scope: Option<&'static str>,
+    pub evidence_sha256: Option<&'static str>,
+    pub limb_guard_arcsec: Option<u16>,
+    pub physical_occultation_verified: bool,
+}
+
+/// A candidate with its index in the authenticated report and screening status.
+#[derive(Clone, Debug, Serialize)]
+pub struct ScreenedTtCandidate {
+    #[serde(flatten)]
+    pub candidate: TtCandidate,
+    pub candidate_index: usize,
+    pub solar_screen: SolarScreen,
+}
+
 /// An owned, byte-authenticated snapshot. Metadata describes the producer's
 /// claims and has not been independently established by this reader.
 pub struct TtCandidateReport {
     report: Report,
     sha256: String,
+    screen: Option<EmbeddedScreen>,
 }
 
 fn valid_hash(value: &str) -> bool {
@@ -65,6 +115,33 @@ fn valid_hash(value: &str) -> bool {
         && value
             .bytes()
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+fn load_screen(digest: &str, count: usize) -> Result<Option<EmbeddedScreen>, String> {
+    if digest != SCREEN_SCAN_SHA256 {
+        return Ok(None);
+    }
+    if format!("{:x}", Sha256::digest(SCREEN_BYTES)) != SCREEN_SHA256 {
+        return Err("embedded solar screen SHA-256 mismatch".into());
+    }
+    let screen: EmbeddedScreen = serde_json::from_slice(SCREEN_BYTES)
+        .map_err(|e| format!("invalid embedded solar screen: {e}"))?;
+    if screen.kind != "UNREVIEWED_SOLAR_MIDPOINT_SCREEN"
+        || screen.scan_sha256 != SCREEN_SCAN_SHA256
+        || screen.evidence_sha256 != SCREEN_EVIDENCE_SHA256
+        || screen.candidate_count != 660
+        || screen.candidate_count != count
+        || screen.limb_guard_arcsec != 30
+        || screen.scope != "candidate_midpoint"
+        || screen.accuracy_verified
+        || screen.coverage_certified
+        || screen.safe_to_import
+        || screen.flagged_indices.iter().any(|i| *i >= count)
+        || screen.flagged_indices.windows(2).any(|w| w[0] >= w[1])
+    {
+        return Err("invalid embedded solar screen metadata".into());
+    }
+    Ok(Some(screen))
 }
 
 impl TtCandidateReport {
@@ -93,9 +170,11 @@ impl TtCandidateReport {
         let report: Report =
             serde_json::from_slice(&bytes).map_err(|e| format!("invalid report JSON: {e}"))?;
         Self::validate(&report)?;
+        let screen = load_screen(&digest, report.candidates.len())?;
         Ok(Self {
             report,
             sha256: digest,
+            screen,
         })
     }
 
@@ -193,10 +272,60 @@ impl TtCandidateReport {
             .collect())
     }
 
+    /// As `between`, with optional, explicitly unreviewed midpoint screening.
+    /// The annotation is available only for the exact pinned research scan.
+    pub fn between_screened(
+        &self,
+        start: f64,
+        end: f64,
+        target: Option<u16>,
+    ) -> Result<Vec<ScreenedTtCandidate>, String> {
+        let selected = self.between(start, end, target)?;
+        selected
+            .into_iter()
+            .map(|candidate| {
+                let index = self
+                    .report
+                    .candidates
+                    .binary_search_by(|row| {
+                        row.start_jd_tt
+                            .total_cmp(&candidate.start_jd_tt)
+                            .then(row.target_degrees.cmp(&candidate.target_degrees))
+                    })
+                    .map_err(|_| "candidate index not found".to_string())?;
+                let solar_screen = match &self.screen {
+                    None => SolarScreen {
+                        status: SolarScreenStatus::Unavailable,
+                        scope: None,
+                        evidence_sha256: None,
+                        limb_guard_arcsec: None,
+                        physical_occultation_verified: false,
+                    },
+                    Some(screen) => SolarScreen {
+                        status: if screen.flagged_indices.binary_search(&index).is_ok() {
+                            SolarScreenStatus::SolarProjectionNeedsReview
+                        } else {
+                            SolarScreenStatus::UnreviewedNoSolarFlag
+                        },
+                        scope: Some("candidate_midpoint"),
+                        evidence_sha256: Some(SCREEN_EVIDENCE_SHA256),
+                        limb_guard_arcsec: Some(screen.limb_guard_arcsec),
+                        physical_occultation_verified: false,
+                    },
+                };
+                Ok(ScreenedTtCandidate {
+                    candidate,
+                    candidate_index: index,
+                    solar_screen,
+                })
+            })
+            .collect()
+    }
+
     /// Language-neutral experimental response. The scan provenance is
     /// self-reported; the status fields must remain false.
     pub fn query_json(&self, start: f64, end: f64, target: Option<u16>) -> Result<String, String> {
-        let candidates = self.between(start, end, target)?;
+        let candidates = self.between_screened(start, end, target)?;
         if candidates.len() > 10_000 {
             return Err("result exceeds 10000 brackets; narrow the interval".into());
         }
@@ -259,6 +388,13 @@ mod tests {
         std::fs::write(file.path(), b"changed").unwrap();
         let all = report.between(START, END, None).unwrap();
         assert_eq!(all.len(), 1);
+        let screened = report.between_screened(START, END, None).unwrap();
+        assert_eq!(screened[0].candidate_index, 0);
+        assert_eq!(
+            screened[0].solar_screen.status,
+            SolarScreenStatus::Unavailable
+        );
+        assert_eq!(screened[0].solar_screen.evidence_sha256, None);
         let c = &all[0];
         assert_eq!(report.sha256(), digest);
         assert!(report
@@ -275,6 +411,14 @@ mod tests {
         assert!(report.between(START, END, Some(60)).unwrap().is_empty());
         assert!(report.between(START, END, Some(45)).is_err());
         assert!(report.between(f64::NAN, END, None).is_err());
+    }
+
+    #[test]
+    fn embedded_screen_is_bound_to_exact_scan_and_count() {
+        let screen = load_screen(SCREEN_SCAN_SHA256, 660).unwrap().unwrap();
+        assert_eq!(screen.flagged_indices, vec![261]);
+        assert!(load_screen(SCREEN_SCAN_SHA256, 659).is_err());
+        assert!(load_screen(&"0".repeat(64), 660).unwrap().is_none());
     }
 
     #[test]
@@ -315,6 +459,31 @@ mod tests {
         let report = TtCandidateReport::open(path, digest, true).unwrap();
         let all = report.between(START, END, None).unwrap();
         assert_eq!(all.len(), 660);
+        let screened = report.between_screened(START, END, None).unwrap();
+        assert_eq!(screened[261].candidate_index, 261);
+        assert_eq!(screened[261].candidate.target_degrees, 120);
+        assert_eq!(
+            screened[261].solar_screen.status,
+            SolarScreenStatus::SolarProjectionNeedsReview
+        );
+        assert_eq!(
+            screened[0].solar_screen.status,
+            SolarScreenStatus::UnreviewedNoSolarFlag
+        );
+        assert_eq!(
+            screened[261].solar_screen.evidence_sha256,
+            Some(SCREEN_EVIDENCE_SHA256)
+        );
+        assert!(!screened[261].solar_screen.physical_occultation_verified);
+        let filtered = report
+            .between_screened(2_033_492.4, 2_033_492.5, Some(120))
+            .unwrap();
+        assert_eq!(filtered.len(), 1);
+        assert_eq!(filtered[0].candidate_index, 261);
+        assert_eq!(
+            filtered[0].solar_screen.status,
+            SolarScreenStatus::SolarProjectionNeedsReview
+        );
         assert_eq!(report.between(START, END, Some(0)).unwrap().len(), 27);
         assert_eq!(
             report
