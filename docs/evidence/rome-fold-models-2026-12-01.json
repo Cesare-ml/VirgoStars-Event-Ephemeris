@@ -1,0 +1,190 @@
+{
+  "kind": "LOCAL_ROME_FOLD_ALTERNATIVES_NOT_TIME_PROVENANCE",
+  "audit_sha256": "ba3f049cbf01bf207c1db326a10793d473d3e27cc312fe0ad4f06fcd7a25f068",
+  "plan_sha256": "2819f1c50556471a2367f47467c55d4550ea2ed37ec2ddcfef2030bc920f80ef",
+  "manifest_sha256": "e7b31889d0eea965df55a60a7c882c86c298b6e437de6e6536acdcce1bb00fcb",
+  "kernel_sha256_observed": "476096486def4e41bfceb29aa27f50784da0bce318902bcf7b88caad058cd4da",
+  "swiss_version": "2.09.03",
+  "samples": [
+    {
+      "label": "1985-09-29 02:48:51",
+      "origin": "historical",
+      "body_a": "Moon",
+      "body_b": "Jupiter",
+      "aspect": "sestile",
+      "source_sha256": "cf4eb3285541458dcc905eb3beb3b185da62b610826495eb1eb5dcdda99cbdcb",
+      "source_row": 655,
+      "source_occurrence": 0,
+      "hypotheses": [
+        {
+          "subtract_seconds_from_numeric_label": 0,
+          "swiss_jpl_angular_residual_arcsec": 0.13845928333466873
+        },
+        {
+          "subtract_seconds_from_numeric_label": 7200,
+          "swiss_jpl_angular_residual_arcsec": 3641.7715579275864
+        },
+        {
+          "subtract_seconds_from_numeric_label": 3600,
+          "swiss_jpl_angular_residual_arcsec": 1820.441097742514
+        }
+      ]
+    },
+    {
+      "label": "1988-09-25 02:11:26",
+      "origin": "historical",
+      "body_a": "Mars",
+      "body_b": "Jupiter",
+      "aspect": "sestile",
+      "source_sha256": "1c148ae90ac41a26c529197aa402dce5d0b14ee40203efeaae0ade0f09837aec",
+      "source_row": 2714,
+      "source_occurrence": 0,
+      "hypotheses": [
+        {
+          "subtract_seconds_from_numeric_label": 0,
+          "swiss_jpl_angular_residual_arcsec": 0.0062863311995897675
+        },
+        {
+          "subtract_seconds_from_numeric_label": 7200,
+          "swiss_jpl_angular_residual_arcsec": 88.00259288054804
+        },
+        {
+          "subtract_seconds_from_numeric_label": 3600,
+          "swiss_jpl_angular_residual_arcsec": 43.99743011001647
+        }
+      ]
+    },
+    {
+      "label": "1989-09-24 02:50:06",
+      "origin": "historical",
+      "body_a": "Venus",
+      "body_b": "Pluto",
+      "aspect": "congiunzione",
+      "source_sha256": "0e79a1c5751cf40929de6e11188d56ef7cf1aab2271d280ab6f77558db7066aa",
+      "source_row": 2451,
+      "source_occurrence": 0,
+      "hypotheses": [
+        {
+          "subtract_seconds_from_numeric_label": 0,
+          "swiss_jpl_angular_residual_arcsec": 0.06133127076282108
+        },
+        {
+          "subtract_seconds_from_numeric_label": 7200,
+          "swiss_jpl_angular_residual_arcsec": 335.64465022727745
+        },
+        {
+          "subtract_seconds_from_numeric_label": 3600,
+          "swiss_jpl_angular_residual_arcsec": 167.84723737118838
+        }
+      ]
+    },
+    {
+      "label": "1992-09-27 02:48:25",
+      "origin": "historical",
+      "body_a": "Moon",
+      "body_b": "Mercury",
+      "aspect": "congiunzione",
+      "source_sha256": "ec7d4d3458b8f76b13387082d64bf77234640a3a36fda5b687643b3e57c803cb",
+      "source_row": 9,
+      "source_occurrence": 0,
+      "hypotheses": [
+        {
+          "subtract_seconds_from_numeric_label": 0,
+          "swiss_jpl_angular_residual_arcsec": 0.5371645951981918
+        },
+        {
+          "subtract_seconds_from_numeric_label": 7200,
+          "swiss_jpl_angular_residual_arcsec": 3946.7351124480047
+        },
+        {
+          "subtract_seconds_from_numeric_label": 3600,
+          "swiss_jpl_angular_residual_arcsec": 1972.757207390896
+        }
+      ]
+    },
+    {
+      "label": "2003-10-26 02:42:43",
+      "origin": "historical",
+      "body_a": "Moon",
+      "body_b": "Neptune",
+      "aspect": "quadrato",
+      "source_sha256": "8f9b80c208bcb816324f924ac3035cda2668683a84dea9e4fa5198e91ca653a1",
+      "source_row": 1168,
+      "source_occurrence": 0,
+      "hypotheses": [
+        {
+          "subtract_seconds_from_numeric_label": 0,
+          "swiss_jpl_angular_residual_arcsec": 0.0797437929577427
+        },
+        {
+          "subtract_seconds_from_numeric_label": 7200,
+          "swiss_jpl_angular_residual_arcsec": 4526.34644617815
+        },
+        {
+          "subtract_seconds_from_numeric_label": 3600,
+          "swiss_jpl_angular_residual_arcsec": 2263.352986038535
+        }
+      ]
+    },
+    {
+      "label": "2018-10-28 02:52:00",
+      "origin": "recovered",
+      "body_a": "Saturn",
+      "body_b": "Sun",
+      "aspect": "sestile",
+      "source_sha256": "fc4df2d3a70c45caa8d24a957d14c89a48753c169d9a15ef20b0649be40e9c7b",
+      "source_row": 1798,
+      "source_occurrence": 0,
+      "hypotheses": [
+        {
+          "subtract_seconds_from_numeric_label": 0,
+          "swiss_jpl_angular_residual_arcsec": 0.03291116095169855
+        },
+        {
+          "subtract_seconds_from_numeric_label": 7200,
+          "swiss_jpl_angular_residual_arcsec": 276.3071437886538
+        },
+        {
+          "subtract_seconds_from_numeric_label": 3600,
+          "swiss_jpl_angular_residual_arcsec": 138.16814327065003
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "label": "1981-09-27 02:50:31",
+      "origin": "historical",
+      "reason": "body or aspect not in selected planetary control set"
+    },
+    {
+      "label": "1981-09-27 02:50:31",
+      "origin": "historical",
+      "reason": "body or aspect not in selected planetary control set"
+    },
+    {
+      "label": "2002-10-27 02:20:24",
+      "origin": "historical",
+      "reason": "body or aspect not in selected planetary control set"
+    },
+    {
+      "label": "2002-10-27 02:20:24",
+      "origin": "historical",
+      "reason": "body or aspect not in selected planetary control set"
+    },
+    {
+      "label": "2018-10-28 02:24:49",
+      "origin": "recovered",
+      "reason": "body or aspect not in selected planetary control set"
+    },
+    {
+      "label": "2018-10-28 02:24:49",
+      "origin": "recovered",
+      "reason": "body or aspect not in selected planetary control set"
+    }
+  ],
+  "accuracy_verified": false,
+  "coverage_certified": false,
+  "safe_to_import": false,
+  "limitations": "Local Swiss/DE441 model only; the UT-like numeric labels and two hypothetical Rome offsets are comparisons, not source time-zone evidence. This does not certify event timing or all historical records."
+}

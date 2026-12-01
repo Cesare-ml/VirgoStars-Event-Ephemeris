@@ -1,5 +1,8 @@
 # Historical time-scale and Chiron model diagnostics
 
+For a later conditional 1970–2025 wall-clock investigation and a post-hoc
+Horizons control, see [the Rome fold diagnostic](HISTORICAL_WALL_TIME_FOLDS_2026-12-01.md).
+
 ## Reproducing the Sun–Moon discrepancies
 
 The 23 first-of-century conjunction samples and source hashes from
