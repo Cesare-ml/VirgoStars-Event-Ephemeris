@@ -1,6 +1,6 @@
 # VirgoStars Event Ephemeris
 
-**Version 1.1.0** provides the offline TT catalog for astronomical years
+The **1.1 release line** provides the offline TT catalog for astronomical years
 −5000–5000. The Windows x64 wheel and npm package provide the aspect and
 event catalogs. Python installs the two dataset distributions automatically.
 The Python import remains virgostars_events. See the
