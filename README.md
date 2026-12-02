@@ -1,12 +1,19 @@
 # VirgoStars Event Ephemeris
 
-**Version 1.0.0** provides the offline TT MVP for astronomical years
-0000–2200. The Windows x64 wheel and npm package include the aspect and
-event catalogs. The Python import remains virgostars_events. See the
+**Version 1.1.0** provides the offline TT catalog for astronomical years
+−5000–5000. The Windows x64 wheel and npm package provide the aspect and
+event catalogs. Python installs the two dataset distributions automatically.
+The Python import remains virgostars_events. See the
 [Python package description](PYPI_README.md), [Node usage](bindings/event-node/README.md)
 and [dataset license](LICENSE-DATA.md). Follow the
-[technical review](docs/TT_MVP_REFERENCE_FOLLOWUP_2026-12-01.md) for the numerical
+[release review](docs/TT_RELEASE_1.1.0.md) for the numerical
 scope and coverage flags.
+
+**Scientific status:** the catalog is not certified for accuracy or complete
+coverage and requires an explicit `allow_unreviewed` opt-in. Three sampled
+speed peaks near the solar disk do not meet the JPL Horizons comparison
+limits; peak times and speeds in this geometry need further review. Chiron is
+outside this catalog. See the [release review](docs/TT_RELEASE_1.1.0.md).
 
 The prior Python 0.1.0 release provided the VSEPH-P0 archive reader.
 Both interfaces use the shared Rust reader. The Python dependency notices
@@ -19,9 +26,8 @@ Python installations. The Rust-backed `TtAspectDataset` API exposes the
 generated intervals.
 
 The TT event catalog also includes sign ingresses, stations, lunar phases,
-planetary synod phases and solar apsis conjunction series. The development
-workflow generates a local VSE-TE02 catalog for astronomical years
-−5000–5000 with signed longitude speed peaks and latitude synod phases. See the [TT event
+planetary synod phases and solar apsis conjunction series. The catalog
+includes signed longitude speed peaks and latitude synod phases. See the [TT event
 catalog](docs/TT_EVENT_MVP.md).
 
 For a source distribution, the raw `maturin sdist` retains a workspace lockfile
@@ -39,7 +45,7 @@ TT aspect generator searches the five major longitudinal aspects with a local
 position provider and exports the results for offline Rust queries. The
 [roadmap](docs/ROADMAP.md) tracks the remaining scientific checks.
 
-**Contribute missing date ranges:** see [how to calculate and submit new intervals](docs/CONTRIBUTING_EVENT_RANGES.md), the [public list of known source gaps and unverified periods](docs/COVERAGE_STATUS.md), and the [UTC missing-interval report command](docs/COVERAGE_STATUS.md#come-ottenere-la-lista-esatta-e-leggibile-dal-proprio-archivio-autorizzato). The public repository does not yet contain a scientifically approved coverage manifest or distributable dataset; **dates outside audited windows remain unknown, not complete**.
+**Contribute missing date ranges:** see [how to calculate and submit new intervals](docs/CONTRIBUTING_EVENT_RANGES.md), the [public list of known source gaps and unverified periods](docs/COVERAGE_STATUS.md), and the [UTC missing-interval report command](docs/COVERAGE_STATUS.md#come-ottenere-la-lista-esatta-e-leggibile-dal-proprio-archivio-autorizzato). The packaged TT data have no scientifically certified coverage manifest; **dates outside audited windows remain unknown, not complete**.
 
 The [local legacy aspect inventory for years 0000–2200](docs/LEGACY_ASPECT_INVENTORY_0000_2200_2026-11-29.md) identifies existing owner-generated source files, missing file years, Chiron gaps and cross-year duplicates. It is a structural inventory, not a scientific coverage certification.
 
@@ -169,7 +175,7 @@ A major goal is **behavioral parity** with the astronomical queries actually use
 
 ## Ownership, license and attribution
 
-The project maintainer states that the source dataset is **entirely their original work generated using their own algorithms**. This is a recorded authorship statement, not an independent audit. The generated TT MVP has the separate terms in LICENSE-DATA.md. This choice applies to the two listed manifests.
+The project maintainer states that the source dataset is **entirely their original work generated using their own algorithms**. This is a recorded authorship statement, not an independent audit. The generated TT MVP has the separate terms in LICENSE-DATA.md. This choice applies to the manifest digests listed in that file.
 
 The **original source code** is licensed under [CPAL-1.0](LICENSE), following [VirgoStars-Ephemeris](https://github.com/Cesare-ml/VirgoStars-Ephemeris): completed Exhibits A/B include the original developer's attribution:
  

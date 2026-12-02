@@ -1,0 +1,159 @@
+{
+  "kind": "VSE_1_1_SOLAR_HORIZONS_REVIEW",
+  "time_scale": "TT",
+  "event_manifest_sha256": "793de04728c3f9a1bb9855af326e1a5292e6fb51e0023bd0c97ac42b7fa24377",
+  "event_reference_sha256": "9065f48b93d43fc46d44bab90ab8542e1df9a22cf88c86450520d5c4adccd673",
+  "horizons_response_sha256": {
+    "Sun": {
+      "observer-10-00.json": "f57f838e6145bd0eb5b7e4ab5c7ad25a5c78bc78962e684547589c6561200ce1",
+      "observer-10-01.json": "2d7e73de05d02a7004e961add7daa819dff63938526cbff2ab9474734f44f5a2",
+      "observer-10-02.json": "abe25e7751f7923e72b9a898e179d5053921d32c17e68704662b5adf377bebb5",
+      "observer-10-03.json": "de37f03951d7c5561e73bed9f8203d6d048727d06bb8be9d43b56fa3722634de",
+      "observer-10-04.json": "bbdff0d85c95f107d0ef6b2a5785fb3da1c2b914defbedc317815f4b63550c0e",
+      "observer-10-05.json": "0265dbc3f8f1dd7d0ffb45e7919663dcd47802c2a47231c2f6579a4513c62e38",
+      "observer-10-06.json": "00c964be399a4dda1528326d298cac59cde3a3c37c8524d6b95bff509db0beab"
+    },
+    "Mars": {
+      "observer-4-00.json": "4707ee34e725ca00e5d67ce03b8e1e6c721423bf81f42491972ab2c202ec0e63",
+      "observer-4-01.json": "6a8e9de505ed4c3d43d4092575110f6c5f9d117e0af889a82305eb274654da37"
+    },
+    "Uranus": {
+      "observer-7-00.json": "8b98c1102777482386c3970d6b1d2336631e9932d157a391cd25319386c52242",
+      "observer-7-01.json": "74f190a08bc6b6cb9f8754d0d3899c97d6cc3d25d397a3e8393c6b1694147305",
+      "observer-7-02.json": "04a6e0b4b9640f576da4a2ccc7828c399e133aeae0f934b1b73aa27b42ffd71c",
+      "observer-7-03.json": "ef7fa661e2183692001b1e394e365b6f2cd881decbb0f9f9508f6d1ff5870ee7",
+      "observer-7-04.json": "6dac753560ce10a044dd8d02c2b4abd73f04638285912a190577ef64ff8901f3"
+    },
+    "Venus": {
+      "observer-299-00.json": "6f2f7c1a7fa08d9cf69e7f72c51379475e58e8cd4ad4805d149e257785a509fd"
+    }
+  },
+  "samples": [
+    {
+      "reference_speed_degrees_per_day": 0.061796983333313925,
+      "speed_error_degrees_per_day": 0.00036376366668607746,
+      "reference_acceleration_degrees_per_day_squared": [
+        -0.0013994000000157787,
+        -0.0014563000000862303,
+        -0.001516466666582043
+      ],
+      "max_margin_seconds": 1800,
+      "within_limits": false,
+      "body": "Uranus",
+      "family": "speed_peak",
+      "midpoint_jd_tt": 625475.6425361112,
+      "limb_clearance_arcsec": 976.1772604129346
+    },
+    {
+      "horizons_residuals_arcsec": [
+        4.477679999990869,
+        1.1138399999708781,
+        0.1792799999975614,
+        -0.007559999960449204,
+        -0.19440000002077795,
+        -1.1286000000154672,
+        -4.4928000000140855
+      ],
+      "within_limits": true,
+      "body": "Uranus",
+      "family": "synod_phase",
+      "midpoint_jd_tt": 625476.2127722801,
+      "limb_clearance_arcsec": -396.5020229825519
+    },
+    {
+      "horizons_residuals_arcsec": [
+        1.3262400000485286,
+        0.33443999999462903,
+        0.05867999999509266,
+        0.0035999999909108737,
+        -0.05148000001327091,
+        -0.32688000003417983,
+        -1.3194000000453343
+      ],
+      "within_limits": true,
+      "body": "Mars",
+      "family": "synod_phase",
+      "midpoint_jd_tt": 1355917.2082556135,
+      "limb_clearance_arcsec": -439.1962121572835
+    },
+    {
+      "reference_speed_degrees_per_day": 0.6910629000000105,
+      "speed_error_degrees_per_day": 0.00024136899998949968,
+      "reference_acceleration_degrees_per_day_squared": [
+        -0.0018829666666325313,
+        -0.0018687333334241885,
+        -0.001855500000004895
+      ],
+      "max_margin_seconds": 1800,
+      "within_limits": false,
+      "body": "Mars",
+      "family": "speed_peak",
+      "midpoint_jd_tt": 1355917.8736608217,
+      "limb_clearance_arcsec": -148.62529868710996
+    },
+    {
+      "horizons_residuals_arcsec": [
+        4.5539999999618885,
+        1.1458800000127667,
+        0.1990799999475712,
+        0.009720000036850251,
+        -0.1792799999975614,
+        -1.1264400000413843,
+        -4.534200000011879
+      ],
+      "within_limits": true,
+      "body": "Uranus",
+      "family": "synod_phase",
+      "midpoint_jd_tt": 2460443.8851278936,
+      "limb_clearance_arcsec": 2.1165093923167384
+    },
+    {
+      "horizons_residuals_arcsec": [
+        -1.3557599999330705,
+        -0.33839999996416736,
+        -0.0557999999614367,
+        0.0007199999572549132,
+        0.05723999997826468,
+        0.3398400000833135,
+        1.357560000030844
+      ],
+      "within_limits": true,
+      "body": "Venus",
+      "family": "synod_phase",
+      "midpoint_jd_tt": 2460466.149028588,
+      "limb_clearance_arcsec": -732.9277389092606
+    },
+    {
+      "reference_speed_degrees_per_day": 0.062468233333333956,
+      "speed_error_degrees_per_day": 0.0003259436666660509,
+      "reference_acceleration_degrees_per_day_squared": [
+        -0.001258266666942139,
+        -0.001304000000383591,
+        -0.0013511333333061277
+      ],
+      "max_margin_seconds": 1800,
+      "within_limits": false,
+      "body": "Uranus",
+      "family": "speed_peak",
+      "midpoint_jd_tt": 3547613.8225059025,
+      "limb_clearance_arcsec": 1155.761575390112
+    },
+    {
+      "horizons_residuals_arcsec": [
+        4.636800000162111,
+        1.1502000001655688,
+        0.18179999995027174,
+        -0.012239999887242448,
+        -0.20591999984844733,
+        -1.1743200000637444,
+        -4.660920000060287
+      ],
+      "within_limits": true,
+      "body": "Uranus",
+      "family": "synod_phase",
+      "midpoint_jd_tt": 3547614.4200247684,
+      "limb_clearance_arcsec": -266.9359360504927
+    }
+  ],
+  "outside_limits": 3
+}

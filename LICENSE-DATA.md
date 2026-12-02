@@ -11,6 +11,8 @@ and indicate changes when redistributing the data.
 | --- | --- |
 | TT aspect archive VSE-TT01, astronomical years 0000–2200 | 128051a424024a4b6e65e93689ba1f043bf511a87e263bf12e964d7e970e923d |
 | TT event catalog VSE-TE01, astronomical years 0000–2200 | 0d5b47e28c0f9b00617373449e0e4766de9c337199d3f9cac888e7f257626497 |
+| TT aspect archive VSE-TT01, astronomical years −5000–5000 | 49268c1a8dc8a2414c40628452eb84c5963c95af558564ac79f98b30abcd951b |
+| TT event catalog VSE-TE02, astronomical years −5000–5000 | 793de04728c3f9a1bb9855af326e1a5292e6fb51e0023bd0c97ac42b7fa24377 |
 
 SPDX identifier CC-BY-4.0. The independent Rust reader and the bindings
 are distributed under their CPAL-1.0 code license. The package uses

@@ -1,23 +1,31 @@
 # vs-event-ephemeris
 
-Offline VirgoStars event ephemeris for Python. The Windows x64 wheel for
-version 1.0.0 includes the precomputed TT MVP for astronomical years
-0000–2200. It contains 4,407,492 aspects and 1,167,911 sign ingresses,
-stations, lunar phases, synod phases and solar lunar-apsis conjunctions.
+Offline VirgoStars event ephemeris for Python. Version 1.1.0 provides the
+precomputed TT catalog for astronomical years −5000–5000. It contains
+20,025,615 aspects and 6,473,823 other events, including ingresses,
+stations, lunar phases, synod phases, speed peaks and lunar-apsis series.
+Two pinned data packages are installed as dependencies.
+
+The catalog requires `allow_unreviewed=True`; its accuracy and complete
+coverage have not been certified. Three sampled speed peaks close to the
+solar disk fail the JPL Horizons comparison limits, so speed peaks in that
+geometry need further review. Chiron is outside this catalog. The
+[release review](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/main/docs/TT_RELEASE_1.1.0.md)
+documents the values, method and remaining limitations.
 
 Use the catalog with Julian Date TT bounds and the published event
 manifest digest. The Rust reader also supports caller-supplied VSEPH-P0
 archives with the recorded UTC synod API.
 
 ```console
-pip install vs-event-ephemeris==1.0.0
+pip install vs-event-ephemeris==1.1.0
 ```
 
 ```python
 from virgostars_events import TtEventDataset
 
 with TtEventDataset.open_bundled(
-    expected_sha256="0d5b47e28c0f9b00617373449e0e4766de9c337199d3f9cac888e7f257626497",
+    expected_sha256="793de04728c3f9a1bb9855af326e1a5292e6fb51e0023bd0c97ac42b7fa24377",
     allow_unreviewed=True,
 ) as catalog:
     phases = catalog.between_tt_jd(2460310.5, 2460676.5, family="lunar_phase")
@@ -76,10 +84,11 @@ with TtCandidateReport.open("local-report.json", expected_sha256="<64 hex digits
 
 The published native wheel is for 64-bit Windows and Python 3.10 or newer;
 other platforms may build from source with a supported Rust toolchain and
-build dependencies. Only the Windows wheel was verified for this release.
+build dependencies. The release includes two platform-independent data wheels.
+Only the Windows native wheel was verified for this release.
 
-Local catalog files can be opened by path and SHA-256, including when
-using a source build. The two bundled catalogs use CC BY 4.0 with
+Local catalog files can be opened by path and SHA-256. A source build
+uses the same pinned data dependencies as the Windows wheel. The two bundled catalogs use CC BY 4.0 with
 attribution to VirgoStars. See the [TT catalog guide](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/main/docs/TT_EVENT_MVP.md)
 and [dataset license](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/main/LICENSE-DATA.md).
 

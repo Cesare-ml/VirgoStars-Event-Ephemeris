@@ -59,12 +59,18 @@ if ($EventDataset) {
         '--dataset', $EventDataset, '--sha256', $EventManifestSha256,
         '--aspects-sha256', $ManifestSha256, '--stage-to', $eventPath, '--report', $eventAudit)
     $eventAuditSha = (Get-FileHash -LiteralPath $eventAudit -Algorithm SHA256).Hash.ToLowerInvariant()
-    $releaseEvidencePath = Join-Path $PSScriptRoot '..\docs\evidence\tt-mvp-reference-followup-2026-12-01.json'
-    $releaseEvidence = Get-Content -LiteralPath $releaseEvidencePath -Raw | ConvertFrom-Json
-    if ($EventManifestSha256 -eq $releaseEvidence.event_manifest_sha256 -and
-        $ManifestSha256 -eq $releaseEvidence.aspect_manifest_sha256) {
-        $licensePath = Join-Path $PSScriptRoot '..\LICENSE-DATA.md'
-        Copy-Item -LiteralPath $licensePath -Destination (Split-Path $dataPath -Parent)
+    $releaseEvidencePaths = @(
+        (Join-Path $PSScriptRoot '..\docs\evidence\tt-mvp-reference-followup-2026-12-01.json'),
+        (Join-Path $PSScriptRoot '..\docs\evidence\tt-release-ancient-1.1.0.json')
+    )
+    foreach ($releaseEvidencePath in $releaseEvidencePaths) {
+        $releaseEvidence = Get-Content -LiteralPath $releaseEvidencePath -Raw | ConvertFrom-Json
+        if ($EventManifestSha256 -eq $releaseEvidence.event_manifest_sha256 -and
+            $ManifestSha256 -eq $releaseEvidence.aspect_manifest_sha256) {
+            $licensePath = Join-Path $PSScriptRoot '..\LICENSE-DATA.md'
+            Copy-Item -LiteralPath $licensePath -Destination (Split-Path $dataPath -Parent)
+            break
+        }
     }
 }
 

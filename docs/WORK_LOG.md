@@ -2641,3 +2641,18 @@ The signed Rust readers passed the workspace gate. Ten JavaScript
 tests and 25 Python tests passed for the scanner, data contract,
 assembler, runbook and reference helpers. Both new readers verified
 the complete earlier VSE-TE01 and VSE-TE02 archives offline.
+
+## 2026-12-02 — Prepare the 1.1.0 data distribution
+
+The owner authorized publication of the −5000–5000 snapshot under CC BY 4.0
+with VirgoStars attribution. The Python package pins two separately
+authenticated data-wheel dependencies to fit the default PyPI file limit;
+the npm candidate contains the same linked TT manifests. The Windows
+candidate installations verified every annual aspect and event shard. The
+source archive also built an offline native wheel. These checks verify
+distribution integrity and reader behavior, not physical completeness.
+
+An additional JPL Horizons review examined the eight previously flagged
+event samples. Five conjunctions passed the stated reference limits; three
+speed peaks near the solar disk failed. The review, values, evidence hashes
+and unverified coverage flags are documented in [TT_RELEASE_1.1.0.md](TT_RELEASE_1.1.0.md).

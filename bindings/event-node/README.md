@@ -3,16 +3,21 @@
 The repository documents the offline TtEventDataset API and its linked aspect archive in the [TT event MVP](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/main/docs/TT_EVENT_MVP.md).
 
 The Windows x64 package for Node.js 20 or later includes the offline TT
-MVP for astronomical years 0000–2200. It reads precomputed brackets for
-aspects, sign ingresses, stations, lunar phases, synod phases and solar
-lunar-apsis conjunctions. The TT data carry review and coverage flags.
+catalog for astronomical years −5000–5000. It reads precomputed brackets
+for aspects, sign ingresses, stations, lunar phases, synod phases, speed
+peaks and solar lunar-apsis conjunctions. The TT data carry review and coverage flags.
+The catalog requires `allowUnreviewed: true`; its accuracy and complete
+coverage have not been certified. Three sampled speed peaks near the solar
+disk fail the JPL Horizons comparison limits. Chiron is excluded. See the
+[release review](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/main/docs/TT_RELEASE_1.1.0.md)
+for the values and remaining limitations.
 The caller-supplied VSEPH-P0 reader remains available for recorded UTC
 events.
 
 ~~~js
 const { TtEventDataset } = require('vs-event-ephemeris');
 const catalog = TtEventDataset.openBundled(
-  '0d5b47e28c0f9b00617373449e0e4766de9c337199d3f9cac888e7f257626497',
+  '793de04728c3f9a1bb9855af326e1a5292e6fb51e0023bd0c97ac42b7fa24377',
   { allowUnreviewed: true }
 );
 const phases = catalog.betweenTtJd(2460310.5, 2460676.5, { family: 'lunar_phase' });
