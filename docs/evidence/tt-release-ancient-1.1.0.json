@@ -1,0 +1,49 @@
+{
+  "kind": "VSE_1_1_RELEASE_EVIDENCE",
+  "version": "1.1.0",
+  "time_scale": "TT",
+  "start_year": -5000,
+  "end_year": 5000,
+  "years": 10001,
+  "aspect_manifest_sha256": "49268c1a8dc8a2414c40628452eb84c5963c95af558564ac79f98b30abcd951b",
+  "event_manifest_sha256": "793de04728c3f9a1bb9855af326e1a5292e6fb51e0023bd0c97ac42b7fa24377",
+  "kernel_sha256": "476096486def4e41bfceb29aa27f50784da0bce318902bcf7b88caad058cd4da",
+  "source_report_sha256": {
+    "assembly": "50ec1fcf842b6355f8b7b6c208f10b71ea42899242c600504e0216d96739561a",
+    "event_reference": "9065f48b93d43fc46d44bab90ab8542e1df9a22cf88c86450520d5c4adccd673",
+    "aspect_audit": "06ae6f83820b68d67232775cb8f1d935d5cca348be3546cc0e4d9e43d7d31f79",
+    "aspect_reference": "55c32675a74a44c2cd6a68f5b7a9df93496e703b9ed41041ad60aceb139f8cae"
+  },
+  "aspects": 20025615,
+  "event_records": 6473823,
+  "event_families": {
+    "ingress": 2628659,
+    "latitude_synod_phase": 794937,
+    "lunar_phase": 494781,
+    "speed_peak": 372417,
+    "station": 1731390,
+    "synod_phase": 385326,
+    "apsis_conjunction": 66313
+  },
+  "aspect_grid_mismatches": 0,
+  "aspect_reference_samples": 3465,
+  "aspect_reference_outside_limits": 0,
+  "aspect_solar_review_flags": 20614,
+  "aspect_near_tangencies": 99,
+  "event_reference_samples": 680,
+  "event_reference_outside_limits": 0,
+  "event_solar_review_samples": 8,
+  "raw_grid_findings": {
+    "grid_3h_90min": 1011,
+    "grid_90min_45min": 139,
+    "grid_45min_22m30s": 36,
+    "latitude_cycles": 0,
+    "synod_cycles": 0
+  },
+  "motion_roots_excluded": 280,
+  "usno_2024_samples": 50,
+  "usno_2024_max_abs_seconds": 39.82597589492798,
+  "accuracy_verified": false,
+  "coverage_certified": false,
+  "safe_to_import": false
+}

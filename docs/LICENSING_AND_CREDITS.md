@@ -16,7 +16,7 @@ The library is **royalty-free under the code license's conditions**. This does n
 
 ## Dataset is separate
 
-The maintainer selected **CC BY 4.0** with attribution to VirgoStars for the generated TT MVP of astronomical years 0000–2200. The exact data manifests and credit requirements are in [LICENSE-DATA.md](../LICENSE-DATA.md). The source code CPAL-1.0 and third-party notices apply to their respective components. See [DATA_PROVENANCE.md](DATA_PROVENANCE.md).
+The maintainer selected **CC BY 4.0** with attribution to VirgoStars for the generated TT datasets covering astronomical years 0000–2200 and −5000–5000. The exact data manifests and credit requirements are in [LICENSE-DATA.md](../LICENSE-DATA.md). The source code CPAL-1.0 and third-party notices apply to their respective components. See [DATA_PROVENANCE.md](DATA_PROVENANCE.md).
 
 ## Third-party dependencies
 

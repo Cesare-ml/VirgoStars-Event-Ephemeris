@@ -44,6 +44,11 @@ ricerca. I margini del campione indipendente sono ±30 minuti e
 e R3, e conferma del segno del moto ai lati a ±1 ora per R2 e D4.
 Il controllo in latitudine usa l'obliquità della serie diretta di
 Vondrák, in accordo con la convenzione eclittica della generazione.
+Il confronto aggiuntivo della release 1.1.0 con JPL Horizons ha trovato
+tre picchi campionati vicini al Sole fuori dai limiti indicati. Gli eventi
+di questa famiglia non espongono un flag solare per singola riga: non si
+può assumere che gli altri picchi siano esenti dallo stesso problema. Vedi
+[revisione della release](TT_RELEASE_1.1.0.md).
 Nell'assemblaggio, due inversioni ravvicinate entro tre ore vengono
 escluse insieme se il secondo motore conferma che il corpo rimane
 dietro al disco solare e mantiene la stessa direzione nei cinque
