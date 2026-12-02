@@ -6,7 +6,7 @@ not contain a dataset. Publishing another source crate, binding or dataset is
 a **separate explicit maintainer decision**; no GitHub Actions auto release
 or deployment. Scientific coverage remains unreviewed.
 
-Version 1.1.0 uses the two candidate TT manifests named in
+The 1.1 release line uses the two candidate TT manifests named in
 ../LICENSE-DATA.md with CC BY 4.0 attribution. The npm bundle contains the
 data. The Windows x64 wheel and Python source distribution declare exact
 dependencies on the ancient and modern data wheels, which install the files

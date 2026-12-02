@@ -2656,3 +2656,17 @@ An additional JPL Horizons review examined the eight previously flagged
 event samples. Five conjunctions passed the stated reference limits; three
 speed peaks near the solar disk failed. The review, values, evidence hashes
 and unverified coverage flags are documented in [TT_RELEASE_1.1.0.md](TT_RELEASE_1.1.0.md).
+
+## 2026-12-02 — Prepare an npm-only 1.1.1 retry
+
+The authorized direct npm upload of 1.1.0 returned success, but the npm
+lifecycle endpoint continued to report `validating` and the public registry
+exposed only the `0.0.0-stage` placeholder. A subsequent stage attempt
+returned a conflict and the authenticated stage list was empty. These
+observations resemble the open [npm registry issue 9889](https://github.com/npm/cli/issues/9889);
+they do not establish its cause in this particular case.
+
+Prepare npm 1.1.1 as an independent patch version for the same reader and
+the exact same TT manifests and data license. Python remains at 1.1.0. This
+change does not certify coverage or resolve the documented solar discrepancies.
+Registry publication and availability must be checked separately.
