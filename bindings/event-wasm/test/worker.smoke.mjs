@@ -28,6 +28,9 @@ try {
     mkdirSync(join(dir, catalog));
     for (const path of paths) copyFileSync(join(data, catalog, path), join(dir, catalog, path));
   }
+  if (process.env.VSEPH_WASM_SUPPLEMENT) {
+    copyFileSync(process.env.VSEPH_WASM_SUPPLEMENT, join(dir, 'supplement.gz'));
+  }
   const page = await browser.newPage({ offline: true });
   page.on('console', message => console.log(message.text()));
   await page.route('https://vseph.test/', route => route.fulfill({
@@ -48,7 +51,17 @@ try {
           const aspect = aspects.nextTtJd(2451544.5, { bodyA: 'Mars', bodyB: 'Venus' });
           events.close();
           aspects.close();
-          self.postMessage({ count: rows.events.length, target: aspect.events[0].target_degrees });
+          const report = { count: rows.events.length, target: aspect.events[0].target_degrees };
+          const asset = files.find(file => file.name === 'supplement.gz');
+          if (asset) {
+            const db = api.openSupplement(new Uint8Array(await asset.arrayBuffer()), { allowUnreviewed: true });
+            const scope = { start_jd_tt: -105152.5, end_jd_tt: 3547637.5 };
+            report.original = db.query({ ...scope, original_reference_within_limits: false }).events.length;
+            report.revised = db.query({ ...scope, kind_changed: true }).events.length;
+            report.version = db.info().revision || '1.3.0';
+            db.close();
+          }
+          self.postMessage(report);
         } catch (error) {
           self.postMessage({ error: error.message });
         }
@@ -68,7 +81,12 @@ try {
       URL.revokeObjectURL(url);
     }
   }, { source, binary });
-  assert.deepEqual(result, { count: 4, target: 300 });
+  const expected = { count: 4, target: 300 };
+  if (process.env.VSEPH_WASM_SUPPLEMENT) {
+    assert.ok(['1.3.0', '1.4.0'].includes(result.version), result.error);
+    Object.assign(expected, { original: 1765, revised: result.version === '1.4.0' ? 11 : 0, version: result.version });
+  }
+  assert.deepEqual(result, expected);
   console.log('Offline Chromium worker passed:', browser.version(), result);
 } finally {
   await browser.close();

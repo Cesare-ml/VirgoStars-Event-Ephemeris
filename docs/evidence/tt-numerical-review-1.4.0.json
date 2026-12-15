@@ -1,0 +1,119 @@
+{
+  "accuracy_verified": false,
+  "base_speed_peaks_outside_raw_horizons": 3,
+  "chiron": {
+    "diagnoses": {
+      "acceleration_model_sensitive": 1,
+      "chiron_state_sensitive": 1544,
+      "swiss_kernel_sensitive": 17
+    },
+    "max_angular_residual_arcsec": 0.115063582802577,
+    "orbit": "JPL#171",
+    "solar_disk_sensitive": [
+      23521,
+      27594
+    ]
+  },
+  "coverage_certified": false,
+  "csv_sha256": {
+    "reconciled-1765.csv": "005c8a3c284eb49c5b4446b1257b1a626981306ae3e4abfe3032b088b07d5568",
+    "solar-reclassifications.csv": "698f25a588716bd2abc351ae6fa06e0e1deb8bf721b68de8ef12a3c50676b1b7"
+  },
+  "eclipses": {
+    "alignments_per_grid": 247391,
+    "direct_comparison": {
+      "lunar_eclipse": {
+        "confirmed_under_limits": 24085,
+        "contact_seconds": {
+          "count": 92920,
+          "maximum": 0.010099,
+          "median": 0.001187,
+          "p95": 0.001931
+        },
+        "magnitude_abs_error": {
+          "count": 48170,
+          "maximum": 0.0,
+          "median": 0.0,
+          "p95": 0.0
+        },
+        "maximum_seconds": {
+          "count": 24085,
+          "maximum": 0.885531,
+          "median": 0.003983,
+          "p95": 0.01557
+        },
+        "original_direct_disagreements": 0,
+        "records": 24085,
+        "smallest_abs_phase_margin_km": 0.10470222434923926
+      },
+      "solar_eclipse": {
+        "confirmed_under_limits": 23752,
+        "contact_seconds": {
+          "count": 108632,
+          "maximum": 0.01724,
+          "median": 0.001177,
+          "p95": 0.001911
+        },
+        "magnitude_abs_error": null,
+        "maximum_seconds": {
+          "count": 23752,
+          "maximum": 0.937955,
+          "median": 0.003943,
+          "p95": 0.015399
+        },
+        "original_direct_disagreements": 11,
+        "records": 23752,
+        "smallest_abs_phase_margin_km": 0.00267198483197717
+      }
+    },
+    "discovery_grids": 2,
+    "nasa_type_differences": {
+      "lunar_eclipse": 5,
+      "solar_eclipse": 66
+    },
+    "swiss_transitions": {
+      "false_to_false": 199,
+      "false_to_true": 4,
+      "true_to_false": 8,
+      "true_to_true": 47626
+    }
+  },
+  "evidence_sha256": {
+    "chiron-horizons-1.4.0.json": "75b9c9e5b1e2016f5c38bfe5241b67605fc6457e4b2e94a7d6dd5b2681d26433",
+    "chiron-resolution-1.4.0.json": "320ebd5006ab68dbd80010de08482ca909ef70f3d7edf6d0918d27f176d7626c",
+    "chiron-resolution-latitude-1.4.0.json": "a069c390ccad986f41e92509d261d10d1fe1d08937b2a66b6459b88cf1ddaae4",
+    "eclipse-resolution-inventory-v1.json": "327529f85f714de4ce1db47ca083487857a1bba53edfb908abc474d0ae679cff",
+    "eclipse-resolution-v1.json": "26988d807837fb2597329443328150e3d085fb77d60427157bd67e92c4790ba4",
+    "solar-peak-resolution-te02.json": "be11baf78de25c930f0a2be5e17e7ccff880217af6d6f3059584db1f6ccb9254",
+    "tt-review-1.3.0.json": "f38b3fbe83fc87296e919fb1f71d122173e5928c48f962667a41cbcd7cca0b48",
+    "tt-supplement-1.4.0.json": "56579bf26ee18b47d54663d763dc770e7070ce9ec3295ed72a8fb8bd90901582"
+  },
+  "independent_scientific_signoff": null,
+  "new_solar_contact_instants": 12,
+  "numerical_verification": "pass",
+  "original_exceptions_checked": {
+    "de441_shadow": 203,
+    "horizons_171": 1562
+  },
+  "original_exceptions_with_kind_change": 4,
+  "original_sha256": "afe15b5ec76166db4d2cc489f966526bf8e4925155d7341d962ea5ff2d1aba60",
+  "records": 84751,
+  "release": "1.4.0",
+  "safe_to_import": false,
+  "scientific_status": "review_required",
+  "scope": "Numerical agreement for declared TT models. Shared DE441 inputs and JPL Chiron fit.",
+  "solar_kind_changes": 11,
+  "supplement_sha256": "ad5fddc073c0e3d594ace12be1e1de3f579988b7f3ff27eab67f86cc84daee50",
+  "swiss_outside_limits": 1769,
+  "swiss_outside_limits_by_family": {
+    "aspect": 1485,
+    "ingress": 52,
+    "latitude_synod_phase": 5,
+    "lunar_eclipse": 96,
+    "solar_eclipse": 111,
+    "speed_peak": 1,
+    "synod_phase": 19
+  },
+  "swiss_within_limits": 82982,
+  "time_scale": "TT"
+}

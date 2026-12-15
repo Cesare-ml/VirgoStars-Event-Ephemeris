@@ -2,15 +2,19 @@
 
 ## Chiron, global eclipses and recovered lunar events
 
-Download the [1.3.0 research supplement](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/releases/download/v1.3.0/vs-event-ephemeris-tt-supplement-1.3.0.jsonl.gz)
+Download the [1.4.0 research supplement](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/releases/download/v1.4.0/vs-event-ephemeris-tt-supplement-1.4.0.jsonl.gz)
 once. The reader pins its SHA-256. It contains 36,914 Chiron records
 (1900–2099) and 47,837 global eclipses (−5000–5000). Query in Julian Date TT.
 The `reference_within_limits` filter selects rows that passed the specified
-Swiss comparison. This comparison does not certify physical accuracy.
+Swiss comparison. Use `original_reference_within_limits` set to false for
+the 1,765 original exceptions and `kind_changed` set to true for 11 revised
+solar eclipses. The updated Swiss screen flags 1,769 records. All original
+exceptions have model-specific numerical checks. Scientific approval is
+pending. The 1.4 reader also accepts the exact 1.3 supplement.
 
 ```js
 const { TtSupplement, TtEventDataset } = require('vs-event-ephemeris');
-const bytes = require('node:fs').readFileSync('vs-event-ephemeris-tt-supplement-1.3.0.jsonl.gz');
+const bytes = require('node:fs').readFileSync('vs-event-ephemeris-tt-supplement-1.4.0.jsonl.gz');
 const db = new TtSupplement(bytes, {allowUnreviewed: true});
 console.log(db.query({next: 2460400, family: 'solar_eclipse'}).events);
 console.log(db.query({previous: 2460400, body: 'Chiron', family: 'station'}).events);
@@ -20,7 +24,7 @@ console.log(base.moonRecovery({start_jd_tt: 2458135, end_jd_tt: 2458489, family:
 base.close();
 ```
 
-See [coverage and tolerances](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/v1.3.0/docs/RELEASE_1.3.0.md).
+See [coverage and tolerances](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/v1.4.0/docs/RELEASE_1.4.0.md).
 The separate recovery view selects complete TT cycles and sign transitions
 without assigning historical UTC timestamps or P0 identifiers.
 

@@ -1,0 +1,169 @@
+{
+  "absolute_offsets": {
+    "chiron_delta_arcsec": {
+      "max": 1.6764593329298805,
+      "median": 1.2576250314168647,
+      "rms": 1.2474780593481085
+    },
+    "hybrid_delta_seconds": {
+      "max": 2.125757932662964,
+      "median": 0.042244791984558105,
+      "rms": 0.10348061511109596
+    },
+    "orbit_projection_arcsec": {
+      "max": 1.6768239873101047,
+      "median": 1.2574445585939418,
+      "rms": 1.2477074009493132
+    },
+    "orbit_separation_km": {
+      "max": 9954.078578593168,
+      "median": 8906.668557477416,
+      "rms": 8639.380871611716
+    },
+    "remaining_arcsec": {
+      "max": 0.0008452269147689595,
+      "median": 0.0002878461797252152,
+      "rms": 0.00039451757012402285
+    },
+    "swiss_de441_delta_seconds": {
+      "max": 12135.677245259285,
+      "median": 2.603606879711151,
+      "rms": 510.0218603517454
+    },
+    "swiss_delta_seconds": {
+      "max": 12106.18603527546,
+      "median": 2.623562514781952,
+      "rms": 510.3410682606795
+    }
+  },
+  "accuracy_verified": false,
+  "angular_rows_no_swiss_crossing": 190,
+  "core_sha256": "0d3bd7c5c4e279c5e9410c09aa811dc2204a85c641449a836574fe1f892f7e52",
+  "coverage_certified": false,
+  "deflection_sensitivity": [
+    {
+      "centre_jd_tt": 2469007.30320072,
+      "model": "VS",
+      "source_index": 27594,
+      "turns": [
+        {
+          "jd_tt": 2469007.3032008465,
+          "phase": "R2",
+          "solar_separation_deg": 0.07336443738217126
+        },
+        {
+          "jd_tt": 2469007.34670741,
+          "phase": "D4",
+          "solar_separation_deg": 0.10755752826811606
+        }
+      ]
+    },
+    {
+      "centre_jd_tt": 2461516.18514538,
+      "model": "VS",
+      "source_index": 23521,
+      "turns": [
+        {
+          "jd_tt": 2461516.1851445828,
+          "phase": "D4",
+          "solar_separation_deg": 0.07960501491694384
+        },
+        {
+          "jd_tt": 2461516.432189917,
+          "phase": "R2",
+          "solar_separation_deg": 0.24205433728859055
+        }
+      ]
+    },
+    {
+      "centre_jd_tt": 2469007.30320072,
+      "model": "VS_no_deflection",
+      "source_index": 27594,
+      "turns": []
+    },
+    {
+      "centre_jd_tt": 2461516.18514538,
+      "model": "VS_no_deflection",
+      "source_index": 23521,
+      "turns": []
+    },
+    {
+      "centre_jd_tt": 2469007.30320072,
+      "model": "Swiss",
+      "source_index": 27594,
+      "turns": [
+        {
+          "jd_tt": 2469007.24860002,
+          "phase": "R2",
+          "solar_separation_deg": 0.036709965829909846
+        },
+        {
+          "jd_tt": 2469007.3198865727,
+          "phase": "D4",
+          "solar_separation_deg": 0.08573981455429112
+        }
+      ]
+    },
+    {
+      "centre_jd_tt": 2461516.18514538,
+      "model": "Swiss",
+      "source_index": 23521,
+      "turns": [
+        {
+          "jd_tt": 2461516.1884156615,
+          "phase": "D4",
+          "solar_separation_deg": 0.0793310007409151
+        },
+        {
+          "jd_tt": 2461516.4304208914,
+          "phase": "R2",
+          "solar_separation_deg": 0.2404825162791208
+        }
+      ]
+    },
+    {
+      "centre_jd_tt": 2469007.30320072,
+      "model": "Swiss_no_deflection",
+      "source_index": 27594,
+      "turns": []
+    },
+    {
+      "centre_jd_tt": 2461516.18514538,
+      "model": "Swiss_no_deflection",
+      "source_index": 23521,
+      "turns": []
+    }
+  ],
+  "diagnosis": {
+    "acceleration_model_sensitive": 1,
+    "chiron_state_sensitive": 1544,
+    "swiss_kernel_sensitive": 17
+  },
+  "families": {
+    "aspect": 1485,
+    "ingress": 52,
+    "latitude_synod_phase": 5,
+    "speed_peak": 1,
+    "synod_phase": 19
+  },
+  "input_sha256": {
+    "catalog": "b75605f58acb22071b335a7a291d6607495d0687bc01523e72c0e546ab5eebe1",
+    "chiron_spk": "3bf6d28397afd4fdda6634cfc3d0601cdf0ff7a945f08028b4a440820cf73ace",
+    "de441": "476096486def4e41bfceb29aa27f50784da0bce318902bcf7b88caad058cd4da",
+    "engine_js": "6d21342856d1554db20e2f5e4159def9a962d75ac7ed3ff050757d9e968c76b7",
+    "engine_native": "e23fb0e695ad418106d12ffebb4fab58f17fa704e44be3c840ae28d7f48a509b",
+    "seas_18": "0afe3f94769b6718082411c2c4fb06bf9d1aaa6c0bc1bad8f8b8725421ef8748",
+    "semo_18": "ecfa54dbf5bc0b5a9bc3e04ed28629a821e98625eacae38f4070593bba0e2980",
+    "sepl_18": "0b7e416e3c1be9e6a0dd1d711dae7f7685793a0e7df13f76363a493dc27b6ea1",
+    "swiss_native": "1e7af2ee626ed1e6aa2db77b6d1ee0a991beb06e6e51a14431c302084bdc4698"
+  },
+  "rows": 1562,
+  "rows_sha256": "f21c5eb07f50c209e911b4a842032524a8734ba6c63b6f106ec820dfbb05ac3a",
+  "source_sha256": "b75605f58acb22071b335a7a291d6607495d0687bc01523e72c0e546ab5eebe1",
+  "within_limits": {
+    "hybrid": 1562,
+    "primary": 1562,
+    "swiss": 0,
+    "swiss_de441": 17
+  }
+}

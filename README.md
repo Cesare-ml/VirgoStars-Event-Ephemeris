@@ -1,11 +1,13 @@
 # VirgoStars Event Ephemeris
 
-**[Release 1.3.0](docs/RELEASE_1.3.0.md)** adds an offline [WebAssembly reader](docs/WASM.md),
+**[Release 1.4.0](docs/RELEASE_1.4.0.md)** supports the offline [WebAssembly reader](docs/WASM.md),
 a [lunar recovery view](docs/MOON_RECOVERY.md) and a separately downloadable
-[research supplement](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/releases/download/v1.3.0/vs-event-ephemeris-tt-supplement-1.3.0.jsonl.gz) with
+[research supplement](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/releases/download/v1.4.0/vs-event-ephemeris-tt-supplement-1.4.0.jsonl.gz) with
 36,914 [Chiron](docs/CHIRON.md) records and 47,837 [global eclipses](docs/ECLIPSES.md).
-The [scientific review report](docs/evidence/tt-review-1.3.0.json) records
-the comparisons and remaining disagreements.
+The [numerical review](docs/evidence/tt-numerical-review-1.4.0.json)
+covers all 1,765 original Swiss exceptions and corrects 11 solar eclipse
+types. The revised catalog still differs from Swiss on 1,769 records.
+Independent scientific approval remains open.
 [Guida in italiano](docs/README.it.md).
 
 The same [1.1.0 data](docs/TT_RELEASE_1.1.0.md) cover astronomical years
@@ -94,7 +96,7 @@ The [experimental legacy aspect reader](docs/LEGACY_ASPECT_READER_2026-11-29.md)
 ## Historical project notes
 
 The dated entries below describe earlier branches and test environments.
-Use the [current release notes](docs/RELEASE_1.3.0.md) for supported features
+Use the [current release notes](docs/RELEASE_1.4.0.md) for supported features
 and validation results.
 
 **New maintainer priority (2026-11-17): Rust-first native MVP for VirgoStars Desktop and VirgoStars Mobile App.** The draft [`virgostars-event-ephemeris` consumer crate](docs/RUST_CONSUMER_MVP.md) wraps the existing experimental P0 reader for both applications; the separate [regeneration pipeline](docs/REGENERATION_PIPELINE.md) adds provider-neutral motion/ingress candidate detectors and a runnable Rust staging command with an external ephemeris process protocol. **Both crates compiled and their Rust tests passed on Linux/Rust 1.90; no package/dataset release, Windows/Android build or app integration is claimed.** Python/WASM are later optional distribution layers, not prerequisites for the Rust MVP. This replaces the historical Python-first product priority described below.

@@ -1,3 +1,30 @@
+## 2026-12-15 — [1.4.0 numerical review](RELEASE_1.4.0.md)
+
+Base `e9cd6ea`, branch `codex/scientific-reconciliation-20261215`.
+The [verification receipt](evidence/tt-numerical-review-1.4.0.json)
+covers all 1,765 original exceptions, all 47,837 eclipse geometries and
+all 11 revised kinds. The strict scientific gate exited with status 2.
+No external approval, database change or application activation.
+
+Local Windows x64 checks used Rust 1.99.1, Python 3.12.11, Node 22.18.0
+and Chromium 140.
+
+- Rust locked workspace build, fmt, Clippy, 343 tests plus two explicit
+  P0 tests. CSV and byte parity covered all 380,844 records and 761 blocks.
+  Optional local research scans are separate.
+- Python tooling passed 525 tests. Installed Python passed 70 tests with
+  one optional skip. The wheel gate compared 5,115 body and instant pairs.
+  Strict Twine, offline sdist rebuild and rebuilt wheel tests passed.
+- Node passed 71 project tests, 17 native binding tests, 7 generator tests,
+  13 additional numerical tests, TypeScript, Clippy and PGlite checks.
+- Full installed Python, Node and WASM base audits, 332 Python/Node probes,
+  7 WASM checks and browser worker checks on both supplement versions.
+  All three bindings matched all 84,751 generated records per version
+  with 24 queries each.
+- Two eclipse discovery grids, direct geometry, all Chiron exceptions,
+  offline Horizons replay, near-Sun controls and CSV verification. The
+  1,769 current Swiss flags and other model limitations remain visible.
+
 ## 2026-12-15 — [1.3.0 release](RELEASE_1.3.0.md)
 
 Base `58d0934`, branch `codex/tt-chiron-eclipses-wasm-20261215`.

@@ -98,16 +98,43 @@ interface TtReader<Result, Filter, Audit> {
 
 export type SupplementFamily = Exclude<TtEventFamily, 'lunar_phase' | 'apsis_conjunction'> |
   'aspect' | 'solar_eclipse' | 'lunar_eclipse';
+type EclipseKind = 'partial' | 'annular' | 'total' | 'hybrid' | 'penumbral';
+/** Evidence supplied by the reconciled 1.4.0 supplement. */
+export interface TtReconciliation {
+  method: 'swiss' | 'horizons_171' | 'de441_shadow';
+  diagnosis?: 'chiron_state_sensitive' | 'swiss_kernel_sensitive' | 'acceleration_model_sensitive';
+  swiss_jd_tt?: number;
+  swiss_delta_seconds?: number;
+  midpoint_arcsec?: number;
+  speed_error_deg_per_day?: number;
+  original_kind?: EclipseKind;
+  maximum_error_seconds?: number;
+  max_contact_error_seconds?: number;
+  nasa_kind_matches?: boolean;
+  original_swiss_failure_reasons?: string[];
+  swiss_failure_reasons?: string[];
+  solar_disk_sensitive?: boolean;
+  fine_grid_rate_jd_tt?: number;
+  fine_grid_position_extremum?: {start_jd_tt: number; end_jd_tt: number};
+}
 export type SupplementQuery = {
   family?: SupplementFamily; body?: 'Chiron' | 'Sun' | 'Moon'; body_b?: TtMvpBody;
-  kind?: 'partial' | 'annular' | 'total' | 'hybrid' | 'penumbral';
+  kind?: EclipseKind;
   target_degrees?: TtDirectedAngle; reference_within_limits?: boolean;
+  original_reference_within_limits?: boolean; kind_changed?: boolean;
 } & (
   | { start_jd_tt: number; end_jd_tt: number; next?: never; previous?: never }
   | { start_jd_tt?: never; end_jd_tt?: never; next: number; previous?: never }
   | { start_jd_tt?: never; end_jd_tt?: never; next?: never; previous: number }
 );
 export interface SupplementInfo {
+  revision?: '1.4.0';
+  original_sha256?: string;
+  comparison_sha256?: Record<string, string>;
+  holdouts_sha256?: string;
+  original_holdouts?: number;
+  reclassifications?: number;
+  checks?: Record<TtReconciliation['method'], number>;
   format: 'VSE-TS01';
   supplement_sha256: string;
   time_scale: 'TT';
@@ -118,6 +145,11 @@ export interface SupplementInfo {
   [metadata: string]: unknown;
 }
 export interface SupplementRow {
+  reference_within_limits: boolean;
+  original_reference_within_limits?: boolean;
+  source_index?: number;
+  reconciliation?: TtReconciliation;
+  kind?: EclipseKind;
   family: SupplementFamily;
   body: 'Chiron' | 'Sun' | 'Moon';
   start_jd_tt: number;

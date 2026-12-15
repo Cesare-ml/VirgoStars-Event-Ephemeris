@@ -249,8 +249,32 @@ export type SupplementFamily = ChironFamily | 'solar_eclipse' | 'lunar_eclipse';
 export type TtSupplementQuery = (TtRange | {next: number} | {previous: number}) & {
   family?: SupplementFamily; body?: 'Chiron' | 'Sun' | 'Moon'; body_b?: TtMvpBody;
   kind?: EclipseKind; target_degrees?: TtDirectedAngle; reference_within_limits?: boolean;
+  original_reference_within_limits?: boolean; kind_changed?: boolean;
 };
-export type TtSupplementEvent = TtRange & {reference_within_limits: boolean} & (
+/** Evidence supplied by the reconciled 1.4.0 supplement. */
+export interface TtReconciliation {
+  method: 'swiss' | 'horizons_171' | 'de441_shadow';
+  diagnosis?: 'chiron_state_sensitive' | 'swiss_kernel_sensitive' | 'acceleration_model_sensitive';
+  swiss_jd_tt?: number;
+  swiss_delta_seconds?: number;
+  midpoint_arcsec?: number;
+  speed_error_deg_per_day?: number;
+  original_kind?: EclipseKind;
+  maximum_error_seconds?: number;
+  max_contact_error_seconds?: number;
+  nasa_kind_matches?: boolean;
+  original_swiss_failure_reasons?: string[];
+  swiss_failure_reasons?: string[];
+  solar_disk_sensitive?: boolean;
+  fine_grid_rate_jd_tt?: number;
+  fine_grid_position_extremum?: {start_jd_tt: number; end_jd_tt: number};
+}
+export type TtSupplementEvent = TtRange & {
+  reference_within_limits: boolean;
+  original_reference_within_limits?: boolean;
+  source_index?: number;
+  reconciliation?: TtReconciliation;
+} & (
   | {body: 'Chiron'} & (
       | {family:'ingress'; sign_index:number; motion_after:TtMotionDirection}
       | {family:'station'; motion_after:TtMotionDirection}
@@ -264,6 +288,13 @@ export type TtSupplementEvent = TtRange & {reference_within_limits: boolean} & (
       umbral_magnitude:number; penumbral_magnitude:number; contacts_jd_tt:Record<string,number>}
 );
 export interface TtSupplementInfo {
+  revision?: '1.4.0';
+  original_sha256?: string;
+  comparison_sha256?: Record<string, string>;
+  holdouts_sha256?: string;
+  original_holdouts?: number;
+  reclassifications?: number;
+  checks?: Record<TtReconciliation['method'], number>;
   format:'VSE-TS01'; time_scale:'TT'; supplement_sha256:string; records:number;
   years_inclusive:Record<'Chiron'|'eclipses',[number,number]>;
   accuracy_verified:false; coverage_certified:false; safe_to_import:false;

@@ -1,0 +1,322 @@
+{
+  "profile": "eclipse_resolution_v1",
+  "time_scale": "TT",
+  "source_sha256": "76d3ac04300f74aa850b5cda8621a941186b553a0a63fd099bef249f5ba68d43",
+  "ledger_sha256": "ff3dd5a53f74ad49a3c5ff586b12a4e05a51fdbe8d9147077c4274d6aa20c73c",
+  "kernel_sha256": "476096486def4e41bfceb29aa27f50784da0bce318902bcf7b88caad058cd4da",
+  "ephemeris_core_git_tree": "d53067d7cdbf441e7f06b556c8d9c00e3498c487",
+  "swiss": {
+    "version": "2.09.03",
+    "addon_sha256": "1e7af2ee626ed1e6aa2db77b6d1ee0a991beb06e6e51a14431c302084bdc4698",
+    "wrapper_sha256": "4ce82911ad64fb909a4dcc2210ee4176de26569e2b54885234faaf992ed7ff48"
+  },
+  "limits": {
+    "maximum_seconds": 30,
+    "contact_seconds": 180,
+    "identical_kind_centrality_and_contacts": true
+  },
+  "original_records": 47837,
+  "retained_records": 47837,
+  "original_flagged": 203,
+  "original_flagged_resolved": 203,
+  "replacement_records": 23752,
+  "contact_shifts": {
+    "partial": {
+      "seconds": {
+        "count": 47504,
+        "median": 0.081502,
+        "p95": 0.226201,
+        "maximum": 5.283697
+      },
+      "over_1_second": 62,
+      "over_30_seconds": 0
+    },
+    "umbral": {
+      "seconds": {
+        "count": 30726,
+        "median": 1.832988,
+        "p95": 13.20186,
+        "maximum": 157.203603
+      },
+      "over_1_second": 20822,
+      "over_30_seconds": 195
+    },
+    "central": {
+      "seconds": {
+        "count": 30390,
+        "median": 1.5e-05,
+        "p95": 4e-05,
+        "maximum": 4e-05
+      },
+      "over_1_second": 0,
+      "over_30_seconds": 0
+    }
+  },
+  "additional_contacts": 12,
+  "kind_changes": [
+    {
+      "source_index": 10543,
+      "original_kind": "partial",
+      "kind": "annular",
+      "nasa_kind_matches": null,
+      "reference_within_limits": false
+    },
+    {
+      "source_index": 11326,
+      "original_kind": "partial",
+      "kind": "annular",
+      "nasa_kind_matches": null,
+      "reference_within_limits": false
+    },
+    {
+      "source_index": 13131,
+      "original_kind": "partial",
+      "kind": "total",
+      "nasa_kind_matches": null,
+      "reference_within_limits": false
+    },
+    {
+      "source_index": 19518,
+      "original_kind": "partial",
+      "kind": "total",
+      "nasa_kind_matches": false,
+      "reference_within_limits": false
+    },
+    {
+      "source_index": 24217,
+      "original_kind": "total",
+      "kind": "hybrid",
+      "nasa_kind_matches": true,
+      "reference_within_limits": true
+    },
+    {
+      "source_index": 24306,
+      "original_kind": "total",
+      "kind": "hybrid",
+      "nasa_kind_matches": true,
+      "reference_within_limits": true
+    },
+    {
+      "source_index": 25603,
+      "original_kind": "partial",
+      "kind": "annular",
+      "nasa_kind_matches": true,
+      "reference_within_limits": false
+    },
+    {
+      "source_index": 28193,
+      "original_kind": "partial",
+      "kind": "total",
+      "nasa_kind_matches": true,
+      "reference_within_limits": false
+    },
+    {
+      "source_index": 31011,
+      "original_kind": "total",
+      "kind": "hybrid",
+      "nasa_kind_matches": true,
+      "reference_within_limits": true
+    },
+    {
+      "source_index": 33360,
+      "original_kind": "annular",
+      "kind": "hybrid",
+      "nasa_kind_matches": false,
+      "reference_within_limits": false
+    },
+    {
+      "source_index": 39342,
+      "original_kind": "total",
+      "kind": "hybrid",
+      "nasa_kind_matches": null,
+      "reference_within_limits": true
+    }
+  ],
+  "direct_solution": {
+    "solar_eclipse": {
+      "records": 23752,
+      "confirmed_under_limits": 23752,
+      "original_direct_disagreements": 11,
+      "maximum_seconds": {
+        "count": 23752,
+        "median": 0.003943,
+        "p95": 0.015399,
+        "maximum": 0.937955
+      },
+      "contact_seconds": {
+        "count": 108632,
+        "median": 0.001177,
+        "p95": 0.001911,
+        "maximum": 0.01724
+      },
+      "smallest_abs_phase_margin_km": 0.00267198483197717,
+      "magnitude_abs_error": null
+    },
+    "lunar_eclipse": {
+      "records": 24085,
+      "confirmed_under_limits": 24085,
+      "original_direct_disagreements": 0,
+      "maximum_seconds": {
+        "count": 24085,
+        "median": 0.003983,
+        "p95": 0.01557,
+        "maximum": 0.885531
+      },
+      "contact_seconds": {
+        "count": 92920,
+        "median": 0.001187,
+        "p95": 0.001931,
+        "maximum": 0.010099
+      },
+      "smallest_abs_phase_margin_km": 0.10470222434923926,
+      "magnitude_abs_error": {
+        "count": 48170,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      }
+    }
+  },
+  "search_flag_transitions": {
+    "false_to_false": 199,
+    "false_to_true": 4,
+    "true_to_false": 8,
+    "true_to_true": 47626
+  },
+  "swiss_comparison": {
+    "lunar_eclipse": {
+      "records": 24085,
+      "kinds": {
+        "partial": 8363,
+        "penumbral": 8716,
+        "total": 7006
+      },
+      "reference_records": 24013,
+      "matched": 24011,
+      "within_limits": 23989,
+      "unmatched_candidates": 74,
+      "unmatched_reference": 2,
+      "unmatched_candidate_jd_tt_extent": [
+        2001488.7907446849,
+        2081723.8837853705
+      ],
+      "matched_failures_by_test": {
+        "contacts": 10,
+        "kind": 10,
+        "maximum_over_30_seconds": 19
+      },
+      "maximum_difference_seconds": {
+        "count": 24011,
+        "median": 0.653748,
+        "p95": 3.03217,
+        "maximum": 8166.741159
+      },
+      "common_contact_difference_seconds": {
+        "count": 92476,
+        "median": 0.982967,
+        "p95": 3.268319,
+        "maximum": 102.127026
+      }
+    },
+    "solar_eclipse": {
+      "records": 23752,
+      "kinds": {
+        "annular": 7836,
+        "hybrid": 1096,
+        "partial": 8383,
+        "total": 6437
+      },
+      "reference_records": 23752,
+      "matched": 23752,
+      "within_limits": 23641,
+      "unmatched_candidates": 0,
+      "unmatched_reference": 0,
+      "unmatched_candidate_jd_tt_extent": null,
+      "matched_failures_by_test": {
+        "central": 9,
+        "contact_over_180_seconds": 62,
+        "contacts": 46,
+        "kind": 12
+      },
+      "maximum_difference_seconds": {
+        "count": 23752,
+        "median": 0.953123,
+        "p95": 7.439559,
+        "maximum": 10.515473
+      },
+      "common_contact_difference_seconds": {
+        "count": 108540,
+        "median": 5.486794,
+        "p95": 32.356232,
+        "maximum": 476.877075
+      }
+    }
+  },
+  "nasa": {
+    "lunar_eclipse": {
+      "source": "https://eclipse.gsfc.nasa.gov/LEcat5/LEcatalog.html",
+      "pages_digest": "624b99074ca509e6807cb8fea3cb0ea2a511e43129a6aa75cdd999c9f058ef02",
+      "local_records": 12069,
+      "nasa_records": 12064,
+      "matched": 12064,
+      "kind_differences": 5,
+      "maxima_seconds": {
+        "count": 12064,
+        "median": 12.390579,
+        "p95": 271.98219,
+        "maximum": 353.581315
+      },
+      "swiss_unmatched_found_in_nasa": 74,
+      "swiss_unmatched_kind_differences": 0,
+      "swiss_unmatched_maximum_seconds": {
+        "count": 74,
+        "median": 1.929481,
+        "p95": 2.938005,
+        "maximum": 3.251481
+      }
+    },
+    "solar_eclipse": {
+      "source": "https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html",
+      "pages_digest": "bdc19731271d28d6184e6ef045c70984fdd415c8237c2b3b12c888da456decec",
+      "local_records": 11898,
+      "nasa_records": 11898,
+      "matched": 11897,
+      "kind_differences": 66,
+      "maxima_seconds": {
+        "count": 11897,
+        "median": 11.030316,
+        "p95": 271.835218,
+        "maximum": 358.469631
+      },
+      "swiss_unmatched_found_in_nasa": 0,
+      "swiss_unmatched_kind_differences": 0,
+      "swiss_unmatched_maximum_seconds": null
+    }
+  },
+  "reference_only": [
+    {
+      "source": "nasa",
+      "family": "solar_eclipse",
+      "near_jd_tt": 1049822,
+      "first_party_margin_km": -11.655445930560745,
+      "direct_margin_km": -11.655460534911981
+    },
+    {
+      "source": "swiss",
+      "family": "lunar_eclipse",
+      "near_jd_tt": 836655,
+      "first_party_margin_km": -0.5362687534816359,
+      "direct_margin_km": -0.5362829446694377
+    },
+    {
+      "source": "swiss",
+      "family": "lunar_eclipse",
+      "near_jd_tt": 3266285,
+      "first_party_margin_km": -0.4082047356532712,
+      "direct_margin_km": -0.40815625391405774
+    }
+  ],
+  "scope": "Direct geometry at listed TT eclipses, same DE441 kernel",
+  "inventory_certified": false,
+  "absolute_accuracy_certified": false
+}
