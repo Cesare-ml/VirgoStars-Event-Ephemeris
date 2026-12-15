@@ -1,0 +1,251 @@
+{
+  "source_sha256": "b75605f58acb22071b335a7a291d6607495d0687bc01523e72c0e546ab5eebe1",
+  "turns": [
+    {
+      "decision": "original_bracket_confirmed",
+      "original": {
+        "body": "Chiron",
+        "cycle_start_jd_tt": 2432149.226495743,
+        "end_jd_tt": 2432734.2887630463,
+        "family": "latitude_synod_phase",
+        "phase": "R2",
+        "reference_within_limits": true,
+        "start_jd_tt": 2432734.288761139
+      },
+      "original_screen_at_position_extremum": true,
+      "phase": "R2",
+      "primary": {
+        "position_extremum": {
+          "end_jd_tt": 2432734.288666147,
+          "start_jd_tt": 2432734.288665984
+        },
+        "reported_rate_root_jd_tt": 2432734.2887617694,
+        "separation_deg": 128.88353834059743,
+        "steps": 56166
+      },
+      "recommended": {
+        "body": "Chiron",
+        "cycle_start_jd_tt": 2432149.226495743,
+        "end_jd_tt": 2432734.2887630463,
+        "family": "latitude_synod_phase",
+        "phase": "R2",
+        "reference_within_limits": true,
+        "start_jd_tt": 2432734.288761139
+      },
+      "source_index": 8907,
+      "swiss": {
+        "position_extremum": null,
+        "reported_rate_root_jd_tt": 2432734.3994596256,
+        "separation_deg": 128.7848600586586,
+        "steps": 56177
+      },
+      "swiss_minus_primary_seconds": 9564.294773340225
+    },
+    {
+      "decision": "original_bracket_confirmed",
+      "original": {
+        "body": "Chiron",
+        "cycle_start_jd_tt": 2432149.226495743,
+        "end_jd_tt": 2444235.5682964325,
+        "family": "latitude_synod_phase",
+        "phase": "D4",
+        "reference_within_limits": true,
+        "start_jd_tt": 2444235.568294525
+      },
+      "original_screen_at_position_extremum": true,
+      "phase": "D4",
+      "primary": {
+        "position_extremum": {
+          "end_jd_tt": 2444235.5682997275,
+          "start_jd_tt": 2444235.5682995645
+        },
+        "reported_rate_root_jd_tt": 2444235.5682952255,
+        "separation_deg": 123.67982775133984,
+        "steps": 120840
+      },
+      "recommended": {
+        "body": "Chiron",
+        "cycle_start_jd_tt": 2432149.226495743,
+        "end_jd_tt": 2444235.5682964325,
+        "family": "latitude_synod_phase",
+        "phase": "D4",
+        "reference_within_limits": true,
+        "start_jd_tt": 2444235.568294525
+      },
+      "source_index": 14745,
+      "swiss": {
+        "position_extremum": null,
+        "reported_rate_root_jd_tt": 2444235.8552902797,
+        "separation_deg": 123.39203664953544,
+        "steps": 120868
+      },
+      "swiss_minus_primary_seconds": 24796.372684836388
+    },
+    {
+      "decision": "original_bracket_confirmed",
+      "original": {
+        "body": "Chiron",
+        "cycle_start_jd_tt": 2450566.9995880127,
+        "end_jd_tt": 2451352.2266845703,
+        "family": "latitude_synod_phase",
+        "phase": "R2",
+        "reference_within_limits": true,
+        "start_jd_tt": 2451352.226682663
+      },
+      "original_screen_at_position_extremum": true,
+      "phase": "R2",
+      "primary": {
+        "position_extremum": {
+          "end_jd_tt": 2451352.226688254,
+          "start_jd_tt": 2451352.226688091
+        },
+        "reported_rate_root_jd_tt": 2451352.2266830625,
+        "separation_deg": 147.83566591558653,
+        "steps": 76759
+      },
+      "recommended": {
+        "body": "Chiron",
+        "cycle_start_jd_tt": 2450566.9995880127,
+        "end_jd_tt": 2451352.2266845703,
+        "family": "latitude_synod_phase",
+        "phase": "R2",
+        "reference_within_limits": true,
+        "start_jd_tt": 2451352.226682663
+      },
+      "source_index": 18379,
+      "swiss": {
+        "position_extremum": null,
+        "reported_rate_root_jd_tt": 2451352.25879992,
+        "separation_deg": 147.81380557428125,
+        "steps": 76762
+      },
+      "swiss_minus_primary_seconds": 2774.896475672722
+    },
+    {
+      "decision": "original_bracket_confirmed",
+      "original": {
+        "body": "Chiron",
+        "cycle_start_jd_tt": 2450566.9995880127,
+        "end_jd_tt": 2461516.185146332,
+        "family": "latitude_synod_phase",
+        "phase": "D4",
+        "reference_within_limits": true,
+        "start_jd_tt": 2461516.1851444244
+      },
+      "original_screen_at_position_extremum": true,
+      "phase": "D4",
+      "primary": {
+        "position_extremum": {
+          "end_jd_tt": 2461516.1851331857,
+          "start_jd_tt": 2461516.1851330227
+        },
+        "reported_rate_root_jd_tt": 2461516.1851445846,
+        "separation_deg": 0.0796046787828109,
+        "steps": 7888
+      },
+      "recommended": {
+        "body": "Chiron",
+        "cycle_start_jd_tt": 2450566.9995880127,
+        "end_jd_tt": 2461516.185146332,
+        "family": "latitude_synod_phase",
+        "phase": "D4",
+        "reference_within_limits": true,
+        "start_jd_tt": 2461516.1851444244
+      },
+      "source_index": 23521,
+      "swiss": {
+        "position_extremum": {
+          "end_jd_tt": 2461516.18836445,
+          "start_jd_tt": 2461516.188364287
+        },
+        "reported_rate_root_jd_tt": 2461516.188414161,
+        "separation_deg": 0.07932772272547349,
+        "steps": 7892
+      },
+      "swiss_minus_primary_seconds": 282.49140679836273
+    },
+    {
+      "decision": "earlier_rate_reversal",
+      "original": {
+        "body": "Chiron",
+        "cycle_start_jd_tt": 2469000.9310913086,
+        "end_jd_tt": 2469621.5167160034,
+        "family": "latitude_synod_phase",
+        "phase": "R2",
+        "reference_within_limits": true,
+        "start_jd_tt": 2469621.516714096
+      },
+      "original_screen_at_position_extremum": false,
+      "phase": "R2",
+      "primary": {
+        "position_extremum": {
+          "end_jd_tt": 2469007.3043218316,
+          "start_jd_tt": 2469007.3043216686
+        },
+        "reported_rate_root_jd_tt": 2469007.3032008475,
+        "separation_deg": 0.07424749993107163,
+        "steps": 2288
+      },
+      "recommended": {
+        "body": "Chiron",
+        "cycle_start_jd_tt": 2469000.9310913086,
+        "end_jd_tt": 2469007.3032009634,
+        "family": "latitude_synod_phase",
+        "phase": "R2",
+        "reference_within_limits": false,
+        "start_jd_tt": 2469007.3032007315
+      },
+      "source_index": 27594,
+      "swiss": {
+        "position_extremum": {
+          "end_jd_tt": 2469007.2485898673,
+          "start_jd_tt": 2469007.2485897043
+        },
+        "reported_rate_root_jd_tt": 2469007.2485945392,
+        "separation_deg": 0.03670548705825527,
+        "steps": 2210
+      },
+      "swiss_minus_primary_seconds": -4717.98503100872
+    },
+    {
+      "decision": "original_bracket_confirmed",
+      "original": {
+        "body": "Chiron",
+        "cycle_start_jd_tt": 2469000.9310913086,
+        "end_jd_tt": 2481123.5317935944,
+        "family": "latitude_synod_phase",
+        "phase": "D4",
+        "reference_within_limits": true,
+        "start_jd_tt": 2481123.531791687
+      },
+      "original_screen_at_position_extremum": true,
+      "phase": "D4",
+      "primary": {
+        "position_extremum": {
+          "end_jd_tt": 2481123.5316995108,
+          "start_jd_tt": 2481123.531699348
+        },
+        "reported_rate_root_jd_tt": 2481123.5317935552,
+        "separation_deg": 127.09279839183328,
+        "steps": 124901
+      },
+      "recommended": {
+        "body": "Chiron",
+        "cycle_start_jd_tt": 2469000.9310913086,
+        "end_jd_tt": 2481123.5317935944,
+        "family": "latitude_synod_phase",
+        "phase": "D4",
+        "reference_within_limits": true,
+        "start_jd_tt": 2481123.531791687
+      },
+      "source_index": 33426,
+      "swiss": {
+        "position_extremum": null,
+        "reported_rate_root_jd_tt": 2481123.821156718,
+        "separation_deg": 126.80186302073224,
+        "steps": 124929
+      },
+      "swiss_minus_primary_seconds": 25000.977247953415
+    }
+  ]
+}

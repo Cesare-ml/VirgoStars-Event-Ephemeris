@@ -14,8 +14,11 @@ and indicate changes when redistributing the data.
 | TT aspect archive VSE-TT01, astronomical years −5000–5000 | 49268c1a8dc8a2414c40628452eb84c5963c95af558564ac79f98b30abcd951b |
 | TT event catalog VSE-TE02, astronomical years −5000–5000 | 793de04728c3f9a1bb9855af326e1a5292e6fb51e0023bd0c97ac42b7fa24377 |
 | VSE-TS01 1.3.0 research supplement, complete .jsonl.gz asset | `afe15b5ec76166db4d2cc489f966526bf8e4925155d7341d962ea5ff2d1aba60` |
+| VSE-TS01 1.4.0 research supplement, complete .jsonl.gz asset | `ad5fddc073c0e3d594ace12be1e1de3f579988b7f3ff27eab67f86cc84daee50` |
 
-The separate 1.3.0 supplement contains original model-derived event
+The 1.4.0 revision adds numerical diagnostics, revised solar contacts and
+11 corrected solar types. The associated CSV ledgers have the same license.
+Both releases contain original model-derived event
 calculations by VirgoStars using VirgoStars-Ephemeris, JPL DE441 and the
 JPL Horizons Chiron trajectory. Its comparison flags describe separate
 checks with Swiss Ephemeris. No kernel, ephemeris library or third-party

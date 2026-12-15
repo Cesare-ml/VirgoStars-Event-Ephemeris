@@ -29,7 +29,7 @@ variables to enable additional integration tests.
 | Variable | Input |
 | --- | --- |
 | `VSEPH_WASM_DATA` | Parent of the released `event-mvp` and `aspect-mvp` directories |
-| `VSEPH_WASM_NATIVE` | Installed native Node 1.3.0 package directory for direct result comparisons |
+| `VSEPH_WASM_NATIVE` | Installed native Node 1.4.0 package directory for direct result comparisons |
 | `VSEPH_WASM_FULL=1` | Verify every annual event and aspect shard |
 | `VSEPH_WASM_SUPPLEMENT` | Path to the pinned compressed event supplement |
 

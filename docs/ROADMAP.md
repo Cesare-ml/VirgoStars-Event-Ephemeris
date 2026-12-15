@@ -2,7 +2,7 @@
 
 ## Current checkpoint · 2026-12-15
 
-The [1.3.0 release](RELEASE_1.3.0.md) adds a separate research supplement
+The [1.4.0 release](RELEASE_1.4.0.md) adds a revised research supplement
 to the unchanged 1.1.0 TT catalog. See [local acceptance results](WORK_LOG.md). Entries below
 the historical heading describe earlier milestones.
 
@@ -27,8 +27,11 @@ the historical heading describe earlier milestones.
 - [x] [Chiron](CHIRON.md) 1900–2099 and [global eclipses](ECLIPSES.md)
   −5000–5000 with contacts and per-row comparison flags.
 - [x] [WebAssembly](WASM.md) worker, independent data ZIP and cross-reader parity.
-- [ ] Resolve the [model discrepancies](evidence/tt-review-1.3.0.json),
-  one cadence-sensitive Chiron phase and the three [solar speed discrepancies](TT_SOLAR_REVIEW.md).
+- [x] Recheck all [1,765 original exceptions](evidence/tt-numerical-review-1.4.0.json),
+  correct the solar geometry, rerun eclipse discovery on two grids and
+  [test solar deflection](SOLAR_PEAK_RESOLUTION.md) at three TE02 peaks.
+- [ ] Independent assessment of the 1,769 remaining Swiss differences,
+  NASA differences, near-Sun latitude selection and model uncertainty.
 - [ ] Independent scientific review, approval of any wider coverage,
   historical UTC source provenance and redistribution terms, consumer-specific
   integration and stable format approval.

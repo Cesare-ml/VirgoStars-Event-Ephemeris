@@ -180,7 +180,7 @@ test('WASM responses equal native Node responses', {skip: !process.env.VSEPH_WAS
   }
 });
 
-test('all supplement rows and historical Moon queries agree with native Node 1.3.0', {
+test('all supplement rows and historical Moon queries agree with native Node 1.4.0', {
   skip: !process.env.VSEPH_WASM_NATIVE || !process.env.VSEPH_WASM_SUPPLEMENT,
 }, async () => {
   assert.ok(data, 'set VSEPH_WASM_DATA');
@@ -198,6 +198,18 @@ test('all supplement rows and historical Moon queries agree with native Node 1.3
     count += rows.events.length;
   }
   assert.equal(count, 84_751);
+  const scope = { start_jd_tt: -105152.5, end_jd_tt: 3547637.5 };
+  const revised = supplement.info().revision === '1.4.0';
+  for (const [filters, expected] of [
+    [{ original_reference_within_limits: false }, 1765],
+    [{ reference_within_limits: false }, revised ? 1769 : 1765],
+    [{ kind_changed: true }, revised ? 11 : 0],
+  ]) {
+    const query = { ...scope, ...filters };
+    const response = supplement.query(query);
+    assert.deepEqual(response, reference.query(query));
+    assert.equal(response.events.length, expected);
+  }
   supplement.close();
   reference.close();
 

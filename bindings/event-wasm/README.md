@@ -5,10 +5,10 @@ It contains no catalog data, network client or astronomy kernel. Supply
 the authenticated catalogs separately. Verify the archive checksum before
 loading code. For local checks `SHA256SUMS` covers the extracted files.
 
-Extract `vs-event-ephemeris-tt-catalog-1.3.0.zip` beside the files from
-`vs-event-ephemeris-wasm-1.3.0.tar.gz`. The ZIP supplies the `data` folder
+Extract `vs-event-ephemeris-tt-catalog-1.3.0.zip` from v1.3.0 beside the files from
+`vs-event-ephemeris-wasm-1.4.0.tar.gz`. The ZIP supplies the `data` folder
 for both examples. To query Chiron or eclipses, also download
-`vs-event-ephemeris-tt-supplement-1.3.0.jsonl.gz` and leave it compressed.
+`vs-event-ephemeris-tt-supplement-1.4.0.jsonl.gz` and leave it compressed.
 
 ## Node
 

@@ -1,0 +1,158 @@
+{
+  "accuracy_verified": false,
+  "canonical_table_sha256": "a8dc2796896e2c592b823c6bd28f503426838cb10b5c897badf9296f609ee9ef",
+  "coverage_certified": false,
+  "direct_frame_failures": 9,
+  "direct_frame_not_applicable": 6,
+  "erfa": "2.0.1.5",
+  "failures": [],
+  "findings_sha256": "5269d9e30843ebfed64652db7a9d840cdec620d94641e828911f41fedbd90c66",
+  "max_midpoint_arcsec": 0.115063582802577,
+  "orbit": "JPL#171",
+  "passed_by_family": {
+    "aspect": 1485,
+    "ingress": 52,
+    "latitude_synod_phase": 5,
+    "speed_peak": 1,
+    "synod_phase": 19
+  },
+  "records": 1562,
+  "responses": {
+    "Chiron-2a4fa13ad7fc7b2d.json": {
+      "epochs": 1500,
+      "input_sha256": "2a4fa13ad7fc7b2d09c6044928d77fb53714bcd4fefdaac73d9a5ef49da5ff94",
+      "output_sha256": "59e426ffe5c8c4aa5f7e021f382fe4b6ab36831d837ad991576fb86e142540bd"
+    },
+    "Chiron-476b9726280ec0aa.json": {
+      "epochs": 1500,
+      "input_sha256": "476b9726280ec0aa8029d9dc029db17bcf600a7bf4a45a493000a60ade51acdc",
+      "output_sha256": "ed0507839f26c3caf0e988252a95513fa111cdb478f753c735f89efac5ac2b64"
+    },
+    "Chiron-6a5da4570bb0d817.json": {
+      "epochs": 423,
+      "input_sha256": "6a5da4570bb0d817f40edcf37cade87f9d7329ec1b8528eaf5eb6189bc479c59",
+      "output_sha256": "77917d6ebf27f588d84f932a0167fde43d3276e7adc53c1a179eb9ca110822f4"
+    },
+    "Chiron-cc61c01192e7607e.json": {
+      "epochs": 1500,
+      "input_sha256": "cc61c01192e7607e473ecb575506346fe6ca82ffb5b1d080ad4c8e11fd46ae27",
+      "output_sha256": "5a046d78e8b03d7318d7872715bb62d43884450f48e691b4cf252c5a1792b637"
+    },
+    "Jupiter-ca999abcbe5cfc94.json": {
+      "epochs": 78,
+      "input_sha256": "ca999abcbe5cfc9486e3b07bb03652eec07e28e7b832e49b258c8995e2c18d54",
+      "output_sha256": "24ab334618fb542e927731c292d379709106426ac82ef37381e28cace4ed5a6b"
+    },
+    "Mars-0f360095cfd12a96.json": {
+      "epochs": 135,
+      "input_sha256": "0f360095cfd12a963581d879883f03c21f5679c732b67d25a45a53d1dec08f4b",
+      "output_sha256": "e3006266e4476a8eea9391c8120103ec4ee70d736b7c545aa07b4c8adb4efbe7"
+    },
+    "Mercury-f598914ad44817d7.json": {
+      "epochs": 285,
+      "input_sha256": "f598914ad44817d7cb6252d1c7dcca91c0309c7928c536552491e83c211b2057",
+      "output_sha256": "501b89b57b4a301c313d3fe382375d37bfb7d49dd766adfcfa08932ec6ce5998"
+    },
+    "Moon-0f22ded1dbb5e5b9.json": {
+      "epochs": 174,
+      "input_sha256": "0f22ded1dbb5e5b9fc44db045b58644ac2f4da29828a92e41b4397402fdd01b4",
+      "output_sha256": "0fda50f31d397febab471c7596ea5d313f7435c62a462a6b289afcad6459220d"
+    },
+    "Moon-86e403fe2a4c84a4.json": {
+      "epochs": 1500,
+      "input_sha256": "86e403fe2a4c84a4b7e7fd2bec74aefc2a6304011a7e3d1c9ccd35b47d7595af",
+      "output_sha256": "f9b6040875cbc4978c30db12e57f9b21c0ab4ba9fb9aea2f7fa6f6bea0dd736e"
+    },
+    "Moon-ad54e012adc3a8be.json": {
+      "epochs": 1500,
+      "input_sha256": "ad54e012adc3a8be868997dc0415663bdbcb16204cd83ef48225e94082d26154",
+      "output_sha256": "888cb6462e4cdf5b7a664530cbd6a418db0404f5b914aa258f519055462ee959"
+    },
+    "Moon-b4d29a1ea8ed75ef.json": {
+      "epochs": 9,
+      "input_sha256": "b4d29a1ea8ed75efced2cc752dc3ed1d29f4de617d73e5fdf60110e60adc6640",
+      "output_sha256": "8e9f5e7f007b5c4aa15f9aeb1cee5da6d83badefb70d2e367673aa63975f7860"
+    },
+    "Neptune-2a0277fd313d61a1.json": {
+      "epochs": 57,
+      "input_sha256": "2a0277fd313d61a1eb6b20b8dbaf08a3de57bd8fa8d6201880205a3047de8a90",
+      "output_sha256": "ae0f6491717fca84d6840fdbaabd4f704d2fc7184c76eb20b6b896d7661cae63"
+    },
+    "Pluto-78d66d05273b2851.json": {
+      "epochs": 99,
+      "input_sha256": "78d66d05273b28516d2ebae43cf21cb7cc07d2e66a81a8aa94889e64466a3240",
+      "output_sha256": "c6a4386299f9663c4e59e600b8d136e7ecee2d49b7423889495ef1ade735d2a7"
+    },
+    "Saturn-877ea426f300433b.json": {
+      "epochs": 87,
+      "input_sha256": "877ea426f300433b80b63d130f93be1ed275c4ccd0b93232b5307eaf0c7fc049",
+      "output_sha256": "ce062fcfbc3e1d482cb4b583b06d08d3a68558a98293d0e9a868d2a88fce4cf4"
+    },
+    "Sun-8124c81856d6e625.json": {
+      "epochs": 534,
+      "input_sha256": "8124c81856d6e6255599a62874173d6ee0bfbf1b9dcf14ab03591dc8c7a6cd38",
+      "output_sha256": "b6e47572a62ec0d53836476b2df2c1a35fb84debc5a4b770ae6cff23c7e4ef40"
+    },
+    "Uranus-c604fc57a55c0286.json": {
+      "epochs": 57,
+      "input_sha256": "c604fc57a55c02860bd103361745b4f4549fd654d2528b4b2bce61517c66a640",
+      "output_sha256": "01b7c1efcc1bdb3b7a71dde2db96dc2957d833a79adc813467e93b3365c31d67"
+    },
+    "Venus-6a0b6823e9708bcb.json": {
+      "epochs": 246,
+      "input_sha256": "6a0b6823e9708bcb8ab85d3e8faf0e3e10582970c55f5563a73a4a1fdec04172",
+      "output_sha256": "ac274f530888c84dcc95dbe4a142cbb4336741567e9fdb44020324767c3adc5a"
+    }
+  },
+  "safe_to_import": false,
+  "sensitivity": [
+    {
+      "extrema": [
+        {
+          "jd_tt": 2461515.90389442,
+          "kind": "minimum"
+        },
+        {
+          "jd_tt": 2461515.91431109,
+          "kind": "maximum"
+        }
+      ],
+      "latitude_span_arcsec": 4.224558029122704,
+      "probe_jd_tt": 2461516.1851444244
+    },
+    {
+      "extrema": [],
+      "latitude_span_arcsec": 17.658623004834993,
+      "probe_jd_tt": 2469007.303199768
+    },
+    {
+      "extrema": [
+        {
+          "jd_tt": 2469621.55838076,
+          "kind": "maximum"
+        },
+        {
+          "jd_tt": 2469621.56879743,
+          "kind": "minimum"
+        },
+        {
+          "jd_tt": 2469621.5792141,
+          "kind": "maximum"
+        },
+        {
+          "jd_tt": 2469621.58963076,
+          "kind": "minimum"
+        },
+        {
+          "jd_tt": 2469621.60004743,
+          "kind": "maximum"
+        }
+      ],
+      "latitude_span_arcsec": 0.035652717116185784,
+      "probe_jd_tt": 2469621.516714096
+    }
+  ],
+  "source": "NASA/JPL Horizons",
+  "source_sha256": "b75605f58acb22071b335a7a291d6607495d0687bc01523e72c0e546ab5eebe1",
+  "time_scale": "TT"
+}

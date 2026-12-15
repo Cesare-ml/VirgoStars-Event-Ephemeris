@@ -25,7 +25,7 @@ from ._chiron_675 import Chiron675Report
 
 __all__ = ["VirgoStarsEvents", "LegacyAspectArchive", "LegacyAspectCollection", "CompactAspectArchive",
            "TtCandidateReport", "Chiron675Report", "TtAspectDataset", "TtEventDataset", "TtSupplement"]
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 
 
 class VirgoStarsEvents:

@@ -1,0 +1,84 @@
+{
+  "profile": "eclipse_resolution_inventory_v1",
+  "time_scale": "TT",
+  "source_sha256": "76d3ac04300f74aa850b5cda8621a941186b553a0a63fd099bef249f5ba68d43",
+  "kernel_sha256": "476096486def4e41bfceb29aa27f50784da0bce318902bcf7b88caad058cd4da",
+  "swiss": {
+    "version": "2.09.03",
+    "addon_sha256": "1e7af2ee626ed1e6aa2db77b6d1ee0a991beb06e6e51a14431c302084bdc4698",
+    "wrapper_sha256": "4ce82911ad64fb909a4dcc2210ee4176de26569e2b54885234faaf992ed7ff48"
+  },
+  "start_inclusive": -105152.5,
+  "end_exclusive": 3547637.5,
+  "partitions": 16,
+  "daily": {
+    "step_days": 1,
+    "offset_days": 0,
+    "vector_pairs": 9131646,
+    "minimum_solar_distance_km": 146362763.48818123,
+    "maximum_lunar_distance_km": 406722.2189440302,
+    "alignments": 247391,
+    "shortest_interval_days": 13.890129070729017,
+    "longest_interval_days": 15.616136319484212
+  },
+  "offset": {
+    "step_days": 0.5,
+    "offset_days": 0.25,
+    "vector_pairs": 12784484,
+    "minimum_solar_distance_km": 146362738.6202958,
+    "maximum_lunar_distance_km": 406722.2206824014,
+    "alignments": 247391,
+    "shortest_interval_days": 13.890129070729017,
+    "longest_interval_days": 15.616136319484212
+  },
+  "largest_alignment_difference_seconds": 4.023313522338867e-05,
+  "matching_limit_seconds": 30,
+  "results": {
+    "solar_eclipse": {
+      "alignments": 123696,
+      "wide_misses": 95858,
+      "close_misses": 4086,
+      "closest_miss_km": 0.830710591895695,
+      "smallest_positive_overlap_km": 0.4056566648196167,
+      "discovered": 23752,
+      "source": 23752,
+      "one_to_one": 23752,
+      "daily_maximum_error_seconds": {
+        "count": 23752,
+        "median": 0.003349,
+        "p95": 0.013166,
+        "maximum": 0.034741
+      },
+      "offset_maximum_error_seconds": {
+        "count": 23752,
+        "median": 0.003349,
+        "p95": 0.013166,
+        "maximum": 0.034741
+      }
+    },
+    "lunar_eclipse": {
+      "alignments": 123695,
+      "wide_misses": 95757,
+      "close_misses": 3853,
+      "closest_miss_km": 0.25389648571945145,
+      "smallest_positive_overlap_km": 0.25360478402399167,
+      "discovered": 24085,
+      "source": 24085,
+      "one_to_one": 24085,
+      "daily_maximum_error_seconds": {
+        "count": 24085,
+        "median": 0.00342,
+        "p95": 0.013478,
+        "maximum": 0.038624
+      },
+      "offset_maximum_error_seconds": {
+        "count": 24085,
+        "median": 0.00342,
+        "p95": 0.013478,
+        "maximum": 0.038624
+      }
+    }
+  },
+  "scope": "Two discrete searches under the same geometry and DE441 kernel",
+  "absolute_accuracy_certified": false
+}
