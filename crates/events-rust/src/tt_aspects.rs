@@ -9,6 +9,7 @@ use super::tt_navigation::Query;
 use flate2::bufread::GzDecoder;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::fs::File;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -148,14 +149,54 @@ pub(super) fn is_sha(value: &str) -> bool {
             .all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f'))
 }
 
-pub(super) fn read_pinned(path: &Path, digest: &str, max: usize) -> Result<Vec<u8>, String> {
-    if !is_sha(digest) {
-        return Err("expected lowercase SHA-256".into());
-    }
+pub(super) fn catalog_directory(path: &Path) -> Result<PathBuf, String> {
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+    return Ok(path.to_path_buf());
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+    path.canonicalize().map_err(|error| error.to_string())
+}
+
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+fn read_catalog_file(path: &Path, max: usize) -> Result<Vec<u8>, String> {
     let mut bytes = Vec::new();
     File::open(path)
         .and_then(|file| file.take(max as u64 + 1).read_to_end(&mut bytes))
         .map_err(|error| format!("{}: {error}", path.display()))?;
+    Ok(bytes)
+}
+
+/// Bare WebAssembly has no filesystem. Only replace file acquisition, keeping
+/// the same digest, size, format and review gates as on native platforms.
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+pub mod wasm_source {
+    use std::{cell::OnceCell, path::Path};
+
+    type ReadFile = fn(&Path, usize) -> Result<Vec<u8>, String>;
+
+    thread_local! {
+        static READER: OnceCell<ReadFile> = const { OnceCell::new() };
+    }
+
+    pub fn install(reader: ReadFile) -> Result<(), String> {
+        READER.with(|slot| {
+            slot.set(reader)
+                .map_err(|_| "catalog source already installed".into())
+        })
+    }
+
+    pub(super) fn read_catalog_file(path: &Path, max: usize) -> Result<Vec<u8>, String> {
+        READER.with(|slot| slot.get().ok_or("missing catalog source")?(path, max))
+    }
+}
+
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+use wasm_source::read_catalog_file;
+
+pub(super) fn read_pinned(path: &Path, digest: &str, max: usize) -> Result<Vec<u8>, String> {
+    if !is_sha(digest) {
+        return Err("expected lowercase SHA-256".into());
+    }
+    let bytes = read_catalog_file(path, max)?;
     if bytes.len() > max || format!("{:x}", Sha256::digest(&bytes)) != digest {
         return Err(format!("size or SHA-256 mismatch: {}", path.display()));
     }
@@ -265,7 +306,7 @@ impl TtAspectDataset {
         if !allow_unreviewed {
             return Err("explicit consent to unreviewed candidate data is required".into());
         }
-        let dir = dir.as_ref().canonicalize().map_err(|e| e.to_string())?;
+        let dir = catalog_directory(dir.as_ref())?;
         let bytes = read_pinned(&dir.join("manifest.json"), expected_sha256, MAX_MANIFEST)?;
         let manifest: Manifest = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
         let bytes = read_pinned(&dir.join("run.json"), &manifest.run_sha256, 16 * 1024)?;

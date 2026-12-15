@@ -23,12 +23,14 @@ pub mod legacy_aspects;
 pub mod compact_aspects;
 
 pub mod chiron_675;
+mod moon_recovery;
 /// Generated TT aspect datasets with independently authenticated annual data.
 pub mod tt_aspects;
 /// Experimental, unreviewed TT bracket reports; not a certified event dataset.
 pub mod tt_candidates;
 pub mod tt_events;
 mod tt_navigation;
+pub mod tt_supplement;
 
 pub use virgostars_events_core::{
     BodyId, Event, EventFamily, MotionDirection, SynodStageAssessment, TimestampMicros, ZodiacSign,

@@ -1,0 +1,45 @@
+{
+  "accuracy_verified": false,
+  "attribution": "VirgoStars https://www.virgostars.it/",
+  "coverage_certified": false,
+  "families": {
+    "aspect": 35179,
+    "ingress": 112,
+    "latitude_synod_phase": 12,
+    "lunar_eclipse": 24085,
+    "solar_eclipse": 23752,
+    "speed_peak": 435,
+    "station": 392,
+    "synod_phase": 784
+  },
+  "format": "VSE-TS01",
+  "license": "CC-BY-4.0",
+  "records": 84751,
+  "safe_to_import": false,
+  "source_sha256": {
+    "chiron.jsonl": "b75605f58acb22071b335a7a291d6607495d0687bc01523e72c0e546ab5eebe1",
+    "eclipses.jsonl": "76d3ac04300f74aa850b5cda8621a941186b553a0a63fd099bef249f5ba68d43"
+  },
+  "supplement_sha256": "afe15b5ec76166db4d2cc489f966526bf8e4925155d7341d962ea5ff2d1aba60",
+  "time_scale": "TT",
+  "within_swiss_limits": {
+    "aspect": 33694,
+    "ingress": 60,
+    "latitude_synod_phase": 7,
+    "lunar_eclipse": 23989,
+    "solar_eclipse": 23645,
+    "speed_peak": 434,
+    "station": 392,
+    "synod_phase": 765
+  },
+  "years_inclusive": {
+    "Chiron": [
+      1900,
+      2099
+    ],
+    "eclipses": [
+      -5000,
+      5000
+    ]
+  }
+}

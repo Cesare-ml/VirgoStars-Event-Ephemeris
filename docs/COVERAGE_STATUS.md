@@ -1,6 +1,14 @@
 # Coverage / Intervalli temporali ancora da elaborare
 
-**Ultimo aggiornamento documentale: 2026-11-17.** Questo è il punto di ingresso pubblico per verificare **cosa manca**, per corpo celeste e famiglia di eventi. **Nessuna fascia temporale dell'archivio storico è attualmente certificata come astronomicamente completa.** Il dataset originale non è distribuito nel repository e non esiste qui un inventario P0 autorizzato, firmato e scientificamente revisionato che consenta di elencare *tutte* le lacune.
+**Aggiornamento del 15 dicembre 2026.** La [versione 1.3.0](RELEASE_1.3.0.md)
+aggiunge la [ricostruzione in TT](MOON_RECOVERY.md) dei tre intervalli
+lunari, [Chirone](CHIRON.md) e le [eclissi globali](ECLIPSES.md).
+Il [rapporto di verifica](evidence/tt-review-1.3.0.json) specifica i limiti.
+La tabella storica seguente riguarda lo stato della sorgente P0 a novembre.
+
+## Stato storico del 17 novembre 2026
+
+ Questo è il punto di ingresso pubblico per verificare **cosa manca**, per corpo celeste e famiglia di eventi. **Nessuna fascia temporale dell'archivio storico è attualmente certificata come astronomicamente completa.** Il dataset originale non è distribuito nel repository e non esiste qui un inventario P0 autorizzato, firmato e scientificamente revisionato che consenta di elencare *tutte* le lacune.
 
 ## Lacune o anomalie attualmente documentate
 

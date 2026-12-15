@@ -229,5 +229,50 @@ export class TtEventDataset {
   previousTtJd(at: number, filter?: TtEventFilter): TtEventDatasetResult;
   /** Open the aspect archive whose manifest hash is stored in this catalog. */
   openAspects(directory?: string): TtAspectDataset;
+  moonRecovery(query:TtMoonRecoveryQuery): TtMoonRecoveryResult;
   close(): void;
+}
+
+export type TtRange = {start_jd_tt: number; end_jd_tt: number};
+export type TtMoonRecoveryQuery = TtRange & {family: 'lunar_phase' | 'ingress'};
+export interface TtMoonRecoveryResult extends TtAspectDatasetStatus {
+  format: 'VSE-MR01';
+  source_p0_sha256: string;
+  family: 'lunar_phase' | 'ingress';
+  mode: 'missing_cycles' | 'replace_full_stream';
+  windows_jd_tt: Array<[number,number]>;
+  events: Array<Extract<TtEvent, {family: 'lunar_phase' | 'ingress'}>>;
+}
+type ChironFamily = Exclude<TtEventFamily,'lunar_phase' | 'apsis_conjunction'> | 'aspect';
+type EclipseKind = 'partial' | 'annular' | 'total' | 'hybrid' | 'penumbral';
+export type SupplementFamily = ChironFamily | 'solar_eclipse' | 'lunar_eclipse';
+export type TtSupplementQuery = (TtRange | {next: number} | {previous: number}) & {
+  family?: SupplementFamily; body?: 'Chiron' | 'Sun' | 'Moon'; body_b?: TtMvpBody;
+  kind?: EclipseKind; target_degrees?: TtDirectedAngle; reference_within_limits?: boolean;
+};
+export type TtSupplementEvent = TtRange & {reference_within_limits: boolean} & (
+  | {body: 'Chiron'} & (
+      | {family:'ingress'; sign_index:number; motion_after:TtMotionDirection}
+      | {family:'station'; motion_after:TtMotionDirection}
+      | {family:'speed_peak'; direction:TtMotionDirection; speed_degrees_per_day:number}
+      | {family:'synod_phase'; phase:'D1'|'R2'|'R3'|'D4'}
+      | {family:'latitude_synod_phase'; phase:'D1'|'R2'|'R3'|'D4'; cycle_start_jd_tt:number}
+      | {family:'aspect'; body_b:TtMvpBody; aspect:string; target_degrees:TtDirectedAngle})
+  | {family:'solar_eclipse'; body:'Sun'; kind:Exclude<EclipseKind,'penumbral'>;
+      central:boolean; contacts_jd_tt:Record<string,number>}
+  | {family:'lunar_eclipse'; body:'Moon'; kind:'penumbral'|'partial'|'total';
+      umbral_magnitude:number; penumbral_magnitude:number; contacts_jd_tt:Record<string,number>}
+);
+export interface TtSupplementInfo {
+  format:'VSE-TS01'; time_scale:'TT'; supplement_sha256:string; records:number;
+  years_inclusive:Record<'Chiron'|'eclipses',[number,number]>;
+  accuracy_verified:false; coverage_certified:false; safe_to_import:false;
+  source_sha256:Record<string,string>; families:Record<SupplementFamily,number>;
+  within_swiss_limits:Record<SupplementFamily,number>; license:string; attribution:string;
+}
+export class TtSupplement {
+  constructor(bytes:Uint8Array, options:{allowUnreviewed:true});
+  info():TtSupplementInfo;
+  query(query:TtSupplementQuery):TtSupplementInfo & {events:TtSupplementEvent[]};
+  close():void;
 }

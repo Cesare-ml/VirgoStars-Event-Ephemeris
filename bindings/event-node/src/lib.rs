@@ -23,6 +23,7 @@ use virgostars_event_ephemeris::legacy_aspects::{
 use virgostars_event_ephemeris::tt_aspects::TtAspectDataset;
 use virgostars_event_ephemeris::tt_candidates::TtCandidateReport;
 use virgostars_event_ephemeris::tt_events::TtEventDataset;
+use virgostars_event_ephemeris::tt_supplement::TtSupplement;
 use virgostars_events_core::{Event, TimestampMicros, MAX_CONTIGUOUS_MOON_ANCHOR_SPAN_MICROS};
 use virgostars_events_p0::P0Archive;
 
@@ -148,6 +149,31 @@ impl NativeTtAspectDataset {
     }
 }
 
+#[napi]
+pub struct NativeTtSupplement {
+    dataset: TtSupplement,
+}
+
+#[napi]
+impl NativeTtSupplement {
+    #[napi(constructor)]
+    pub fn new(data: Uint8Array, allow_unreviewed: bool) -> Result<Self> {
+        Ok(Self {
+            dataset: TtSupplement::open_bytes(&data, allow_unreviewed).map_err(error)?,
+        })
+    }
+
+    #[napi]
+    pub fn info(&self) -> Result<String> {
+        self.dataset.info_json().map_err(error)
+    }
+
+    #[napi]
+    pub fn query(&self, query: String) -> Result<String> {
+        self.dataset.query_json(&query).map_err(error)
+    }
+}
+
 /// Transport for the generated TT event dataset.
 #[napi]
 pub struct NativeTtEventDataset {
@@ -167,6 +193,11 @@ impl NativeTtEventDataset {
     #[napi]
     pub fn verify_all(&self) -> Result<String> {
         self.dataset.verify_all_json().map_err(error)
+    }
+
+    #[napi]
+    pub fn moon_recovery(&self, query: String) -> Result<String> {
+        self.dataset.moon_recovery_json(&query).map_err(error)
     }
 
     #[napi]

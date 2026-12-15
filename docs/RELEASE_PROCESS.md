@@ -22,6 +22,12 @@ The [1.2.0 release](RELEASE_1.2.0.md) keeps both data dependencies at
 the reader. For Node, stage the files from the same authenticated
 manifests. Compare installed readers with `tools/verify_tt_bindings.py`.
 
+For [1.3.0](RELEASE_1.3.0.md), retain both data-wheel pins. Build and verify
+the separately authenticated research supplement and its review receipt.
+Run the [WASM archive and standalone catalog checks](WASM.md) and compare
+all supplemental rows against the actual installed packages. The release
+notes must disclose the review status and discrepancies.
+
 ## Independent version streams
 
 - `core` Rust crate version (SemVer).

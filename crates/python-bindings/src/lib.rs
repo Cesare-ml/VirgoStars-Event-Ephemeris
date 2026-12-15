@@ -27,6 +27,7 @@ use virgostars_event_ephemeris::legacy_aspects::{
 use virgostars_event_ephemeris::tt_aspects::TtAspectDataset;
 use virgostars_event_ephemeris::tt_candidates::TtCandidateReport;
 use virgostars_event_ephemeris::tt_events::TtEventDataset;
+use virgostars_event_ephemeris::tt_supplement::TtSupplement;
 use virgostars_events_core::{Event, TimestampMicros, MAX_CONTIGUOUS_MOON_ANCHOR_SPAN_MICROS};
 use virgostars_events_p0::{P0Archive, P0Error};
 
@@ -152,6 +153,32 @@ impl NativeTtAspectDataset {
     }
 }
 
+#[pyclass]
+struct NativeTtSupplement {
+    dataset: TtSupplement,
+}
+
+#[pymethods]
+impl NativeTtSupplement {
+    #[new]
+    fn new(data: &[u8], allow_unreviewed: bool) -> PyResult<Self> {
+        Ok(Self {
+            dataset: TtSupplement::open_bytes(data, allow_unreviewed)
+                .map_err(PyValueError::new_err)?,
+        })
+    }
+
+    fn info(&self) -> PyResult<String> {
+        self.dataset.info_json().map_err(PyValueError::new_err)
+    }
+
+    fn query(&self, query: &str) -> PyResult<String> {
+        self.dataset
+            .query_json(query)
+            .map_err(PyValueError::new_err)
+    }
+}
+
 /// Transport for the generated TT event dataset.
 #[pyclass]
 struct NativeTtEventDataset {
@@ -171,6 +198,12 @@ impl NativeTtEventDataset {
     fn verify_all(&self) -> PyResult<String> {
         self.dataset
             .verify_all_json()
+            .map_err(PyValueError::new_err)
+    }
+
+    fn moon_recovery(&self, query: &str) -> PyResult<String> {
+        self.dataset
+            .moon_recovery_json(query)
             .map_err(PyValueError::new_err)
     }
 
@@ -639,6 +672,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<NativeTtCandidateReport>()?;
     module.add_class::<NativeTtAspectDataset>()?;
     module.add_class::<NativeTtEventDataset>()?;
+    module.add_class::<NativeTtSupplement>()?;
     module.add_class::<NativeChiron675Report>()?;
     Ok(())
 }

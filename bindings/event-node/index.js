@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CPAL-1.0
 // Powered by VirgoStars — https://www.virgostars.it/
 'use strict';
-const { NativeReader, NativeAspectReader, NativeAspectCollectionReader, NativeCompactAspectReader, NativeTtCandidateReport, NativeChiron675Report, NativeTtAspectDataset, NativeTtEventDataset } = require('./native/virgostars_events.node');
+const { NativeReader, NativeAspectReader, NativeAspectCollectionReader, NativeCompactAspectReader, NativeTtCandidateReport, NativeChiron675Report, NativeTtAspectDataset, NativeTtEventDataset, NativeTtSupplement } = require('./native/virgostars_events.node');
 const { join, resolve } = require('node:path');
 
 class VirgoStarsEvents {
@@ -409,6 +409,10 @@ class TtEventDataset {
     return decodeTtDataset(this.#activeReader().betweenTtJd(start, end, body, family), this.#sha256);
   }
 
+  moonRecovery(query) {
+    return decodeTtDataset(this.#activeReader().moonRecovery(encodeSelection(query)), this.#sha256);
+  }
+
   openAspects(directory = join(this.#directory, '..', 'aspect-mvp')) {
     return new TtAspectDataset(directory, this.#activeReader().aspectsSha256(), { allowUnreviewed: true });
   }
@@ -431,7 +435,33 @@ class TtEventDataset {
   }
 }
 
+function encodeSelection(query) {
+  if (!query || typeof query !== 'object' || Array.isArray(query)) throw new TypeError('expected query object');
+  for (const value of Object.values(query)) {
+    if (!['boolean', 'string', 'number'].includes(typeof value)
+        || (typeof value === 'number' && !Number.isFinite(value))) throw new TypeError('invalid filter');
+  }
+  return JSON.stringify(query);
+}
+
+class TtSupplement {
+  #reader;
+  constructor(bytes, options) {
+    if (options?.allowUnreviewed !== true) throw new TypeError('explicit allowUnreviewed: true is required');
+    if (!(bytes instanceof Uint8Array)) throw new TypeError('expected gzip bytes');
+    this.#reader = new NativeTtSupplement(bytes, true);
+  }
+  #activeReader() {
+    if (!this.#reader) throw new Error('TtSupplement is closed');
+    return this.#reader;
+  }
+  info() { return JSON.parse(this.#activeReader().info()); }
+  query(query) { return JSON.parse(this.#activeReader().query(encodeSelection(query))); }
+  close() { this.#reader = null; }
+}
+
 module.exports = {
+  TtSupplement,
   VirgoStarsEvents, LegacyAspectArchive, LegacyAspectCollection, CompactAspectArchive,
   TtCandidateReport, Chiron675Report, TtAspectDataset, TtEventDataset,
 };

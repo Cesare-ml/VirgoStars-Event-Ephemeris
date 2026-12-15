@@ -1,6 +1,6 @@
 # vs-event-ephemeris
 
-Offline VirgoStars event ephemeris for Python. Version 1.2.0 provides the
+Offline VirgoStars event ephemeris for Python. Version 1.3.0 provides the
 precomputed TT catalog for astronomical years −5000–5000. It contains
 20,025,615 aspects and 6,473,823 other events, including ingresses,
 stations, lunar phases, synod phases, speed peaks and lunar-apsis series.
@@ -21,12 +21,40 @@ that direction. Every speed peak carries `solar_review_status`. The three
 known discrepancies are marked `horizons_outside_limits`. All remaining
 peaks are `unreviewed`. The reader uses the unchanged 1.1.0 data wheels.
 
+## Chiron, global eclipses and recovered lunar events
+
+Download the [1.3.0 research supplement](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/releases/download/v1.3.0/vs-event-ephemeris-tt-supplement-1.3.0.jsonl.gz)
+once. The reader pins its SHA-256. It contains 36,914 Chiron records
+(1900–2099) and 47,837 global eclipses (−5000–5000). Query in Julian Date TT.
+The `reference_within_limits` filter selects rows that passed the specified
+Swiss comparison. This comparison does not certify physical accuracy.
+
+```python
+from virgostars_events import TtSupplement, TtEventDataset
+
+with TtSupplement.open("vs-event-ephemeris-tt-supplement-1.3.0.jsonl.gz", allow_unreviewed=True) as db:
+    print(db.query(next=2460400, family="solar_eclipse")["events"])
+    print(db.query(previous=2460400, body="Chiron", family="station")["events"])
+
+with TtEventDataset.open_bundled(
+    expected_sha256="793de04728c3f9a1bb9855af326e1a5292e6fb51e0023bd0c97ac42b7fa24377",
+    allow_unreviewed=True,
+) as base:
+    print(base.moon_recovery(start_jd_tt=2458135, end_jd_tt=2458489, family="lunar_phase"))
+```
+
+See [coverage and tolerances](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/v1.3.0/docs/RELEASE_1.3.0.md).
+The separate recovery view selects complete TT cycles and sign transitions
+without assigning historical UTC timestamps or P0 identifiers.
+
+## Base catalog
+
 Use the catalog with Julian Date TT bounds and the published event
 manifest digest. The Rust reader also supports caller-supplied VSEPH-P0
 archives with the recorded UTC synod API.
 
 ```console
-pip install vs-event-ephemeris==1.2.0
+pip install vs-event-ephemeris==1.3.0
 ```
 
 ```python
