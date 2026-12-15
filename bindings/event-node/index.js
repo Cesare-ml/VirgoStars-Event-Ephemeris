@@ -329,6 +329,12 @@ function decodeTtDataset(raw, expectedSha256) {
   return data;
 }
 
+function validateDirectedTarget(targetDegrees) {
+  if (targetDegrees !== undefined && ![0, 60, 90, 120, 180, 240, 270, 300].includes(targetDegrees)) {
+    throw new TypeError('invalid directed target');
+  }
+}
+
 class TtAspectDataset {
   #reader;
   #sha256;
@@ -350,10 +356,23 @@ class TtAspectDataset {
   betweenTtJd(start, end, { bodyA, bodyB, targetDegrees } = {}) {
     if (!this.#reader) throw new Error('TtAspectDataset is closed');
     if (!Number.isFinite(start) || !Number.isFinite(end)) throw new TypeError('expected numerical JD TT bounds');
-    if (targetDegrees !== undefined && ![0, 60, 90, 120, 180, 240, 270, 300].includes(targetDegrees)) {
-      throw new TypeError('invalid directed target');
-    }
+    validateDirectedTarget(targetDegrees);
     return decodeTtDataset(this.#reader.betweenTtJd(start, end, bodyA, bodyB, targetDegrees), this.#sha256);
+  }
+
+  #navigate(method, at, { bodyA, bodyB, targetDegrees }) {
+    if (!Number.isFinite(at)) throw new TypeError('expected a numerical JD TT instant');
+    if (!this.#reader) throw new Error('TtAspectDataset is closed');
+    validateDirectedTarget(targetDegrees);
+    return decodeTtDataset(this.#reader[method](at, bodyA, bodyB, targetDegrees), this.#sha256);
+  }
+
+  nextTtJd(at, filter = {}) {
+    return this.#navigate('nextTtJd', at, filter);
+  }
+
+  previousTtJd(at, filter = {}) {
+    return this.#navigate('previousTtJd', at, filter);
   }
 
   close() {
@@ -392,6 +411,19 @@ class TtEventDataset {
 
   openAspects(directory = join(this.#directory, '..', 'aspect-mvp')) {
     return new TtAspectDataset(directory, this.#activeReader().aspectsSha256(), { allowUnreviewed: true });
+  }
+
+  #navigate(method, at, { body, family }) {
+    if (!Number.isFinite(at)) throw new TypeError('expected a numerical JD TT instant');
+    return decodeTtDataset(this.#activeReader()[method](at, body, family), this.#sha256);
+  }
+
+  nextTtJd(at, filter = {}) {
+    return this.#navigate('nextTtJd', at, filter);
+  }
+
+  previousTtJd(at, filter = {}) {
+    return this.#navigate('previousTtJd', at, filter);
   }
 
   close() {

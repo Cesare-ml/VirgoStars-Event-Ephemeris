@@ -71,7 +71,9 @@ class ResidualTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             provider = Path(directory) / 'provider.cjs'
             fake_provider(provider)
-            with patch.dict(os.environ, {'TZ': 'Europe/Rome'}):
+            # Keep the real process environment intact. On Windows clearing and
+            # restoring it loses empty values such as Git configuration entries.
+            with patch('audit_aspect_residuals.os.environ', {**os.environ, 'TZ': 'Europe/Rome'}):
                 result = asyncio.run(audit(records, provider, 5))
             self.assertEqual(result['record_count'], 1)
             self.assertEqual(result['largest_absolute_residual_arcsec'], 0)

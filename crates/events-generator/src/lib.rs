@@ -8,8 +8,9 @@
 //! Experimental, provider-neutral event *candidate* discovery.
 //!
 //! This crate never reads/writes the owner archive, SQL tables or gaps. It
-//! scans finite longitude/speed samples supplied by the caller and brackets
-//! possible stations and zodiac ingresses. It is NOT a complete astronomy
+//! scans finite longitude/speed (and, separately, ecliptic-latitude/speed)
+//! samples supplied by the caller and brackets candidate stations, zodiac
+//! ingresses and ecliptic-plane crossings. It is NOT a complete astronomy
 //! generator: unsampled multiple crossings can be missed, a candidate is not
 //! a verified source record, and source IDs must never be invented here.
 //!
@@ -22,9 +23,16 @@ use std::fmt;
 use virgostars_events_core::{BodyId, MotionDirection, TimestampMicros, ZodiacSign};
 
 pub mod adaptive;
+pub mod aspects;
 pub mod gaps;
+pub mod latitude_crossings;
+pub mod latitude_extrema;
+pub mod latitude_provider_compare;
 pub mod lunar;
 pub mod provider_process;
+pub mod speed_crosscheck;
+pub mod speed_extrema;
+pub mod speed_provider_compare;
 
 const MAX_SCAN_STEPS: i128 = 100_000;
 
@@ -39,6 +47,23 @@ pub struct LongitudeSample {
 /// Replaceable *development-time* position source, never part of the reader.
 pub trait LongitudeProvider {
     fn sample(&self, body: &BodyId, at: TimestampMicros) -> Result<LongitudeSample, String>;
+}
+
+/// Signed geocentric ecliptic latitude (north positive) and its time derivative.
+///
+/// The implementing development-only provider must state whether its plane is
+/// mean/true and of date/fixed epoch, apparent corrections, time scales,
+/// ephemeris/kernel/version and license. These values must not be inferred from
+/// longitude. This trait is never used by the offline P0 consumer.
+#[derive(Clone, Copy, Debug)]
+pub struct LatitudeSample {
+    pub latitude_degrees: f64,
+    pub latitude_speed_degrees_per_day: f64,
+}
+
+pub trait LatitudeProvider {
+    fn sample_latitude(&self, body: &BodyId, at: TimestampMicros)
+        -> Result<LatitudeSample, String>;
 }
 
 /// UTC/POSIX microsecond interval, fixed scan stride and target bracket size.
@@ -71,10 +96,18 @@ impl SearchWindow {
 #[derive(Debug, PartialEq, Eq)]
 pub enum GenerationError {
     InvalidWindow,
+    InvalidBodyPair,
+    InvalidAspectOrb,
+    InvalidAspectTolerance,
     TooManySteps,
     InvalidSample,
     AmbiguousIngressStep,
+    AmbiguousAspectStep,
     AmbiguousLunarStep,
+    AmbiguousSpeedExtremum,
+    AmbiguousLatitudeCrossing,
+    AmbiguousLatitudeSpeedExtremum,
+    InsufficientSpeedSamples,
     Provider(String),
 }
 
@@ -82,10 +115,30 @@ impl fmt::Display for GenerationError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::InvalidWindow => f.write_str("invalid UTC generation window or precision"),
+            Self::InvalidBodyPair => f.write_str("aspect requires two distinct celestial bodies"),
+            Self::InvalidAspectOrb => f.write_str(
+                "orb radius must be positive, finite and keep the aspect orientations disjoint",
+            ),
+            Self::InvalidAspectTolerance => {
+                f.write_str("aspect tangency tolerance must be finite and within 0..=0.01 degrees")
+            }
             Self::TooManySteps => f.write_str("generation window exceeds sample budget"),
             Self::InvalidSample => f.write_str("non-finite ephemeris position or speed"),
             Self::AmbiguousIngressStep => f.write_str("ambiguous ingress; reduce scan step"),
+            Self::AmbiguousAspectStep => f.write_str("ambiguous aspect; reduce scan step"),
             Self::AmbiguousLunarStep => f.write_str("ambiguous lunar phase; reduce scan step"),
+            Self::AmbiguousSpeedExtremum => {
+                f.write_str("ambiguous speed extremum; reduce scan step or investigate plateau")
+            }
+            Self::AmbiguousLatitudeCrossing => f.write_str(
+                "ambiguous latitude/latitude-speed zero; insufficient sign context or plateau",
+            ),
+            Self::AmbiguousLatitudeSpeedExtremum => f.write_str(
+                "ambiguous latitude-speed peak; reduce scan step or investigate plateau",
+            ),
+            Self::InsufficientSpeedSamples => {
+                f.write_str("speed extrema search needs at least three sample times")
+            }
             Self::Provider(message) => write!(f, "ephemeris provider error: {message}"),
         }
     }
@@ -133,6 +186,18 @@ pub(crate) fn next_time(t: i64, window: SearchWindow) -> i64 {
 
 pub(crate) fn midpoint(left: i64, right: i64) -> i64 {
     (left as i128 + (right as i128 - left as i128) / 2) as i64
+}
+
+/// Shortest signed arc without adding a full or half turn to small offsets.
+pub(crate) fn signed_arc(degrees: f64) -> f64 {
+    let reduced = degrees % 360.0;
+    if reduced > 180.0 {
+        reduced - 360.0
+    } else if reduced < -180.0 {
+        reduced + 360.0
+    } else {
+        reduced
+    }
 }
 
 pub(crate) fn needs_refinement(left: i64, right: i64, precision_us: i64) -> bool {

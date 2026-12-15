@@ -115,7 +115,7 @@ class WheelGateTests(unittest.TestCase):
 
     def test_subprocesses_do_not_inherit_python_import_overrides(self):
         with tempfile.TemporaryDirectory() as temp:
-            with patch.dict(wheel_check.os.environ, {
+            with patch.object(wheel_check.os, "environ", {**wheel_check.os.environ,
                 "PYTHONPATH": "unsafe-source-checkout",
                 "PYTHONHOME": "unsafe-python-home",
                 "PYTHONUSERBASE": "unsafe-user-site",
@@ -151,7 +151,7 @@ class WheelGateTests(unittest.TestCase):
                 "PIP_CONFIG_FILE": str(Path(temp) / "untrusted-pip.ini"),
                 "PYTHONPATH": "shadow-installed-package",
             }
-            with patch.dict(wheel_check.os.environ, overrides):
+            with patch.object(wheel_check.os, "environ", {**wheel_check.os.environ, **overrides}):
                 wheel_check.run_checked([sys.executable, "-c", script], cwd=Path(temp))
             found = json.loads((Path(temp) / "child-env.json").read_text(encoding="utf-8"))
             self.assertEqual(found, {"PIP_CONFIG_FILE": os.devnull})

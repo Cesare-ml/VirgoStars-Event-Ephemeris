@@ -1,5 +1,37 @@
 # Roadmap and agent task queue
 
+## Current checkpoint · 2026-12-15
+
+The [1.2.0 release](RELEASE_1.2.0.md) uses the unchanged 1.1.0 TT
+catalog. See [local acceptance results](WORK_LOG.md). Entries below
+the historical heading describe earlier milestones.
+
+- [x] M0.0, P0.1 and P0.2. Windows Rust checks, fixtures, and independent
+  P0 byte and field verification on the authenticated historical snapshot.
+- [x] M0.1, M0.2 and P2.1. Rust synod and phase queries, Python bindings,
+  native wheel and offline CSV parity.
+- [x] P0.4. The [candidate header, index and block reader](VSEPH_FORMAT.md)
+  has byte-level and corruption tests. P0.3 final format review remains open.
+- [x] P0.7. [Chronological pages](P0_CHRONOLOGICAL_PAGING.md) checked
+  against all 380,844 historical records.
+- [x] P1.1 and P1.2. [Read-only audits](../sql/audit/README.md) and
+  [streaming P0 export](SOURCE_EXPORT.md) verified with synthetic data.
+- [x] P1.5. [Compression measurements](COMPRESSION_BENCHMARK.md) compare
+  fixed-width timestamps, deltas and block Zstandard.
+- [~] G3A–E. [Rust searches](GENERATOR_CANDIDATES.md) include major aspects,
+  configurable orb transitions, speed peaks and latitude. Independent
+  validation, eclipse contacts and scientific review remain open.
+- [~] P2.3. Installed Python/Node parity covers the TT APIs. Wider parity
+  for every historical consumer remains open.
+- [ ] Resolve the [UTC source gaps](MOON_GAP_AUDIT.md) and historical
+  redistribution terms independently from the generated TT catalog.
+- [ ] Validate an extended Chiron catalog and investigate the three
+  [solar speed discrepancies](TT_SOLAR_REVIEW.md).
+- [ ] Complete the browser/WASM reader, consumer-specific integration,
+  independent provider review and stable format approval.
+
+## Historical checkpoints and detailed acceptance criteria
+
 **2026-12-01, catalogo TT esteso.** Sono stati assemblati 4.407.492
 aspetti e 1.167.911 eventi aggiuntivi per gli anni 0000–2200. I pacchetti
 locali installati leggono entrambe le sezioni. La revisione scientifica

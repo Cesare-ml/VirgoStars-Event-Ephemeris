@@ -21,8 +21,20 @@ const catalog = TtEventDataset.openBundled(
   { allowUnreviewed: true }
 );
 const phases = catalog.betweenTtJd(2460310.5, 2460676.5, { family: 'lunar_phase' });
+const next = catalog.nextTtJd(2460310.5, { family: 'lunar_phase' }).events;
+const aspects = catalog.openAspects();
+const prior = aspects.previousTtJd(2460310.5, { bodyA: 'Sun', bodyB: 'Moon', targetDegrees: 0 });
+aspects.close();
 catalog.close();
 ~~~
+
+Version 1.2.0 adds `nextTtJd(at, filter)` and `previousTtJd(at, filter)` on
+both readers. They accept the same filters as `betweenTtJd` and preserve
+the response metadata. The `events` array contains at most one record,
+strictly after or before `at` by bracket start. The array is empty if the
+catalog has no matching record in that direction. Each `speed_peak` has
+a `solar_review_status` field. The three known discrepancies are marked
+`horizons_outside_limits`. All other speed peaks are `unreviewed`.
 
 The TT data use CC BY 4.0 with VirgoStars attribution. The license file
 is provided at data/LICENSE-DATA.md.

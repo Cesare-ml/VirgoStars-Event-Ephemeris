@@ -44,6 +44,13 @@ def verify(audit):
                                              target_degrees=expected["target_degrees"])
             if selected["events"][0] != expected:
                 raise ValueError("installed wheel directed pair filter differs from the audit")
+            filters = {"body_a": expected["body_a"], "body_b": expected["body_b"],
+                       "target_degrees": expected["target_degrees"]}
+            current = expected["start_jd_tt"]
+            if dataset.previous_tt_jd(expected["end_jd_tt"], **filters)["events"] != [expected]:
+                raise ValueError("previous aspect differs from audited row")
+            if any(row["start_jd_tt"] <= current for row in dataset.next_tt_jd(current, **filters)["events"]):
+                raise ValueError("next aspect did not advance")
         if audit["horizons_1993"] is not None:
             rows = dataset.between_tt_jd(2448988.5, 2449353.5, body_a="Uranus", body_b="Neptune",
                                          target_degrees=0)["events"]

@@ -6,8 +6,8 @@ not contain a dataset. Publishing another source crate, binding or dataset is
 a **separate explicit maintainer decision**; no GitHub Actions auto release
 or deployment. Scientific coverage remains unreviewed.
 
-The 1.1 release line uses the two candidate TT manifests named in
-../LICENSE-DATA.md with CC BY 4.0 attribution. The npm bundle contains the
+The 1.1 and 1.2 readers use the two candidate TT manifests named in
+[LICENSE-DATA.md](../LICENSE-DATA.md) with CC BY 4.0 attribution. The npm bundle contains the
 data. The Windows x64 wheel and Python source distribution declare exact
 dependencies on the ancient and modern data wheels, which install the files
 alongside the native reader without downloading data at runtime. The data
@@ -16,6 +16,11 @@ authenticate the data wheels with `tools/build_release_data_wheels.py`; test
 the three wheels together in an isolated environment before publication.
 The [release review](TT_RELEASE_1.1.0.md) records the numerical scope,
 known discrepancies and coverage flags.
+
+The [1.2.0 release](RELEASE_1.2.0.md) keeps both data dependencies at
+1.1.0. Verify hashes against the existing PyPI files and rebuild only
+the reader. For Node, stage the files from the same authenticated
+manifests. Compare installed readers with `tools/verify_tt_bindings.py`.
 
 ## Independent version streams
 

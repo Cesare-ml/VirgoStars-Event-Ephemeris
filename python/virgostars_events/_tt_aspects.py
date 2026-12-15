@@ -77,6 +77,28 @@ class TtAspectDataset:
             raise ValueError("expected an integer directed target")
         return self._decode(self._reader().between_tt_jd(start, end, body_a, body_b, target_degrees))
 
+    def next_tt_jd(
+        self, at: float, *, body_a: str | None = None, body_b: str | None = None,
+        target_degrees: int | None = None,
+    ) -> dict[str, Any]:
+        """Return the first bracket starting strictly after at, or an empty events list."""
+        if type(at) not in (int, float):
+            raise ValueError("expected a numerical JD TT instant")
+        if target_degrees is not None and type(target_degrees) is not int:
+            raise ValueError("expected an integer directed target")
+        return self._decode(self._reader().next_tt_jd(at, body_a, body_b, target_degrees))
+
+    def previous_tt_jd(
+        self, at: float, *, body_a: str | None = None, body_b: str | None = None,
+        target_degrees: int | None = None,
+    ) -> dict[str, Any]:
+        """Return the last bracket starting strictly before at, or an empty events list."""
+        if type(at) not in (int, float):
+            raise ValueError("expected a numerical JD TT instant")
+        if target_degrees is not None and type(target_degrees) is not int:
+            raise ValueError("expected an integer directed target")
+        return self._decode(self._reader().previous_tt_jd(at, body_a, body_b, target_degrees))
+
     def close(self) -> None:
         self._native = None
 

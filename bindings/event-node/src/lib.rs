@@ -118,6 +118,34 @@ impl NativeTtAspectDataset {
             .query_json(start, end, body_a.as_deref(), body_b.as_deref(), target)
             .map_err(error)
     }
+
+    #[napi]
+    pub fn next_tt_jd(
+        &self,
+        at: f64,
+        body_a: Option<String>,
+        body_b: Option<String>,
+        target: Option<u32>,
+    ) -> Result<String> {
+        let target = target.map(u16::try_from).transpose().map_err(error)?;
+        self.dataset
+            .next_json(at, body_a.as_deref(), body_b.as_deref(), target)
+            .map_err(error)
+    }
+
+    #[napi]
+    pub fn previous_tt_jd(
+        &self,
+        at: f64,
+        body_a: Option<String>,
+        body_b: Option<String>,
+        target: Option<u32>,
+    ) -> Result<String> {
+        let target = target.map(u16::try_from).transpose().map_err(error)?;
+        self.dataset
+            .previous_json(at, body_a.as_deref(), body_b.as_deref(), target)
+            .map_err(error)
+    }
 }
 
 /// Transport for the generated TT event dataset.
@@ -158,6 +186,30 @@ impl NativeTtEventDataset {
             .query_json(start, end, body.as_deref(), family.as_deref())
             .map_err(error)
     }
+
+    #[napi]
+    pub fn next_tt_jd(
+        &self,
+        at: f64,
+        body: Option<String>,
+        family: Option<String>,
+    ) -> Result<String> {
+        self.dataset
+            .next_json(at, body.as_deref(), family.as_deref())
+            .map_err(error)
+    }
+
+    #[napi]
+    pub fn previous_tt_jd(
+        &self,
+        at: f64,
+        body: Option<String>,
+        family: Option<String>,
+    ) -> Result<String> {
+        self.dataset
+            .previous_json(at, body.as_deref(), family.as_deref())
+            .map_err(error)
+    }
 }
 
 /// Explicitly unreviewed research scan, in TT only.
@@ -195,13 +247,27 @@ pub struct NativeChiron675Report {
 impl NativeChiron675Report {
     #[napi(constructor)]
     pub fn new(path: String, expected_sha256: String, allow_unreviewed: bool) -> Result<Self> {
-        Ok(Self { report: Chiron675Report::open(path, &expected_sha256, allow_unreviewed).map_err(error)? })
+        Ok(Self {
+            report: Chiron675Report::open(path, &expected_sha256, allow_unreviewed)
+                .map_err(error)?,
+        })
     }
 
     #[napi]
-    pub fn between_tt_jd(&self, start: f64, end: f64, model: Option<String>, body: Option<String>, target: Option<u32>) -> Result<String> {
-        let target=target.map(|v| u16::try_from(v).map_err(error)).transpose()?;
-        self.report.query_json(start, end, model.as_deref(), body.as_deref(), target).map_err(error)
+    pub fn between_tt_jd(
+        &self,
+        start: f64,
+        end: f64,
+        model: Option<String>,
+        body: Option<String>,
+        target: Option<u32>,
+    ) -> Result<String> {
+        let target = target
+            .map(|v| u16::try_from(v).map_err(error))
+            .transpose()?;
+        self.report
+            .query_json(start, end, model.as_deref(), body.as_deref(), target)
+            .map_err(error)
     }
 }
 

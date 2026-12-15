@@ -124,6 +124,32 @@ impl NativeTtAspectDataset {
             .query_json(start, end, body_a, body_b, target_degrees)
             .map_err(PyValueError::new_err)
     }
+
+    #[pyo3(signature = (at, body_a=None, body_b=None, target_degrees=None))]
+    fn next_tt_jd(
+        &self,
+        at: f64,
+        body_a: Option<&str>,
+        body_b: Option<&str>,
+        target_degrees: Option<u16>,
+    ) -> PyResult<String> {
+        self.dataset
+            .next_json(at, body_a, body_b, target_degrees)
+            .map_err(PyValueError::new_err)
+    }
+
+    #[pyo3(signature = (at, body_a=None, body_b=None, target_degrees=None))]
+    fn previous_tt_jd(
+        &self,
+        at: f64,
+        body_a: Option<&str>,
+        body_b: Option<&str>,
+        target_degrees: Option<u16>,
+    ) -> PyResult<String> {
+        self.dataset
+            .previous_json(at, body_a, body_b, target_degrees)
+            .map_err(PyValueError::new_err)
+    }
 }
 
 /// Transport for the generated TT event dataset.
@@ -162,6 +188,25 @@ impl NativeTtEventDataset {
     ) -> PyResult<String> {
         self.dataset
             .query_json(start, end, body, family)
+            .map_err(PyValueError::new_err)
+    }
+
+    #[pyo3(signature = (at, body=None, family=None))]
+    fn next_tt_jd(&self, at: f64, body: Option<&str>, family: Option<&str>) -> PyResult<String> {
+        self.dataset
+            .next_json(at, body, family)
+            .map_err(PyValueError::new_err)
+    }
+
+    #[pyo3(signature = (at, body=None, family=None))]
+    fn previous_tt_jd(
+        &self,
+        at: f64,
+        body: Option<&str>,
+        family: Option<&str>,
+    ) -> PyResult<String> {
+        self.dataset
+            .previous_json(at, body, family)
             .map_err(PyValueError::new_err)
     }
 }

@@ -38,6 +38,9 @@ try {
       bodyA: first.body_b, bodyB: first.body_a, targetDegrees: first.target_degrees,
     });
     assert.deepEqual(filtered.events[0], first);
+    const pair = { bodyA: first.body_a, bodyB: first.body_b, targetDegrees: first.target_degrees };
+    assert.deepEqual(reader.previousTtJd(first.end_jd_tt, pair).events, [first]);
+    assert(!reader.nextTtJd(first.start_jd_tt, pair).events.some(row => row.start_jd_tt <= first.start_jd_tt));
   }
   if (audit.horizons_1993 !== null) {
     const data = reader.betweenTtJd(2448988.5, 2449353.5, { bodyA: 'Uranus', bodyB: 'Neptune', targetDegrees: 0 });

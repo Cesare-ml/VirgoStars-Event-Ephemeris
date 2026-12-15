@@ -1,6 +1,13 @@
-# Public API contracts — draft v0
+# Public API contracts
 
-**Design only; no released package.** Runtime must be independent of database and astronomical engines. All implementations must yield the same events and boundaries from one VSEPH dataset.
+The [1.2.0 TT interface](RELEASE_1.2.0.md) specifies supported queries,
+time bounds and empty results. [Python](../PYPI_README.md) and
+[Node](../bindings/event-node/README.md) also expose the recorded P0 synod interface.
+
+## Original v0 design targets
+
+The following operations describe the broader design, including features
+that remain pending. Runtime must be independent of database and astronomical engines. All implementations must yield the same events and boundaries from one VSEPH dataset.
 
 ## Canonical Rust model
 

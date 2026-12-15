@@ -124,3 +124,95 @@ fn signed_shard_years_and_negative_julian_dates_are_queryable() {
             .is_err());
     }
 }
+
+#[test]
+fn navigation_matches_strict_starts_and_preserves_aspect_metadata() {
+    let (dir, sha) = fixture_years(false, -1, 1);
+    let reader = TtAspectDataset::open(dir.path(), &sha, true).unwrap();
+    let a = january1(-1);
+    let b = january1(0);
+    let c = january1(1);
+    let end = january1(2);
+    let next = reader
+        .next(b, Some("Neptune"), Some("Uranus"), Some(0))
+        .unwrap()
+        .unwrap();
+    assert_eq!(next.start_jd_tt, c);
+    assert_eq!(next.body_a, "Uranus");
+    assert!(next.solar_review);
+    assert_eq!(
+        reader
+            .previous(b, None, None, None)
+            .unwrap()
+            .unwrap()
+            .start_jd_tt,
+        a
+    );
+    // Inside a bracket, the previous start can be that bracket's own start.
+    assert_eq!(
+        reader
+            .previous(next.end_jd_tt, None, None, None)
+            .unwrap()
+            .unwrap()
+            .start_jd_tt,
+        c
+    );
+    assert!(reader.previous(a, None, None, None).unwrap().is_none());
+    assert!(reader.next(end, None, None, None).unwrap().is_none());
+    assert!(reader
+        .previous(end, None, None, Some(60))
+        .unwrap()
+        .is_none());
+    let result: Value =
+        serde_json::from_str(&reader.previous_json(end, None, None, None).unwrap()).unwrap();
+    assert_eq!(result["manifest_sha256"], sha);
+    assert_eq!(result["events"], json!([next]));
+    assert_eq!(result["coverage_certified"], false);
+    let result: Value = serde_json::from_str(
+        &reader
+            .next_json(a, Some("true Node"), Some("true Node Sud"), Some(180))
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(result["events"], json!([]));
+    assert_eq!(
+        result["continuous_oppositions"][0],
+        json!(["true Node", "true Node Sud"])
+    );
+    for bad in [f64::NAN, f64::INFINITY, a - 1.0, end + 1.0] {
+        assert!(reader.next(bad, None, None, None).is_err());
+        assert!(reader.previous(bad, None, None, None).is_err());
+    }
+    assert!(reader.next(end, Some("Moon"), None, None).is_err());
+    assert!(reader.previous(a, None, None, Some(45)).is_err());
+}
+
+#[test]
+fn navigation_authenticates_only_traversed_aspect_years() {
+    let (dir, sha) = fixture_years(false, -5000, -4998);
+    let reader = TtAspectDataset::open(dir.path(), &sha, true).unwrap();
+    std::fs::write(dir.path().join("-4998.vst"), b"modified").unwrap();
+    let a = january1(-5000);
+    let b = january1(-4999);
+    assert_eq!(
+        reader
+            .next(a, None, None, None)
+            .unwrap()
+            .unwrap()
+            .start_jd_tt,
+        b
+    );
+    assert!(reader
+        .next(b, None, None, None)
+        .unwrap_err()
+        .contains("SHA-256"));
+    // A strict previous query at the year boundary must not open the new year.
+    assert_eq!(
+        reader
+            .previous(january1(-4998), None, None, None)
+            .unwrap()
+            .unwrap()
+            .start_jd_tt,
+        b
+    );
+}

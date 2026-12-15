@@ -9,6 +9,7 @@ use crate::tt_aspects::{
     is_sha, january1, read_pinned, year_label, TtAspectDataset, BODIES, FIRST_YEAR, LAST_YEAR,
     MAX_MANIFEST,
 };
+use crate::tt_navigation::Query;
 use flate2::bufread::GzDecoder;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -26,6 +27,18 @@ const LATITUDE_PAD_YEARS: i16 = 300;
 const SPEED_SCALE: i64 = 1_000_000_000;
 const MAX_SPEED: i64 = 360 * SPEED_SCALE;
 const MAX_ROWS: usize = 10_000;
+const SOLAR_REVIEW_MANIFEST: &str =
+    "793de04728c3f9a1bb9855af326e1a5292e6fb51e0023bd0c97ac42b7fa24377";
+
+/// Evidence for an individual speed peak. Neither status certifies its accuracy.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SolarReviewStatus {
+    /// The published Horizons comparison failed at least one tolerance.
+    HorizonsOutsideLimits,
+    /// No matching speed-peak review is attached to this catalog row.
+    Unreviewed,
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -38,6 +51,21 @@ pub enum TtEventFamily {
     ApsisConjunction,
     SpeedPeak,
     LatitudeSynodPhase,
+}
+
+impl TtEventFamily {
+    // Share the format's body restrictions with navigation, so impossible
+    // filters never require opening every year in a long catalog.
+    fn supports(self, body: u8, extended: bool) -> bool {
+        match self {
+            Self::Ingress | Self::Station => true,
+            Self::LunarPhase => body == 1,
+            Self::SynodPhase => (2..=11).contains(&body),
+            Self::ApsisConjunction => (12..=13).contains(&body),
+            Self::SpeedPeak => extended && body <= 9,
+            Self::LatitudeSynodPhase => extended && (1..=9).contains(&body),
+        }
+    }
 }
 
 impl FromStr for TtEventFamily {
@@ -83,6 +111,7 @@ pub enum TtEventDetails {
     SpeedPeak {
         direction: &'static str,
         speed_degrees_per_day: f64,
+        solar_review_status: SolarReviewStatus,
     },
     LatitudeSynodPhase {
         phase: &'static str,
@@ -182,16 +211,19 @@ impl Row {
         {
             return Err("invalid TT event bracket or body".into());
         }
-        let family = match (family, body, code) {
-            (0, _, 0..=23) => TtEventFamily::Ingress,
-            (1, _, 0..=1) => TtEventFamily::Station,
-            (2, 1, 0..=3) => TtEventFamily::LunarPhase,
-            (3, 2..=9, 0..=3) | (3, 10..=11, 0) => TtEventFamily::SynodPhase,
-            (4, 12..=13, 0) => TtEventFamily::ApsisConjunction,
-            (5, 0..=9, 0..=1) if extended => TtEventFamily::SpeedPeak,
-            (6, 1..=9, 0..=3) if extended => TtEventFamily::LatitudeSynodPhase,
+        let family = match (family, code) {
+            (0, 0..=23) => TtEventFamily::Ingress,
+            (1, 0..=1) => TtEventFamily::Station,
+            (2, 0..=3) => TtEventFamily::LunarPhase,
+            (3, 0..=3) if *body <= 9 || *code == 0 => TtEventFamily::SynodPhase,
+            (4, 0) => TtEventFamily::ApsisConjunction,
+            (5, 0..=1) => TtEventFamily::SpeedPeak,
+            (6, 0..=3) => TtEventFamily::LatitudeSynodPhase,
             _ => return Err("invalid TT event family or code".into()),
         };
+        if !family.supports(*body as u8, extended) {
+            return Err("invalid TT event family or code".into());
+        }
         let absolute = absolute_tick(origin, *start);
         let apsis_floor = if first_year < 0 {
             absolute_tick(january1(first_year - APSIS_PAD_YEARS), 0)
@@ -261,7 +293,26 @@ impl Row {
         }
     }
 
-    fn event(&self, origin: f64) -> TtEvent {
+    fn solar_review_status(&self, origin: f64, sha256: &str, speed: i64) -> SolarReviewStatus {
+        // Match the exact TE02 records behind the failed samples in
+        // docs/evidence/tt-release-solar-horizons-1.1.0.json. Use integer
+        // centiseconds and signed nanodegrees/day, never a nearby Julian date.
+        let tick = absolute_tick(origin, i64::from(self.start));
+        if sha256 == SOLAR_REVIEW_MANIFEST
+            && matches!(
+                (tick, self.width, self.body, speed),
+                (-9_465_844_528_521, 66, 7, 62_160_747)
+                    | (-3_154_823_651_603, 65, 4, 691_304_269)
+                    | (15_781_429_346_418, 66, 7, 62_794_177)
+            )
+        {
+            SolarReviewStatus::HorizonsOutsideLimits
+        } else {
+            SolarReviewStatus::Unreviewed
+        }
+    }
+
+    fn event(&self, origin: f64, sha256: &str) -> TtEvent {
         const DIRECTION: [&str; 2] = ["direct", "retrograde"];
         let code = usize::from(self.code);
         const PHASE: [&str; 4] = ["D1", "R2", "R3", "D4"];
@@ -291,6 +342,7 @@ impl Row {
             (TtEventFamily::SpeedPeak, Metadata::Speed(speed)) => TtEventDetails::SpeedPeak {
                 direction: DIRECTION[code],
                 speed_degrees_per_day: speed as f64 / SPEED_SCALE as f64,
+                solar_review_status: self.solar_review_status(origin, sha256, speed),
             },
             (TtEventFamily::LatitudeSynodPhase, Metadata::LatitudeAnchor(anchor)) => {
                 TtEventDetails::LatitudeSynodPhase {
@@ -474,12 +526,38 @@ impl TtEventDataset {
         body: Option<&str>,
         family: Option<TtEventFamily>,
     ) -> Result<Vec<TtEvent>, String> {
-        if !(january1(self.manifest.start_year) <= start
-            && start < end
-            && end <= january1(self.manifest.end_year + 1))
-        {
-            return Err("query interval must lie within the scanned TT years".into());
-        }
+        self.select(Query::Between(start, end), body, family)
+    }
+
+    /// First matching bracket strictly after `at` JD TT, in file order.
+    /// Only bracket starts are compared, without inferring a physical state.
+    pub fn next(
+        &self,
+        at: f64,
+        body: Option<&str>,
+        family: Option<TtEventFamily>,
+    ) -> Result<Option<TtEvent>, String> {
+        Ok(self.select(Query::Next(at), body, family)?.pop())
+    }
+
+    /// Last matching bracket strictly before `at` JD TT, in file order.
+    /// No match in the scanned years returns `None`, without a coverage claim.
+    pub fn previous(
+        &self,
+        at: f64,
+        body: Option<&str>,
+        family: Option<TtEventFamily>,
+    ) -> Result<Option<TtEvent>, String> {
+        Ok(self.select(Query::Previous(at), body, family)?.pop())
+    }
+
+    fn select(
+        &self,
+        query: Query,
+        body: Option<&str>,
+        family: Option<TtEventFamily>,
+    ) -> Result<Vec<TtEvent>, String> {
+        let parts = query.shards(&self.manifest.years, |part| part.year)?;
         let body = body
             .map(|name| {
                 BODIES
@@ -488,27 +566,30 @@ impl TtEventDataset {
                     .ok_or("unknown TT event body")
             })
             .transpose()?;
-        let mut events = Vec::new();
-        for part in &self.manifest.years {
-            let origin = january1(part.year);
-            if origin >= end || january1(part.year + 1) <= start {
-                continue;
-            }
-            for row in self.rows(part)? {
+        if query.is_navigation()
+            && family.is_some_and(|selected| {
+                !(0..BODIES.len()).any(|id| {
+                    (body.is_none() || body == Some(id))
+                        && selected.supports(id as u8, self.manifest.format == EXTENDED_FORMAT)
+                })
+            })
+        {
+            return Ok(Vec::new());
+        }
+        query.scan(
+            parts,
+            |part| Ok((january1(part.year), self.rows(part)?)),
+            |origin, row| {
                 let jd = row.jd(origin, row.start);
-                if !(start <= jd && jd < end)
+                if !query.matches(jd)
                     || body.is_some_and(|id| id != usize::from(row.body))
                     || family.is_some_and(|selected| selected != row.family)
                 {
-                    continue;
+                    return None;
                 }
-                if events.len() == MAX_ROWS {
-                    return Err("more than 10000 records; narrow the query".into());
-                }
-                events.push(row.event(origin));
-            }
-        }
-        Ok(events)
+                Some(row.event(origin, &self.sha256))
+            },
+        )
     }
 
     pub fn query_json(
@@ -518,7 +599,36 @@ impl TtEventDataset {
         body: Option<&str>,
         family: Option<&str>,
     ) -> Result<String, String> {
-        let events = self.between(start, end, body, family.map(str::parse).transpose()?)?;
+        self.response_json(self.between(start, end, body, family.map(str::parse).transpose()?)?)
+    }
+
+    pub fn next_json(
+        &self,
+        at: f64,
+        body: Option<&str>,
+        family: Option<&str>,
+    ) -> Result<String, String> {
+        self.response_json(self.select(
+            Query::Next(at),
+            body,
+            family.map(str::parse).transpose()?,
+        )?)
+    }
+
+    pub fn previous_json(
+        &self,
+        at: f64,
+        body: Option<&str>,
+        family: Option<&str>,
+    ) -> Result<String, String> {
+        self.response_json(self.select(
+            Query::Previous(at),
+            body,
+            family.map(str::parse).transpose()?,
+        )?)
+    }
+
+    fn response_json(&self, events: Vec<TtEvent>) -> Result<String, String> {
         Ok(serde_json::json!({
             "manifest_sha256": self.sha256, "aspects_sha256": self.aspects_sha256(),
             "time_scale": "TT", "provider": self.manifest.provider,
@@ -526,5 +636,66 @@ impl TtEventDataset {
             "events": events,
         })
         .to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_exact_speed_peaks_in_the_reviewed_manifest_get_the_horizons_warning() {
+        // TE02 shard records and the corresponding published Horizons midpoints.
+        for (year, raw, expected_midpoint) in [
+            (
+                -3000,
+                [1_236_751_479, 66, 7, 5, 0, 62_160_747],
+                625475.6425361112,
+            ),
+            (
+                -1000,
+                [867_228_397, 65, 4, 5, 0, 691_304_269],
+                1355917.8736608217,
+            ),
+            (
+                5000,
+                [2_949_026_418, 66, 7, 5, 0, 62_794_177],
+                3547613.8225059025,
+            ),
+        ] {
+            let origin = january1(year);
+            let parse = |values: &[i64]| {
+                Row::parse(values, origin, january1(year + 1), true, -5000).unwrap()
+            };
+            let row = parse(&raw);
+            let event = row.event(origin, SOLAR_REVIEW_MANIFEST);
+            assert_eq!(
+                (event.start_jd_tt + event.end_jd_tt) / 2.0,
+                expected_midpoint
+            );
+            let json = serde_json::to_value(event).unwrap();
+            assert_eq!(json["solar_review_status"], "horizons_outside_limits");
+
+            let other = row.event(origin, &"1".repeat(64));
+            assert!(matches!(
+                other.details,
+                TtEventDetails::SpeedPeak {
+                    solar_review_status: SolarReviewStatus::Unreviewed,
+                    ..
+                }
+            ));
+            for index in [0, 1, 2, 5] {
+                let mut changed = raw;
+                changed[index] += 1;
+                let neighbor = parse(&changed).event(origin, SOLAR_REVIEW_MANIFEST);
+                assert!(matches!(
+                    neighbor.details,
+                    TtEventDetails::SpeedPeak {
+                        solar_review_status: SolarReviewStatus::Unreviewed,
+                        ..
+                    }
+                ));
+            }
+        }
     }
 }

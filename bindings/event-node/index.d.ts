@@ -182,6 +182,10 @@ export class TtAspectDataset {
   verifyAll(): TtAspectDatasetAudit;
   /** Matches bracket starts in [start, end); directed target follows canonical output order. */
   betweenTtJd(start: number, end: number, options?: TtMvpAspectFilter): TtAspectDatasetResult;
+  /** First start strictly after at. The events array has zero or one entry. */
+  nextTtJd(at: number, filter?: TtMvpAspectFilter): TtAspectDatasetResult;
+  /** Last start strictly before at. The events array has zero or one entry. */
+  previousTtJd(at: number, filter?: TtMvpAspectFilter): TtAspectDatasetResult;
   close(): void;
 }
 
@@ -195,7 +199,8 @@ export type TtEvent = { body: TtMvpBody; start_jd_tt: number; end_jd_tt: number 
       elongation_degrees: 0 | 90 | 180 | 270; cycle_stage: 'CRESC1' | 'CRESC2' | 'CAL1' | 'CAL2' }
   | { family: 'synod_phase'; phase: 'D1' | 'R2' | 'R3' | 'D4' }
   | { family: 'apsis_conjunction'; series_start_jd_tt: number; series_index: number; series_size: number }
-  | { family: 'speed_peak'; direction: TtMotionDirection; speed_degrees_per_day: number }
+  | { family: 'speed_peak'; direction: TtMotionDirection; speed_degrees_per_day: number;
+      solar_review_status: 'horizons_outside_limits' | 'unreviewed' }
   | { family: 'latitude_synod_phase'; phase: 'D1' | 'R2' | 'R3' | 'D4'; cycle_start_jd_tt: number }
 );
 export interface TtEventDatasetAudit extends TtAspectDatasetStatus {
@@ -212,11 +217,16 @@ export interface TtEventDatasetResult extends TtAspectDatasetStatus {
   provider: TtAspectDatasetResult['provider'];
   events: TtEvent[];
 }
+export type TtEventFilter = { body?: TtMvpBody; family?: TtEventFamily };
 export class TtEventDataset {
   constructor(directory: string, expectedSha256: string, options: { allowUnreviewed: true });
   static openBundled(expectedSha256: string, options: { allowUnreviewed: true }): TtEventDataset;
   verifyAll(): TtEventDatasetAudit;
-  betweenTtJd(start: number, end: number, filter?: { body?: TtMvpBody; family?: TtEventFamily }): TtEventDatasetResult;
+  betweenTtJd(start: number, end: number, filter?: TtEventFilter): TtEventDatasetResult;
+  /** First start strictly after at. The events array has zero or one entry. */
+  nextTtJd(at: number, filter?: TtEventFilter): TtEventDatasetResult;
+  /** Last start strictly before at. The events array has zero or one entry. */
+  previousTtJd(at: number, filter?: TtEventFilter): TtEventDatasetResult;
   /** Open the aspect archive whose manifest hash is stored in this catalog. */
   openAspects(directory?: string): TtAspectDataset;
   close(): void;

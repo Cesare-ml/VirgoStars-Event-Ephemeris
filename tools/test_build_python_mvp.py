@@ -383,7 +383,8 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(list(out.iterdir()), [])
 
     def test_real_subprocess_environment_strips_python_overrides(self):
-        with patch.dict(build.os.environ, {"PYTHONPATH": "shadow", "PYTHONHOME": "shadow", "PYTHONUSERBASE": "shadow"}), patch.object(build.subprocess, "run") as invoked:
+        shadow = dict(build.os.environ, PYTHONPATH="shadow", PYTHONHOME="shadow", PYTHONUSERBASE="shadow")
+        with patch.object(build.os, "environ", shadow), patch.object(build.subprocess, "run") as invoked:
             build.run(["python", "-V"])
         kwargs = invoked.call_args.kwargs
         for name in ("PYTHONPATH", "PYTHONHOME", "PYTHONUSERBASE"):
