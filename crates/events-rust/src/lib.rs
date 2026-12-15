@@ -28,6 +28,7 @@ pub mod tt_aspects;
 /// Experimental, unreviewed TT bracket reports; not a certified event dataset.
 pub mod tt_candidates;
 pub mod tt_events;
+mod tt_navigation;
 
 pub use virgostars_events_core::{
     BodyId, Event, EventFamily, MotionDirection, SynodStageAssessment, TimestampMicros, ZodiacSign,

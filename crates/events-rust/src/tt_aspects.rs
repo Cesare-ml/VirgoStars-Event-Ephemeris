@@ -5,6 +5,7 @@
 //! Offline reader for the generated VSE-TT01 dataset. The byte and interval
 //! checks are independent of any scientific acceptance of its candidates.
 
+use super::tt_navigation::Query;
 use flate2::bufread::GzDecoder;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -21,7 +22,6 @@ pub(super) const MAX_MANIFEST: usize = 2 * 1024 * 1024;
 pub(super) const FIRST_YEAR: i16 = -5000;
 pub(super) const LAST_YEAR: i16 = 5000;
 const MAX_ROWS: usize = 50_000;
-const MAX_QUERY: usize = 10_000;
 const TARGETS: [u16; 8] = [0, 60, 90, 120, 180, 240, 270, 300];
 const ASPECTS: [&str; 8] = [
     "conjunction",
@@ -318,14 +318,43 @@ impl TtAspectDataset {
         body_b: Option<&str>,
         target: Option<u16>,
     ) -> Result<Vec<TtAspect>, String> {
-        if !(start.is_finite()
-            && end.is_finite()
-            && january1(self.run.start_year) <= start
-            && start < end
-            && end <= january1(self.run.end_year + 1))
-        {
-            return Err("query interval must lie within the scanned TT years".into());
-        }
+        self.select(Query::Between(start, end), body_a, body_b, target)
+    }
+
+    /// First matching discrete bracket strictly after `at` JD TT, in file order.
+    /// Only bracket starts are compared. Continuous oppositions have no rows.
+    pub fn next(
+        &self,
+        at: f64,
+        body_a: Option<&str>,
+        body_b: Option<&str>,
+        target: Option<u16>,
+    ) -> Result<Option<TtAspect>, String> {
+        Ok(self.select(Query::Next(at), body_a, body_b, target)?.pop())
+    }
+
+    /// Last matching discrete bracket strictly before `at` JD TT, in file order.
+    /// No match in the scanned years returns `None`, without a coverage claim.
+    pub fn previous(
+        &self,
+        at: f64,
+        body_a: Option<&str>,
+        body_b: Option<&str>,
+        target: Option<u16>,
+    ) -> Result<Option<TtAspect>, String> {
+        Ok(self
+            .select(Query::Previous(at), body_a, body_b, target)?
+            .pop())
+    }
+
+    fn select(
+        &self,
+        query: Query,
+        body_a: Option<&str>,
+        body_b: Option<&str>,
+        target: Option<u16>,
+    ) -> Result<Vec<TtAspect>, String> {
+        let parts = query.shards(&self.manifest.years, |part| part.year)?;
         if target.is_some_and(|target| !TARGETS.contains(&target)) {
             return Err("invalid directed target".into());
         }
@@ -344,25 +373,22 @@ impl TtAspectDataset {
             }
             _ => return Err("provide two distinct bodies or neither".into()),
         };
-        let mut events = Vec::new();
-        for part in &self.manifest.years {
-            let origin = january1(part.year);
-            if origin >= end || january1(part.year + 1) <= start {
-                continue;
-            }
-            for row in self.rows(part)? {
+        if query.is_navigation() && pair.is_some_and(|ids| OPPOSITIONS.contains(&ids)) {
+            return Ok(Vec::new());
+        }
+        query.scan(
+            parts,
+            |part| Ok((january1(part.year), self.rows(part)?)),
+            |origin, row| {
                 let jd = origin + f64::from(row.start) / f64::from(DAY);
                 let id = usize::from(row.code & 7);
-                if !(start <= jd && jd < end)
+                if !query.matches(jd)
                     || pair.is_some_and(|ids| ids != [row.body_a, row.body_b])
                     || target.is_some_and(|target| target != TARGETS[id])
                 {
-                    continue;
+                    return None;
                 }
-                if events.len() == MAX_QUERY {
-                    return Err("more than 10000 records; narrow the query".into());
-                }
-                events.push(TtAspect {
+                Some(TtAspect {
                     body_a: BODIES[usize::from(row.body_a)],
                     body_b: BODIES[usize::from(row.body_b)],
                     aspect: ASPECTS[id],
@@ -372,10 +398,9 @@ impl TtAspectDataset {
                         + f64::from(row.start + u32::from(row.width)) / f64::from(DAY),
                     solar_review: row.code & 8 != 0,
                     near_tangency: row.code & 16 != 0,
-                });
-            }
-        }
-        Ok(events)
+                })
+            },
+        )
     }
 
     pub fn query_json(
@@ -386,7 +411,30 @@ impl TtAspectDataset {
         body_b: Option<&str>,
         target: Option<u16>,
     ) -> Result<String, String> {
-        let events = self.between(start, end, body_a, body_b, target)?;
+        self.response_json(self.between(start, end, body_a, body_b, target)?)
+    }
+
+    pub fn next_json(
+        &self,
+        at: f64,
+        body_a: Option<&str>,
+        body_b: Option<&str>,
+        target: Option<u16>,
+    ) -> Result<String, String> {
+        self.response_json(self.select(Query::Next(at), body_a, body_b, target)?)
+    }
+
+    pub fn previous_json(
+        &self,
+        at: f64,
+        body_a: Option<&str>,
+        body_b: Option<&str>,
+        target: Option<u16>,
+    ) -> Result<String, String> {
+        self.response_json(self.select(Query::Previous(at), body_a, body_b, target)?)
+    }
+
+    fn response_json(&self, events: Vec<TtAspect>) -> Result<String, String> {
         Ok(serde_json::json!({
             "manifest_sha256": self.sha256, "time_scale": "TT", "provider": self.run.provider,
             "accuracy_verified": false, "coverage_certified": false, "safe_to_import": false,

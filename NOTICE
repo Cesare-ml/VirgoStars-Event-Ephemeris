@@ -26,10 +26,10 @@ NOTICE does not introduce independent restrictions.
 DATA DISCLAIMER:
 The repository maintainer states that the astronomical event dataset
 is their own original work produced by their own algorithms.
-No dataset has been published in this repository; dataset license and
-release rights/terms must be declared separately before distribution.
-This software license is not a grant of rights to an unpublished
-or later separately licensed dataset.
+The two generated TT catalogs identified in LICENSE-DATA.md are
+distributed separately under CC BY 4.0 with attribution to VirgoStars.
+This permission applies only to the listed manifests. The historical
+database snapshot is outside the TT distribution and this grant.
 
 No source or binaries of Swiss Ephemeris, Astrodienst, NASA/JPL kernels
 or other third-party ephemeris programs are included by this notice.

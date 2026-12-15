@@ -8,7 +8,9 @@ use sha2::{Digest, Sha256};
 use std::io::Write;
 use std::path::Path;
 use virgostars_event_ephemeris::tt_aspects::january1;
-use virgostars_event_ephemeris::tt_events::{TtEventDataset, TtEventDetails, TtEventFamily};
+use virgostars_event_ephemeris::tt_events::{
+    SolarReviewStatus, TtEventDataset, TtEventDetails, TtEventFamily,
+};
 
 fn sha(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
@@ -164,7 +166,16 @@ fn filters_motion_families_in_astronomical_year_5000() {
     assert!(matches!(peaks[0].details, TtEventDetails::SpeedPeak {
         direction: "retrograde",
         speed_degrees_per_day,
+        solar_review_status: SolarReviewStatus::Unreviewed,
     } if speed_degrees_per_day == -0.0225));
+    let response: Value = serde_json::from_str(
+        &reader
+            .query_json(january1(5000), january1(5001), None, None)
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(response["events"][1]["solar_review_status"], "unreviewed");
+    assert!(response["events"][0].get("solar_review_status").is_none());
     let phases = reader
         .between(
             january1(5000),
@@ -240,4 +251,85 @@ fn signed_catalog_queries_keep_anchors_from_ancient_padding() {
     let bytes = serde_json::to_vec(&manifest).unwrap();
     std::fs::write(path, &bytes).unwrap();
     assert!(TtEventDataset::open(dir.path(), &sha(&bytes), true).is_err());
+}
+
+#[test]
+fn navigation_skips_equal_starts_and_preserves_file_order_for_ties() {
+    let dir = tempfile::tempdir().unwrap();
+    let hash = fixture(dir.path(), 2);
+    let reader = TtEventDataset::open(dir.path(), &hash, true).unwrap();
+    let a = january1(0);
+    let b = january1(1);
+    let end = january1(2);
+    let rows = reader.between(a, end, None, None).unwrap();
+    let tie = rows[2].start_jd_tt;
+    assert_eq!(tie, rows[3].start_jd_tt);
+    for row in &rows {
+        let t = row.start_jd_tt;
+        let next = reader.next(t, None, None).unwrap();
+        let previous = reader.previous(t, None, None).unwrap();
+        assert_eq!(json!(next), json!(rows.iter().find(|r| r.start_jd_tt > t)));
+        assert_eq!(
+            json!(previous),
+            json!(rows.iter().rev().find(|r| r.start_jd_tt < t))
+        );
+    }
+    assert_eq!(
+        json!(reader
+            .next(a, Some("Mercury"), Some(TtEventFamily::SynodPhase))
+            .unwrap()),
+        json!(rows[3])
+    );
+    assert_eq!(
+        json!(reader
+            .previous(b, Some("Mercury"), Some(TtEventFamily::Station))
+            .unwrap()),
+        json!(rows[2])
+    );
+    let result: Value =
+        serde_json::from_str(&reader.previous_json(end, None, Some("station")).unwrap()).unwrap();
+    assert_eq!(result["manifest_sha256"], hash);
+    assert_eq!(result["events"], json!([rows[2]]));
+    assert_eq!(result["time_scale"], "TT");
+    assert_eq!(result["accuracy_verified"], false);
+    let result: Value =
+        serde_json::from_str(&reader.next_json(tie, Some("Mercury"), None).unwrap()).unwrap();
+    assert_eq!(result["events"], json!([]));
+    assert!(reader.previous_json(end, None, Some("other")).is_err());
+    assert!(reader.next(end, Some("Chiron"), None).is_err());
+    for bad in [f64::NAN, f64::NEG_INFINITY, a - 1.0, end + 1.0] {
+        assert!(reader.next(bad, None, None).is_err());
+        assert!(reader.previous(bad, None, None).is_err());
+    }
+}
+
+#[test]
+fn navigation_stops_at_the_first_matching_shard_but_never_skips_corruption() {
+    let dir = tempfile::tempdir().unwrap();
+    let hash = fixture(dir.path(), 2);
+    let reader = TtEventDataset::open(dir.path(), &hash, true).unwrap();
+    let a = january1(0);
+    let b = january1(1);
+    let end = january1(2);
+    std::fs::write(dir.path().join("0001.json.gz"), b"modified").unwrap();
+    assert!(reader.next(a, Some("Mercury"), None).unwrap().is_some());
+    assert!(reader.previous(b, None, None).unwrap().is_some());
+    assert!(reader.next(b, None, None).unwrap_err().contains("SHA-256"));
+    assert!(reader
+        .previous(end, Some("Mercury"), None)
+        .unwrap_err()
+        .contains("SHA-256"));
+    // The TE01 schema has no speed peaks, and only the Moon has lunar phases.
+    // Explicit range reads still authenticate all years touched by the interval.
+    assert!(reader
+        .between(a, end, None, Some(TtEventFamily::SpeedPeak))
+        .is_err());
+    assert!(reader
+        .next(a, None, Some(TtEventFamily::SpeedPeak))
+        .unwrap()
+        .is_none());
+    assert!(reader
+        .previous(end, Some("Mars"), Some(TtEventFamily::LunarPhase))
+        .unwrap()
+        .is_none());
 }

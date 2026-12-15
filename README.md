@@ -1,19 +1,26 @@
 # VirgoStars Event Ephemeris
 
-The **1.1 release line** provides the offline TT catalog for astronomical years
-−5000–5000. The Windows x64 wheel and npm package provide the aspect and
-event catalogs. Python installs the two dataset distributions automatically.
-The Python import remains virgostars_events. See the
-[Python package description](PYPI_README.md), [Node usage](bindings/event-node/README.md)
-and [dataset license](LICENSE-DATA.md). Follow the
-[release review](docs/TT_RELEASE_1.1.0.md) for the numerical
-scope and coverage flags.
+**[Release 1.2.0](docs/RELEASE_1.2.0.md)** adds previous and next
+event searches to the offline TT readers for Rust, Python and Node.js.
+It flags three speed peaks that exceeded JPL Horizons comparison limits.
+[Guida in italiano](docs/README.it.md).
 
-**Scientific status:** the catalog is not certified for accuracy or complete
-coverage and requires an explicit `allow_unreviewed` opt-in. Three sampled
-speed peaks near the solar disk do not meet the JPL Horizons comparison
-limits; peak times and speeds in this geometry need further review. Chiron is
-outside this catalog. See the [release review](docs/TT_RELEASE_1.1.0.md).
+The same [1.1.0 data](docs/TT_RELEASE_1.1.0.md) cover astronomical years
+−5000 through 5000 and contain 20,025,615 aspects and 6,473,823 other
+events. The Windows x64 Python wheel depends on the two exact data
+distributions. The Node package includes the annual files.
+[Python installation and examples](PYPI_README.md) ·
+[Node usage](bindings/event-node/README.md) ·
+[Data attribution](LICENSE-DATA.md)
+
+The catalog requires explicit consent to unreviewed data. Accuracy and
+complete coverage remain uncertified. The [solar flags](docs/TT_SOLAR_REVIEW.md)
+identify known discrepancies without changing any bracket. Chiron and
+eclipse contacts are outside this catalog.
+
+The [Rust generator](docs/GENERATOR_CANDIDATES.md), [source audits](sql/audit/README.md),
+[private export tool](docs/SOURCE_EXPORT.md) and [candidate VSEPH format](docs/VSEPH_FORMAT.md)
+are for development. They do not run during queries.
 
 The prior Python 0.1.0 release provided the VSEPH-P0 archive reader.
 Both interfaces use the shared Rust reader. The Python dependency notices
@@ -37,7 +44,7 @@ and all Cargo dependencies already cached, prepare a new artifact with
 The tool verifies the original lockfile and notices, rejects unsafe archive
 members and bundled event data, and permits only removal of unused locked
 dependencies. A Windows wheel built offline from the prepared source passed the
-51-test isolated native gate. This does not publish either artifact.
+isolated native gate. This does not publish either artifact.
 
 The [astronomical algorithm inventory](docs/ASTRONOMICAL_EVENT_ALGORITHMS.md)
 tracks ingress, station, lunar phase and speed-extremum work. The separate
@@ -81,7 +88,11 @@ The [experimental legacy aspect reader](docs/LEGACY_ASPECT_READER_2026-11-29.md)
 
 **Reference executable reproducibility:** optional `--reference-provider-sha256` checks an independently trusted SHA-256 of the **exact reference executable file before launch**. Windows `tools/compute-missing-intervals.ps1` exposes `-ReferenceProviderSha256` and adds a digest prefix to staging filenames. This pins only the file bytes, **not** libraries/kernels/astronomical correctness or scientific independence. See [executable pinning](docs/REGENERATION_PIPELINE.md#optional-sha-256-pin-of-the-reference-executable).
 
-**Independent, free/open-source, offline-first event ephemerides for astrology.**
+## Historical project notes
+
+The dated entries below describe earlier branches and test environments.
+Use the [current release notes](docs/RELEASE_1.2.0.md) for supported features
+and validation results.
 
 **New maintainer priority (2026-11-17): Rust-first native MVP for VirgoStars Desktop and VirgoStars Mobile App.** The draft [`virgostars-event-ephemeris` consumer crate](docs/RUST_CONSUMER_MVP.md) wraps the existing experimental P0 reader for both applications; the separate [regeneration pipeline](docs/REGENERATION_PIPELINE.md) adds provider-neutral motion/ingress candidate detectors and a runnable Rust staging command with an external ephemeris process protocol. **Both crates compiled and their Rust tests passed on Linux/Rust 1.90; no package/dataset release, Windows/Android build or app integration is claimed.** Python/WASM are later optional distribution layers, not prerequisites for the Rust MVP. This replaces the historical Python-first product priority described below.
 

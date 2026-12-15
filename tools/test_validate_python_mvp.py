@@ -163,8 +163,8 @@ class NativeMvpGatePreflightTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             archive = Path(temp) / "events.p0"
             archive.write_bytes(b"fixture")
-            with patch.dict(sys.modules, fake_native_modules()), patch.dict(
-                validator.os.environ, {}, clear=False
+            with patch.dict(sys.modules, fake_native_modules()), patch.object(
+                validator.os, "environ", validator.os.environ.copy()
             ), patch.object(validator, "run_tests", return_value=True) as runner:
                 self.assertEqual(
                     validator.main(["--archive", str(archive), "--sha256", "a" * 64]),

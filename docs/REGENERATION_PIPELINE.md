@@ -1,6 +1,10 @@
 # Rebuilding missing event intervals — source inventory and migration contract
 
-**Additional requested event algorithms (2026-11-17):** [exact planetary conjunctions, sextiles, squares, trines, and local maxima of longitudinal speed](ASTRONOMICAL_EVENT_ALGORITHMS.md) are **not implemented in the Rust generator**. The legacy `calcolo-aspetti-per-db.js` is a candidate reference only. `station_candidates` already brackets a stop/reversal and the following direction as one event, while `ingress_candidates` already brackets sign ingress/re-entry. See [ROADMAP G3A–G3D](ROADMAP.md) for explicit work items; do not mistake speed sampling for detection of its extrema.
+As of 1.2.0 the [Rust candidate generator](GENERATOR_CANDIDATES.md)
+also searches exact aspects, configurable orb entry and exit, longitude
+speed peaks and ecliptic latitude events. The sparse-span CLI below
+continues to cover its documented subset. None of the candidate tools
+modifies a distributed dataset.
 
 **Where are the exact missing dates?** [Coverage and gaps status](COVERAGE_STATUS.md) lists publicly documented source anomalies and the still-unknown ranges. After generating read-only `--mode plan` staging JSON, run `python3 tools/report_missing_intervals.py --format markdown STAGING.json` (or pass multiple same-P0/family/body/threshold files) to print **UTC inclusive start / exclusive end dates, source anchors, flagged ranges, and unscanned gaps between submitted windows**. A no-flags report is **not** a completeness certificate. Contributors should follow [contributing additional time ranges](CONTRIBUTING_EVENT_RANGES.md).
 

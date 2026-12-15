@@ -53,6 +53,22 @@ class TtEventDataset:
             raise ValueError("expected numerical JD TT bounds")
         return _decode_tt(self._reader().between_tt_jd(start, end, body, family), self._digest)
 
+    def next_tt_jd(
+        self, at: float, *, body: str | None = None, family: str | None = None,
+    ) -> dict[str, Any]:
+        """Return the first bracket starting strictly after at, or an empty events list."""
+        if type(at) not in (int, float):
+            raise ValueError("expected a numerical JD TT instant")
+        return _decode_tt(self._reader().next_tt_jd(at, body, family), self._digest)
+
+    def previous_tt_jd(
+        self, at: float, *, body: str | None = None, family: str | None = None,
+    ) -> dict[str, Any]:
+        """Return the last bracket starting strictly before at, or an empty events list."""
+        if type(at) not in (int, float):
+            raise ValueError("expected a numerical JD TT instant")
+        return _decode_tt(self._reader().previous_tt_jd(at, body, family), self._digest)
+
     def open_aspects(self, directory: str | os.PathLike[str] | None = None) -> TtAspectDataset:
         """Open the aspect manifest pinned by this event catalog."""
         return TtAspectDataset.open(

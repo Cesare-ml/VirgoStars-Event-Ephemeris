@@ -47,7 +47,7 @@ def read_year(directory, part, format_name=FORMAT, *, first_year=0):
     return source, data["rows"]
 
 
-def project(year, row):
+def project(year, row, reviewed=()):
     start, width, body, family, code = row[:5]
     origin = JD_YEAR_ZERO + year_tick(year) / TICKS
     data = {"body": BODIES[body], "family": FAMILIES[family], "start_jd_tt": origin + start / TICKS,
@@ -69,7 +69,10 @@ def project(year, row):
                     end_jd_tt=JD_YEAR_ZERO + (tick + width) / TICKS,
                     cycle_start_jd_tt=JD_YEAR_ZERO + row[5] / TICKS)
     if family == SPEED_PEAK:
-        data.update(direction=("direct", "retrograde")[code], speed_degrees_per_day=row[5] / SPEED_SCALE)
+        midpoint = (data["start_jd_tt"] + data["end_jd_tt"]) / 2
+        failed = (data["body"], midpoint) in reviewed
+        data.update(direction=("direct", "retrograde")[code], speed_degrees_per_day=row[5] / SPEED_SCALE,
+                    solar_review_status="horizons_outside_limits" if failed else "unreviewed")
     if family == APSIS:
         data.update(series_start_jd_tt=JD_YEAR_ZERO + row[5] / TICKS, series_index=row[6], series_size=row[7])
     return data
@@ -80,6 +83,14 @@ def stage(directory, expected_sha, aspects_sha, stage_to, report):
     stage_to.mkdir()
     (stage_to / "manifest.json").write_bytes(raw)
     first, last = manifest["start_year"], manifest["end_year"]
+    # Independently match the published Horizons samples by Julian midpoint.
+    # The reader uses integer on-disk fields instead.
+    review = parsed((Path(__file__).resolve().parents[1] / "docs" / "evidence" /
+                     "tt-release-solar-horizons-1.1.0.json").read_bytes())
+    reviewed = {(sample["body"], sample["midpoint_jd_tt"]) for sample in review["samples"]
+                if not sample["within_limits"] and sample["family"] == "speed_peak"
+                and review["event_manifest_sha256"] == expected_sha}
+    found = set()
     examples = {}
     families = FAMILIES if manifest["format"] == EXTENDED_FORMAT else FAMILIES[:5]
     counts = Counter(dict.fromkeys(families, 0))
@@ -90,11 +101,19 @@ def stage(directory, expected_sha, aspects_sha, stage_to, report):
         (stage_to / shard_name(year)).write_bytes(source)
         counts.update(FAMILIES[row[3]] for row in rows)
         for row in rows:
+            if reviewed and row[3] == SPEED_PEAK:
+                peak = project(year, row, reviewed)
+                if peak["solar_review_status"] == "horizons_outside_limits":
+                    key = (peak["body"], (peak["start_jd_tt"] + peak["end_jd_tt"]) / 2)
+                    found.add(key)
+                    examples[key] = peak
             if year in query_years:
                 code = row[4] if row[3] in (SPEED_PEAK, LATITUDE_SYNOD) else 0
-                examples.setdefault((year, row[3], code), project(year, row))
+                examples.setdefault((year, row[3], code), project(year, row, reviewed))
             if row[3] == APSIS and row[6] > 1:
                 examples.setdefault(("intermediate", row[2]), project(year, row))
+    if found != reviewed:
+        raise ValueError("published solar comparison refers to missing speed peaks")
     cases = [{"start": row["start_jd_tt"], "end": row["start_jd_tt"] + 1 / TICKS, "event": row}
              for row in examples.values()]
     write_json(report, {
@@ -127,6 +146,13 @@ def verify_wheel(audit):
                 sample["start"], sample["end"], body=event["body"], family=event["family"])
             if event not in query["events"]:
                 raise ValueError("installed wheel lost a filtered TT event candidate")
+            filters = {"body": event["body"], "family": event["family"]}
+            before = sample["start"] - 1 / TICKS
+            if before >= JD_YEAR_ZERO + year_tick(audit["start_year"]) / TICKS:
+                if catalog_reader.next_tt_jd(before, **filters)["events"] != [event]:
+                    raise ValueError("next event differs from audited row")
+            if catalog_reader.previous_tt_jd(sample["end"], **filters)["events"] != [event]:
+                raise ValueError("previous event differs from audited row")
         with catalog_reader.open_aspects() as reader:
             if reader.verify_all()["manifest_sha256"] != audit["aspects_sha256"]:
                 raise ValueError("installed wheel did not open the linked aspect dataset")

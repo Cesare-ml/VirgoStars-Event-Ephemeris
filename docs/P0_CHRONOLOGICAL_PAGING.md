@@ -1,6 +1,6 @@
 # Chronological event pages — experimental P0
 
-**Status:** draft [PR #5](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/pull/5), **NOT RUN with Rust/Cargo** after this increment. The compressed scientific dataset is staged separately in [PR #6](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/pull/6). This is NOT the final VSEPH v1 format.
+**2026-12-15 status.** Both chronological readers passed the Windows synthetic suites and the full 380,844-record comparison below. The experimental P0 snapshot is staged separately in [PR #6](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/pull/6). The result applies to that snapshot and the P0 paging contract only.
 
 ## APIs and semantics
 
@@ -48,23 +48,45 @@ fn example(path: &std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
 
 ## Test contract and validation status
 
-Run locally on Windows after safely updating the draft branch and preserving uncommitted local changes:
+Run the local Rust gates on Windows.
 
 ```powershell
-cargo fmt --all
+cargo fmt --all --check
 py -3 tools/validate_rust.py
 ```
 
-Targeted new suites:
+The two synthetic suites run without an external archive.
 ```powershell
-cargo test -p virgostars-events-core --test chronological_public_api
-cargo test -p virgostars-events-p0 --test chronological_p0
+cargo test --locked -p virgostars-events-core --test chronological_public_api
+cargo test --locked -p virgostars-events-p0 --test chronological_p0
 ```
 
 - **7 in-memory integration tests**: tie ordering, stable cursor paging, historical and half-open boundaries, invalid limits, invalid/changed-interval or foreign-index cursor, legal same-data clone, sparse-gapped data.
 - **8 P0 file-backed integration tests**: sorted exact IDs for the independent synthetic golden file, page sizes 1/2/3/5/7/8, in-memory parity, boundaries/gaps, invalid limits/cursors including a reopened identical file, correct final-page detection, and two separate compressed blocks with an interleaved motion event.
-- **Results:** the maintainer reported all four Cargo gates passed on the *previous* Rust revision. The 15 new tests and file-backed chronological code are **NOT YET COMPILED OR EXECUTED** by the agent; static review cannot substitute for Cargo. P0.7 stays in progress until a successful rerun on this revision.
+- **Local results on Windows** — 7/7 in-memory and 8/8 file-backed synthetic tests passed on 2026-12-15.
 
-Next: validate the combined draft PR checkout against the real 380,844-event archive; benchmark query memory/I/O; add filters and persistent cursors only after VSEPH v1 API stabilization. Dataset license, release authorization and review of missing lunar intervals are separate.
+## Full snapshot comparison
+
+The [opt-in integration test](../crates/events-p0/tests/chronological_owner_parity.rs)
+requires a local immutable copy of the authorized 2026-11-10 snapshot.
+Set the environment variable to its absolute path.
+
+```powershell
+$env:VSEPH_P0_PATH = (Resolve-Path 'datasets/2026-11-10/_assembled/virgostars-events-20261110.vseph-p0').Path
+cargo test --locked -p virgostars-events-p0 --test chronological_owner_parity -- --ignored --nocapture
+```
+
+The test checks the [pinned SHA-256](CSV_P0_FIELD_PARITY.md) before and after
+the comparison and runs `verify_all()` over all 761 blocks. It reads the
+series names from the authenticated header, collects each series with
+`between` and independently sorts all rows by timestamp, explicit family
+rank and body name. Only this test builds a complete reference vector.
+
+On Windows, all **380,844 records matched across 107 pages per reader**
+with page limits alternating between 1, 513, 4,093 and 10,000. The comparison
+checks every event field in both readers, each file-backed source ID, cursor
+continuation and termination. Both paths use the same P0 decoder. The test
+isolates paging and ordering errors and leaves independent CSV verification,
+astronomical coverage and data distribution rights as separate questions.
 
 **Powered by VirgoStars — https://www.virgostars.it/** (source code CPAL-1.0; dataset reuse license separately pending).

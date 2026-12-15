@@ -60,6 +60,19 @@ if (conjunction.family === 'apsis_conjunction') {
   const size: number = conjunction.series_size; void size;
 }
 const linkedAspects: TtAspectDataset = catalog.openAspects();
+const previous = linkedAspects.previousTtJd(2460310.5, { bodyA: 'Sun', bodyB: 'Mars' });
+const future = catalog.nextTtJd(2460310.5, { family: 'speed_peak' });
+for (const event of future.events) {
+  if (event.family === 'speed_peak') {
+    const status: 'horizons_outside_limits' | 'unreviewed' = event.solar_review_status;
+    void status;
+  }
+}
+void previous;
+// @ts-expect-error a directed pair requires both bodies.
+linkedAspects.nextTtJd(2460310.5, { bodyA: 'Sun' });
+// @ts-expect-error unknown family
+catalog.previousTtJd(2460310.5, { family: 'unknown' });
 linkedAspects.close();
 // @ts-expect-error the filter accepts an event family.
 catalog.betweenTtJd(2460310.5, 2460676.5, { family: 'conjunction' });

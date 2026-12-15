@@ -7,6 +7,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
 from types import SimpleNamespace
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -118,7 +119,18 @@ class PythonSourceGateTests(unittest.TestCase):
                 with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
                     self.assertTrue(gate.run_suite(f"test_source_root_{number}.py", 1, directory))
 
+    def _isolate_source_import(self):
+        # Native integration tests may already have loaded the installed wheel.
+        # Let the source gate import this checkout and restore the cache afterwards.
+        cache = patch.dict(sys.modules)
+        cache.start()
+        self.addCleanup(cache.stop)
+        for name in tuple(sys.modules):
+            if name == "virgostars_events" or name.startswith("virgostars_events."):
+                del sys.modules[name]
+
     def test_local_source_import_and_all_suites_are_required(self):
+        self._isolate_source_import()
         with patch.object(gate, "run_suite", return_value=True) as runner, redirect_stdout(StringIO()) as output:
             self.assertEqual(gate.main(), 0)
         self.assertEqual(runner.call_count, 3)
@@ -126,6 +138,7 @@ class PythonSourceGateTests(unittest.TestCase):
         self.assertIn("NOT validated", output.getvalue())
 
     def test_first_failing_suite_stops_the_source_gate(self):
+        self._isolate_source_import()
         with patch.object(gate, "run_suite", side_effect=[True, False]) as runner, redirect_stdout(StringIO()):
             self.assertEqual(gate.main(), 1)
         self.assertEqual(runner.call_count, 2)

@@ -27,6 +27,10 @@ try {
   for (const { start, end, event } of queries) {
     const data = reader.betweenTtJd(start, end, { body: event.body, family: event.family });
     assert.deepEqual(data.events[0], event);
+    const filter = { body: event.body, family: event.family };
+    assert.deepEqual(reader.previousTtJd(end, filter).events, [event]);
+    assert(!reader.previousTtJd(start, filter).events.some(row => row.start_jd_tt >= start));
+    assert(!reader.nextTtJd(start, filter).events.some(row => row.start_jd_tt <= start));
   }
   const aspects = reader.openAspects();
   try {

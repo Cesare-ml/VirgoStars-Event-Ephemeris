@@ -1,6 +1,17 @@
 # Eventi astronomici richiesti: algoritmi, copertura e lavori mancanti
 
-**Inventario del 2026-11-17.** Questo documento è la lista di controllo per le funzioni che la libreria *dovrà* offrire: eventi fra pianeti, ingressi nei segni, stazioni e velocità massime. **Un algoritmo che trova candidati non equivale a dati scientificamente convalidati o a un'API disponibile nel lettore offline.** Le ephemeridi sono fornite da un `LongitudeProvider` esterno in fase di sviluppo; il lettore finale consulta solo dati precalcolati e revisionati.
+## Stato al 15 dicembre 2026
+
+Il [generatore Rust](GENERATOR_CANDIDATES.md) include ricerche di aspetti
+esatti, ingresso e uscita dalle orbite di tolleranza, picchi longitudinali,
+attraversamenti e inversioni in latitudine. I risultati sono candidati
+da verificare. Il [catalogo TT](TT_EVENT_MVP.md) distribuito conserva i
+dati della 1.1.0. La [release 1.2.0](RELEASE_1.2.0.md) aggiunge la
+navigazione fra eventi e le segnalazioni per i picchi solari.
+
+## Inventario storico del 17 novembre 2026
+
+Questo documento è la lista di controllo per le funzioni che la libreria *dovrà* offrire: eventi fra pianeti, ingressi nei segni, stazioni e velocità massime. **Un algoritmo che trova candidati non equivale a dati scientificamente convalidati o a un'API disponibile nel lettore offline.** Le ephemeridi sono fornite da un `LongitudeProvider` esterno in fase di sviluppo; il lettore finale consulta solo dati precalcolati e revisionati.
 
 ## Stato verificato nel codice
 

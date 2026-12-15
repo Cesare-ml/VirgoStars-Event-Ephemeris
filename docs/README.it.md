@@ -1,27 +1,45 @@
-# VirgoStars Event Ephemeris — panoramica italiana
+# VirgoStars Event Ephemeris 1.2.0
 
-**Stato: soltanto documentazione e progettazione.** Il repository è autonomo dagli altri progetti VirgoStars, e la libreria finale potrà leggere file binari con eventi precalcolati senza PostgreSQL, connessione Internet o motore astronomico.
+La libreria legge offline 20.025.615 aspetti e 6.473.823 altri eventi
+negli anni astronomici da −5000 a 5000 inclusi. Il lettore Rust è
+condiviso da [Python](../PYPI_README.md) e [Node.js](../bindings/event-node/README.md).
+I binari precompilati sono per Windows x64. Python installa i due
+pacchetti di dati della versione 1.1.0. Il pacchetto Node li incorpora.
 
-## Tre famiglie di dati
+## Trovare una fase lunare
 
-- **`sinodi`**: 70.554 righe segnalate, inclusi cicli lunari e fasi aggiuntive dei sinodi planetari.
-- **`moto_pianeti`**: 266.516 righe segnalate, cambi di moto diretto/retrogrado e segno al momento della stazione.
-- **`ingresso_segni`**: 43.774 righe segnalate, ingressi nei segni anche durante le retrogradazioni.
+Gli istanti sono giorni giuliani in tempo terrestre (TT). La ricerca
+confronta gli inizi degli intervalli numerici e salta l'istante esatto
+passato come argomento. Una lista vuota indica che la ricerca nel catalogo
+non ha trovato corrispondenze.
 
-**380.844 righe in totale** al 10 novembre 2026 secondo i dati comunicati dal proprietario; la copertura temporale e la completezza non sono ancora state verificate su un export.
+```python
+from virgostars_events import TtEventDataset
 
-## Architettura
+with TtEventDataset.open_bundled(
+    expected_sha256="793de04728c3f9a1bb9855af326e1a5292e6fb51e0023bd0c97ac42b7fa24377",
+    allow_unreviewed=True,
+) as catalogo:
+    prima = catalogo.previous_tt_jd(2460310.5, family="lunar_phase")
+    dopo = catalogo.next_tt_jd(2460310.5, family="lunar_phase")
+    print(prima["events"], dopo["events"])
+```
 
-**Rust** gestisce formato binario, integrità, indici, ricerca e navigazione `sinodo.next()`/`previous()`. **JS/TS** via WebAssembly e **Python** via PyO3 riutilizzano il medesimo motore, senza riscrivere tre volte la logica. La libreria deve almeno sostituire le interrogazioni astronomiche delle tre tabelle attualmente fatte dal backend VirgoStars.
+Per gli aspetti si usano gli stessi metodi sull'oggetto restituito da
+`catalogo.open_aspects()`. La [guida al catalogo TT](TT_EVENT_MVP.md)
+descrive le convenzioni di ciascuna famiglia.
 
-Il file `.vseph` sarà versionato e distribuito separatamente dai pacchetti software, con metadati, checksum e registri di copertura. Le regole su orari UTC e cambi di ora legale sono obbligatorie.
+## Limiti scientifici
 
-## Autore del dataset e licenze
+L'accuratezza e la completezza del catalogo restano da certificare.
+Tre picchi di velocità vicini al Sole hanno superato le tolleranze del
+confronto con JPL Horizons. Il campo [solar_review_status](TT_SOLAR_REVIEW.md)
+li distingue dagli altri picchi, ancora da verificare. Chirone e i
+contatti delle eclissi restano esclusi.
 
-L'autore dichiara che il dataset è completamente suo e generato da algoritmi propri. Questa dichiarazione è registrata, non verificata indipendentemente. **Il dataset non è ancora pubblicato e non è ancora stata selezionata la licenza dei dati.** Il **codice** usa la stessa CPAL-1.0 di VirgoStars-Ephemeris, con attribuzione “Powered by VirgoStars” e link al progetto, secondo i termini completi della licenza.
+Lo [snapshot storico P0](MOON_GAP_AUDIT.md) è separato. I 380.844 record
+corrispondono ai CSV originali, comprese le discontinuità lunari.
+La distribuzione contiene soltanto i [cataloghi TT autorizzati](../LICENSE-DATA.md).
+Il codice usa [CPAL-1.0](../LICENSE) con attribuzione a VirgoStars.
 
-## Indicazioni per gli agenti
-
-Leggere prima `AGENTS.md`, `docs/ROADMAP.md` e le PR aperte. Eseguire cambiamenti concreti e verificabili su branch e PR draft; aggiornare test, documenti e `docs/WORK_LOG.md`; non usare GitHub Actions per automatizzare il lavoro; non fare merge, deploy o pubblicazioni senza decisione esplicita. Non inventare dati mancanti o accessi a PostgreSQL.
-
-Per i dettagli tecnici, le fonti e la lista dei prossimi lavori, usare la documentazione in inglese.
+[Novità e verifiche della release](RELEASE_1.2.0.md) · [Lavori aperti](ROADMAP.md)

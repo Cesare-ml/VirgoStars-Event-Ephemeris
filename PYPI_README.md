@@ -1,6 +1,6 @@
 # vs-event-ephemeris
 
-Offline VirgoStars event ephemeris for Python. Version 1.1.0 provides the
+Offline VirgoStars event ephemeris for Python. Version 1.2.0 provides the
 precomputed TT catalog for astronomical years −5000–5000. It contains
 20,025,615 aspects and 6,473,823 other events, including ingresses,
 stations, lunar phases, synod phases, speed peaks and lunar-apsis series.
@@ -13,12 +13,20 @@ geometry need further review. Chiron is outside this catalog. The
 [release review](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/main/docs/TT_RELEASE_1.1.0.md)
 documents the values, method and remaining limitations.
 
+Both readers support `next_tt_jd(at, **filters)` and `previous_tt_jd(at, **filters)`.
+They use the same filters and response metadata as `between_tt_jd`. The
+`events` list contains at most one bracket, strictly after or before `at` by
+start time. An empty list means no matching recorded event was found in
+that direction. Every speed peak carries `solar_review_status`. The three
+known discrepancies are marked `horizons_outside_limits`. All remaining
+peaks are `unreviewed`. The reader uses the unchanged 1.1.0 data wheels.
+
 Use the catalog with Julian Date TT bounds and the published event
 manifest digest. The Rust reader also supports caller-supplied VSEPH-P0
 archives with the recorded UTC synod API.
 
 ```console
-pip install vs-event-ephemeris==1.1.0
+pip install vs-event-ephemeris==1.2.0
 ```
 
 ```python
@@ -29,7 +37,9 @@ with TtEventDataset.open_bundled(
     allow_unreviewed=True,
 ) as catalog:
     phases = catalog.between_tt_jd(2460310.5, 2460676.5, family="lunar_phase")
+    following = catalog.next_tt_jd(2460310.5, family="lunar_phase")["events"]
     with catalog.open_aspects() as aspects:
+        prior = aspects.previous_tt_jd(2460310.5, body_a="Sun", body_b="Moon", target_degrees=0)
         conjunctions = aspects.between_tt_jd(
             2460310.5, 2460676.5, body_a="Sun", body_b="osc. Apogee", target_degrees=0
         )

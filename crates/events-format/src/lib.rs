@@ -12,14 +12,15 @@
  *
  * Attribution: Powered by VirgoStars — https://www.virgostars.it/
  */
-//! Minimal VSEPH candidate magic probe.
+//! VSEPH prefix probe and isolated candidate 1.0 parser.
 //!
-//! This crate deliberately does **not** parse a VSEPH dataset yet. The wire
-//! layout, version encoding, checksums and indexes remain draft in
-//! `docs/VSEPH_FORMAT.md` and must be frozen in issue #3 before implementation.
+//! See `docs/VSEPH_FORMAT.md` for the synthetic prototype. The separate
+//! VSEPH-P0 and TT readers keep their own wire formats.
 
 use std::error::Error;
 use std::fmt;
+
+pub mod v1;
 
 /// Five-byte file identifier proposed for future VSEPH binary files.
 pub const VSEPH_MAGIC: [u8; 5] = *b"VSEPH";
@@ -48,8 +49,7 @@ impl Error for FormatProbeError {}
 
 /// Probe the five candidate identification bytes, without claiming the file is valid.
 ///
-/// Extra bytes are intentionally permitted; complete layout checks will be
-/// added only after the first byte-level version is specified and tested.
+/// Extra bytes are intentionally permitted. Use [v1::Archive] for 1.0 checks.
 pub fn probe_magic(input: &[u8]) -> Result<(), FormatProbeError> {
     if input.len() < VSEPH_MAGIC.len() {
         return Err(FormatProbeError::TruncatedMagic {

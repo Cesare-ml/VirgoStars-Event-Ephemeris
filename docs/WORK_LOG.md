@@ -1,3 +1,42 @@
+## 2026-12-15 — [1.2.0 package release](RELEASE_1.2.0.md)
+
+Base `main` at `5fd7842`, branch `codex/event-ephemeris-release-20261215`.
+The release integrates generator code from #36 and #37 with additional
+checks. See [candidate searches](GENERATOR_CANDIDATES.md) and the
+[API changes](RELEASE_1.2.0.md). The source data and public manifest
+hashes are unchanged. No production database or application was modified.
+
+Local Windows x64 checks ran with Rust 1.99.1, Python 3.12.11 and Node 22.18.0.
+
+- `python tools/validate_rust.py --archive <P0> --sha256 <digest>` passed
+  locked metadata, fmt, Clippy, 340 workspace tests, release build and
+  independent byte checks. Two additional opt-in P0 tests passed, including
+  [paging parity](P0_CHRONOLOGICAL_PAGING.md). Six optional Rust tests
+  requiring separate research inputs were excluded.
+- `python tools/verify_csv_p0.py <csv> <P0> --sha256 <digest>` matched
+  all 380,844 records in 761 blocks. The [Moon inventory](MOON_GAP_AUDIT.md)
+  records the gaps that remain.
+- `python -m unittest discover -s tools` passed 503 tests. With the wheel
+  installed, discovery under `python/tests` passed 70 tests and skipped one
+  optional local scan. Source, P0 and wheel preflight suites passed.
+- `python tools/verify_python_wheel.py` passed with archive, digest and
+  normalized synod CSV, including 5,115 body/instant comparisons. Rebuilding
+  the prepared sdist offline in a separate Cargo target and running the
+  mandatory wheel suite also passed. Twine strict metadata checks passed.
+- `node --test test/*.test.mjs` passed 71 tests. The Node addon passed
+  locked Clippy, release build, 17 binding tests and strict TypeScript checks.
+  All three [SQL audits](../sql/audit/README.md) ran on synthetic PostgreSQL
+  fixtures via PGlite. The exporter was tested with synthetic inputs only.
+- Installed Python and npm artifacts verified all 10,001 annual shards in
+  each catalog. [Cross-language probes](../tools/verify_tt_bindings.py)
+  passed 332 cases including six expected rejections. Neither these checks
+  nor the [benchmark](COMPRESSION_BENCHMARK.md) establishes physical accuracy.
+
+The next scientific work is review of the near-solar speed model and
+independent validation of candidate generation. No Chiron or eclipse
+contacts are added to the TT data. No CI, live database or app rollout
+was used.
+
 ## 2026-12-01 — Pluto-pair TT recovery candidates
 
 Rebuilt the authenticated 4,623,698-occurrence local archive and reproduced
