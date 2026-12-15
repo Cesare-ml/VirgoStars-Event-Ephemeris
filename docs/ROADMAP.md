@@ -2,8 +2,8 @@
 
 ## Current checkpoint · 2026-12-15
 
-The [1.2.0 release](RELEASE_1.2.0.md) uses the unchanged 1.1.0 TT
-catalog. See [local acceptance results](WORK_LOG.md). Entries below
+The [1.3.0 release](RELEASE_1.3.0.md) adds a separate research supplement
+to the unchanged 1.1.0 TT catalog. See [local acceptance results](WORK_LOG.md). Entries below
 the historical heading describe earlier milestones.
 
 - [x] M0.0, P0.1 and P0.2. Windows Rust checks, fixtures, and independent
@@ -19,16 +19,19 @@ the historical heading describe earlier milestones.
 - [x] P1.5. [Compression measurements](COMPRESSION_BENCHMARK.md) compare
   fixed-width timestamps, deltas and block Zstandard.
 - [~] G3A–E. [Rust searches](GENERATOR_CANDIDATES.md) include major aspects,
-  configurable orb transitions, speed peaks and latitude. Independent
-  validation, eclipse contacts and scientific review remain open.
+  configurable orb transitions, speed peaks and latitude. Scientific review remains open.
 - [~] P2.3. Installed Python/Node parity covers the TT APIs. Wider parity
   for every historical consumer remains open.
-- [ ] Resolve the [UTC source gaps](MOON_GAP_AUDIT.md) and historical
-  redistribution terms independently from the generated TT catalog.
-- [ ] Validate an extended Chiron catalog and investigate the three
-  [solar speed discrepancies](TT_SOLAR_REVIEW.md).
-- [ ] Complete the browser/WASM reader, consumer-specific integration,
-  independent provider review and stable format approval.
+- [x] [Modelled TT recovery](MOON_RECOVERY.md) of 25 missing cycles and
+  the incomplete Moon sign stream, checks on all 465,316 brackets.
+- [x] [Chiron](CHIRON.md) 1900–2099 and [global eclipses](ECLIPSES.md)
+  −5000–5000 with contacts and per-row comparison flags.
+- [x] [WebAssembly](WASM.md) worker, independent data ZIP and cross-reader parity.
+- [ ] Resolve the [model discrepancies](evidence/tt-review-1.3.0.json),
+  one cadence-sensitive Chiron phase and the three [solar speed discrepancies](TT_SOLAR_REVIEW.md).
+- [ ] Independent scientific review, approval of any wider coverage,
+  historical UTC source provenance and redistribution terms, consumer-specific
+  integration and stable format approval.
 
 ## Historical checkpoints and detailed acceptance criteria
 

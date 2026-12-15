@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: CPAL-1.0
 // Powered by VirgoStars — https://www.virgostars.it/
-import { VirgoStarsEvents, LegacyAspectArchive, LegacyAspectCollection, CompactAspectArchive, TtCandidateReport, Chiron675Report, TtAspectDataset, TtEventDataset,
+import { TtSupplement, VirgoStarsEvents, LegacyAspectArchive, LegacyAspectCollection, CompactAspectArchive, TtCandidateReport, Chiron675Report, TtAspectDataset, TtEventDataset,
   type SynodSnapshot, type TtOuterPair, type LegacyAspectResult, type LegacyAspectCollectionResult } from '../index';
+const extension = new TtSupplement(new Uint8Array(), {allowUnreviewed:true});
+const match = extension.query({family:'solar_eclipse', next:2460400}).events[0];
+if (match.family === 'solar_eclipse') console.log(match.contacts_jd_tt.partial_begin);
+extension.close();
 const reader = new VirgoStarsEvents('events.p0', '0'.repeat(64));
 const result: SynodSnapshot = reader.getSynodsAtMicros(0n);
 const id: string | null = result.synods.Moon.source_id;

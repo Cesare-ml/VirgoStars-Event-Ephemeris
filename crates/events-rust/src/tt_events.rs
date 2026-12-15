@@ -377,10 +377,7 @@ impl TtEventDataset {
         if !allow_unreviewed {
             return Err("explicit consent to unreviewed candidate data is required".into());
         }
-        let directory = path
-            .as_ref()
-            .canonicalize()
-            .map_err(|error| error.to_string())?;
+        let directory = crate::tt_aspects::catalog_directory(path.as_ref())?;
         let bytes = read_pinned(
             &directory.join("manifest.json"),
             expected_sha256,
@@ -417,6 +414,11 @@ impl TtEventDataset {
             sha256: expected_sha256.into(),
             manifest,
         })
+    }
+
+    /// SHA-256 of the authenticated annual event manifest.
+    pub fn manifest_sha256(&self) -> &str {
+        &self.sha256
     }
 
     pub fn aspects_sha256(&self) -> &str {

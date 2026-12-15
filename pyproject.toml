@@ -5,7 +5,7 @@ build-backend = "maturin"
 
 [project]
 name = "vs-event-ephemeris"
-version = "1.2.0"
+version = "1.3.0"
 description = "Offline precomputed VirgoStars event ephemeris and TT catalog reader"
 readme = "PYPI_README.md"
 requires-python = ">=3.10"

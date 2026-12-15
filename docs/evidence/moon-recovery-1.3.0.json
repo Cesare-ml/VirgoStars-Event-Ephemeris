@@ -1,0 +1,59 @@
+{
+  "synods": [
+    {
+      "year": 1919,
+      "recovery_max_seconds": 33.12699794769287,
+      "recovered_cycles": 13,
+      "recovered_phases": 52,
+      "usno_count": 50,
+      "usno_sha256": "036d8328eb5537aee5f1b84cbfbf453c7f2fe045241d6c55a1f9fc95d613b952",
+      "max_seconds": 33.12699794769287,
+      "usno_1920_sha256": "6f238fdec00d8d9d950a5a7b24248a213c16ba5c0c5ebb038a3c6e4e267c096b"
+    },
+    {
+      "year": 2018,
+      "recovery_max_seconds": 33.255985379219055,
+      "recovered_cycles": 12,
+      "recovered_phases": 48,
+      "usno_count": 50,
+      "usno_sha256": "e798ab36778c0a2fcf9aeb1c86ff7e8ae25e2d62cd9e0295c69f2ffcdb280a17",
+      "max_seconds": 33.255985379219055
+    }
+  ],
+  "ingresses": {
+    "total": 465216,
+    "aries_counterparts": 2181,
+    "missing_sign_transitions": 463035,
+    "min_interval_days": 1.952629050705582,
+    "max_interval_days": 2.5474548609927297
+  },
+  "format": "VSE-MR01",
+  "time_scale": "TT",
+  "reference": {
+    "count": [
+      465216,
+      100
+    ],
+    "max_arcsec": [
+      0.2116347181981837,
+      0.18817488157765183
+    ],
+    "outside_limits": [
+      0,
+      0
+    ]
+  },
+  "kernel_sha256": "476096486def4e41bfceb29aa27f50784da0bce318902bcf7b88caad058cd4da",
+  "tt_manifest_sha256": "793de04728c3f9a1bb9855af326e1a5292e6fb51e0023bd0c97ac42b7fa24377",
+  "source_p0_sha256": "c7746927f9132aea8fc338524d4bc6927010229e1589ff6f1bff5e4f8f6d8c2e",
+  "coverage_certified": false,
+  "accuracy_verified": false,
+  "safe_to_import": false,
+  "reference_order": [
+    "ingress",
+    "lunar_phase"
+  ],
+  "max_allowed_arcsec": 1.0,
+  "crossing_margin_seconds": 120,
+  "usno_max_allowed_seconds": 60
+}

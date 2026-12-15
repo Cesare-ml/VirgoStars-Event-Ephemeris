@@ -1,3 +1,29 @@
+## 2026-12-15 — [1.3.0 release](RELEASE_1.3.0.md)
+
+Base `58d0934`, branch `codex/tt-chiron-eclipses-wasm-20261215`.
+The original P0 and 1.1.0 event and aspect files remain byte-identical.
+The new [research supplement](evidence/tt-supplement-1.3.0.json) is a
+separate opt-in gzip. No database or application activation.
+
+Local Windows x64 checks with Rust 1.99.1, Python 3.12.11, Node 22.18.0
+and Chromium 140 included the following.
+
+- Locked Rust validation, fmt, Clippy, release build and 342 tests.
+  Two additional opt-in P0 tests passed, including every cursor position.
+  Six optional Rust tests require distinct research inputs. The CSV and
+  byte audits covered 380,844 historical records across 761 blocks.
+- 508 Python tooling tests, 70 installed tests with one optional local
+  scan skipped, wheel gate with 5,115 body/instant comparisons and a
+  separate offline sdist rebuild. Twine strict metadata checks passed.
+- 71 Node tests, 17 native binding tests, 7 Chiron tests, 5 eclipse tests
+  included in the tooling suite, TypeScript, addon Clippy and PGlite checks.
+- Full installed Python, Node and WASM base audits, 332 Python/Node probes,
+  7 WASM checks, browser worker smoke test and extraction of the ZIP and TAR.
+  Supplement parity checked all 84,751 generated rows on three bindings.
+- [Scientific checks](evidence/tt-review-1.3.0.json) include full Moon
+  recovery validation, USNO, Swiss and NASA comparisons. The certification
+  gate returned the expected exit code 2. External approval remains open.
+
 ## 2026-12-15 — [1.2.0 package release](RELEASE_1.2.0.md)
 
 Base `main` at `5fd7842`, branch `codex/event-ephemeris-release-20261215`.

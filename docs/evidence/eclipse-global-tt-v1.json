@@ -1,0 +1,212 @@
+{
+  "profile": "global_eclipse_tt_v1",
+  "time_scale": "TT",
+  "accuracy_verified": false,
+  "coverage_certified": false,
+  "safe_to_import": false,
+  "kernel_sha256": "476096486def4e41bfceb29aa27f50784da0bce318902bcf7b88caad058cd4da",
+  "ephemeris_core_git_tree": "d53067d7cdbf441e7f06b556c8d9c00e3498c487",
+  "jsonl_sha256": "76d3ac04300f74aa850b5cda8621a941186b553a0a63fd099bef249f5ba68d43",
+  "limits": {
+    "maximum_seconds": 30,
+    "contact_seconds": 180,
+    "identical_kind_centrality_and_contacts": true
+  },
+  "reverse_rescan": {
+    "lunar_eclipse": {
+      "records": 24085,
+      "kinds": {
+        "partial": 8363,
+        "penumbral": 8716,
+        "total": 7006
+      },
+      "reference_records": 24085,
+      "matched": 24085,
+      "within_limits": 24085,
+      "unmatched_candidates": 0,
+      "unmatched_reference": 0,
+      "unmatched_candidate_jd_tt_extent": null,
+      "matched_failures_by_test": {},
+      "maximum_difference_seconds": {
+        "count": 24085,
+        "median": 0.001992,
+        "p95": 0.014725,
+        "maximum": 0.052886
+      },
+      "common_contact_difference_seconds": {
+        "count": 92920,
+        "median": 1e-05,
+        "p95": 5.8e-05,
+        "maximum": 8e-05
+      }
+    },
+    "solar_eclipse": {
+      "records": 23752,
+      "kinds": {
+        "annular": 7834,
+        "hybrid": 1091,
+        "partial": 8389,
+        "total": 6438
+      },
+      "reference_records": 23752,
+      "matched": 23752,
+      "within_limits": 23752,
+      "unmatched_candidates": 0,
+      "unmatched_reference": 0,
+      "unmatched_candidate_jd_tt_extent": null,
+      "matched_failures_by_test": {},
+      "maximum_difference_seconds": {
+        "count": 23752,
+        "median": 0.001971,
+        "p95": 0.014202,
+        "maximum": 0.041017
+      },
+      "common_contact_difference_seconds": {
+        "count": 108620,
+        "median": 0.0,
+        "p95": 4e-05,
+        "maximum": 6.3e-05
+      }
+    }
+  },
+  "swiss": {
+    "version": "2.09.03",
+    "addon_sha256": "1e7af2ee626ed1e6aa2db77b6d1ee0a991beb06e6e51a14431c302084bdc4698",
+    "wrapper_sha256": "4ce82911ad64fb909a4dcc2210ee4176de26569e2b54885234faaf992ed7ff48"
+  },
+  "swiss_comparison": {
+    "lunar_eclipse": {
+      "records": 24085,
+      "kinds": {
+        "partial": 8363,
+        "penumbral": 8716,
+        "total": 7006
+      },
+      "reference_records": 24013,
+      "matched": 24011,
+      "within_limits": 23989,
+      "unmatched_candidates": 74,
+      "unmatched_reference": 2,
+      "unmatched_candidate_jd_tt_extent": [
+        2001488.7907446849,
+        2081723.8837853705
+      ],
+      "matched_failures_by_test": {
+        "contacts": 10,
+        "kind": 10,
+        "maximum_over_30_seconds": 19
+      },
+      "maximum_difference_seconds": {
+        "count": 24011,
+        "median": 0.653748,
+        "p95": 3.03217,
+        "maximum": 8166.741159
+      },
+      "common_contact_difference_seconds": {
+        "count": 92476,
+        "median": 0.982967,
+        "p95": 3.268319,
+        "maximum": 102.127026
+      }
+    },
+    "solar_eclipse": {
+      "records": 23752,
+      "kinds": {
+        "annular": 7834,
+        "hybrid": 1091,
+        "partial": 8389,
+        "total": 6438
+      },
+      "reference_records": 23752,
+      "matched": 23752,
+      "within_limits": 23645,
+      "unmatched_candidates": 0,
+      "unmatched_reference": 0,
+      "unmatched_candidate_jd_tt_extent": null,
+      "matched_failures_by_test": {
+        "central": 9,
+        "contact_over_180_seconds": 61,
+        "contacts": 40,
+        "kind": 9
+      },
+      "maximum_difference_seconds": {
+        "count": 23752,
+        "median": 0.953123,
+        "p95": 7.439559,
+        "maximum": 10.515473
+      },
+      "common_contact_difference_seconds": {
+        "count": 108540,
+        "median": 4.559782,
+        "p95": 32.056153,
+        "maximum": 475.739323
+      }
+    }
+  },
+  "unmatched_lunar_replay": {
+    "local_only": 74,
+    "direct_positions_same_kind": 74,
+    "absent_in_both_search_directions": 74,
+    "reference_only": [
+      {
+        "start_jd_tt": 836654.9932869631,
+        "kind": "none",
+        "penumbral_margin_km": -0.5363586716230202,
+        "matches": [
+          true,
+          true
+        ]
+      },
+      {
+        "start_jd_tt": 3266284.5878996775,
+        "kind": "none",
+        "penumbral_margin_km": -0.40827905936384923,
+        "matches": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "nasa": {
+    "lunar_eclipse": {
+      "source": "https://eclipse.gsfc.nasa.gov/LEcat5/LEcatalog.html",
+      "pages_digest": "624b99074ca509e6807cb8fea3cb0ea2a511e43129a6aa75cdd999c9f058ef02",
+      "local_records": 12069,
+      "nasa_records": 12064,
+      "matched": 12064,
+      "kind_differences": 5,
+      "maxima_seconds": {
+        "count": 12064,
+        "median": 12.390579,
+        "p95": 271.98219,
+        "maximum": 353.581315
+      },
+      "swiss_unmatched_found_in_nasa": 74,
+      "swiss_unmatched_kind_differences": 0,
+      "swiss_unmatched_maximum_seconds": {
+        "count": 74,
+        "median": 1.929481,
+        "p95": 2.938005,
+        "maximum": 3.251481
+      }
+    },
+    "solar_eclipse": {
+      "source": "https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html",
+      "pages_digest": "bdc19731271d28d6184e6ef045c70984fdd415c8237c2b3b12c888da456decec",
+      "local_records": 11898,
+      "nasa_records": 11898,
+      "matched": 11897,
+      "kind_differences": 69,
+      "maxima_seconds": {
+        "count": 11897,
+        "median": 11.030316,
+        "p95": 271.835218,
+        "maximum": 358.469631
+      },
+      "swiss_unmatched_found_in_nasa": 0,
+      "swiss_unmatched_kind_differences": 0,
+      "swiss_unmatched_maximum_seconds": null
+    }
+  }
+}

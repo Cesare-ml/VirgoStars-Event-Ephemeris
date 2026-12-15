@@ -1,0 +1,49 @@
+{
+  "accuracy_verified": false,
+  "base_horizons_outside_limits": 3,
+  "coverage_certified": false,
+  "evidence_consistent": true,
+  "evidence_sha256": {
+    "eclipse-global-tt-v1.json": "506120d16bcf6c1f977cf487590cc516f63983a65ab0fbac3dcf7491e9b82a68",
+    "moon-recovery-1.3.0.json": "fd1cab74f808e6b25b023daa9e8feaffe4f86efba69039c3812a1b1699ea024d",
+    "tt-release-ancient-1.1.0.json": "10ed5a3bb3af0223853393b2956e4eaa4e4510122dc9de22b8d16ffed1e805aa",
+    "tt-release-solar-horizons-1.1.0.json": "b81d0a3860fb3075d6011479575952bda9292aec43ec801ce73f1abb20f1ca6f",
+    "tt-supplement-1.3.0.json": "7dfbef2284e98145664c31d60de81fc4256cef1a687e612dd55824b4804df04d"
+  },
+  "independent_scientific_signoff": null,
+  "moon_model_comparison": {
+    "crossing_margin_seconds": 120,
+    "ingresses": 465216,
+    "max_arcsec": 1,
+    "phases": 100,
+    "result": "pass",
+    "shared_kernel": "DE441"
+  },
+  "nasa_comparison": {
+    "lunar_eclipse": {
+      "kind_differences": 5,
+      "local_only": 5,
+      "nasa_only": 0
+    },
+    "solar_eclipse": {
+      "kind_differences": 69,
+      "local_only": 1,
+      "nasa_only": 1
+    }
+  },
+  "release": "1.3.0",
+  "safe_to_import": false,
+  "scientific_status": "review_required",
+  "supplement_sha256": "afe15b5ec76166db4d2cc489f966526bf8e4925155d7341d962ea5ff2d1aba60",
+  "swiss_outside_limits_by_family": {
+    "aspect": 1485,
+    "ingress": 52,
+    "latitude_synod_phase": 5,
+    "lunar_eclipse": 96,
+    "solar_eclipse": 107,
+    "speed_peak": 1,
+    "synod_phase": 19
+  },
+  "swiss_within_limits": 82986,
+  "time_scale": "TT"
+}

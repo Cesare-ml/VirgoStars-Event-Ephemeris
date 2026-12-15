@@ -1,5 +1,8 @@
 # Offline Moon gap audit, 2026-12-15
 
+See [1.3.0 TT recovery](MOON_RECOVERY.md) for the later versioned reconstruction
+and per-event validation. This inventory documents the original source.
+
 The audit compares two separate inventories for [issue 7](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/issues/7)
 and [issue 8](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/issues/8).
 It leaves the historical source unchanged. Both issues remain open.

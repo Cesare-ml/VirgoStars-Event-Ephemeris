@@ -1,5 +1,10 @@
 # Rebuilding missing event intervals — source inventory and migration contract
 
+The 1.3.0 [supplement](RELEASE_1.3.0.md) adds separate development
+generators for Chiron and eclipse contacts. [Lunar recovery](MOON_RECOVERY.md)
+uses independently checked TT data. The P0 planning commands and historical
+porting table below describe the earlier workflow.
+
 As of 1.2.0 the [Rust candidate generator](GENERATOR_CANDIDATES.md)
 also searches exact aspects, configurable orb entry and exit, longitude
 speed peaks and ecliptic latitude events. The sparse-span CLI below

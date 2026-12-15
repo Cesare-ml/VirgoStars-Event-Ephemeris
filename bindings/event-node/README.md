@@ -1,5 +1,31 @@
 # vs-event-ephemeris (Node.js)
 
+## Chiron, global eclipses and recovered lunar events
+
+Download the [1.3.0 research supplement](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/releases/download/v1.3.0/vs-event-ephemeris-tt-supplement-1.3.0.jsonl.gz)
+once. The reader pins its SHA-256. It contains 36,914 Chiron records
+(1900–2099) and 47,837 global eclipses (−5000–5000). Query in Julian Date TT.
+The `reference_within_limits` filter selects rows that passed the specified
+Swiss comparison. This comparison does not certify physical accuracy.
+
+```js
+const { TtSupplement, TtEventDataset } = require('vs-event-ephemeris');
+const bytes = require('node:fs').readFileSync('vs-event-ephemeris-tt-supplement-1.3.0.jsonl.gz');
+const db = new TtSupplement(bytes, {allowUnreviewed: true});
+console.log(db.query({next: 2460400, family: 'solar_eclipse'}).events);
+console.log(db.query({previous: 2460400, body: 'Chiron', family: 'station'}).events);
+db.close();
+const base = TtEventDataset.openBundled('793de04728c3f9a1bb9855af326e1a5292e6fb51e0023bd0c97ac42b7fa24377', {allowUnreviewed: true});
+console.log(base.moonRecovery({start_jd_tt: 2458135, end_jd_tt: 2458489, family: 'lunar_phase'}));
+base.close();
+```
+
+See [coverage and tolerances](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/v1.3.0/docs/RELEASE_1.3.0.md).
+The separate recovery view selects complete TT cycles and sign transitions
+without assigning historical UTC timestamps or P0 identifiers.
+
+## Base catalog
+
 The repository documents the offline TtEventDataset API and its linked aspect archive in the [TT event MVP](https://github.com/Cesare-ml/VirgoStars-Event-Ephemeris/blob/main/docs/TT_EVENT_MVP.md).
 
 The Windows x64 package for Node.js 20 or later includes the offline TT
